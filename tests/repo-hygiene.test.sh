@@ -55,6 +55,9 @@ test_herdr_runtime_artifacts_never_dirty_the_repo() {
   printf 'runtime log line\n' >"$sb/home/.config/herdr/herdr-server.log"
   printf 'runtime log line\n' >"$sb/home/.config/herdr/herdr-client.log"
   : >"$sb/home/.config/herdr/herdr.sock"
+  : >"$sb/home/.config/herdr/herdr.sock.agent"
+  mkdir -p "$sb/home/.config/herdr/session-snapshots"
+  printf '{"snapshot":"test"}' >"$sb/home/.config/herdr/session-snapshots/snapshot-1.json"
 
   dirty=$(git -C "$sb" status --porcelain)
   [ -z "$dirty" ] \
