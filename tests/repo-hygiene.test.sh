@@ -104,9 +104,11 @@ if config["onboarding"] is not False:
 #
 # home.nix links ~/.claude/settings.json at this file with mkOutOfStoreSymlink,
 # so herdr writes its Claude SessionStart hook - `bash '/Users/<name>/.claude/
-# hooks/herdr-agent-state.sh' session` - straight into the working tree when the
-# integration is installed or updated. That write is expected and stays local
-# (see AGENTS.md); committing it is the real hazard. It would bake one machine's
+# hooks/herdr-agent-state.sh' session` - straight into the working tree when
+# `herdr integration install claude` runs. The hook only reports session identity
+# for herdr's native Claude restore after a server restart, which is deliberately
+# off on these machines, so the write is undone rather than kept (see AGENTS.md);
+# committing it is the real hazard. It would bake one machine's
 # home directory into a public repo whose only personalization knob is the
 # `user` variable in flake.nix, leak that username, and point every other
 # machine at a script this repo does not ship.
