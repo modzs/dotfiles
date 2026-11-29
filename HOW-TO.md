@@ -482,6 +482,59 @@ cd ~/.dotfiles
 Do NOT use `npm install -g` by hand to change one of these. The next `./rebuild.sh` will put
 the pinned version back, which is the point of pinning. Change `home.nix` instead.
 
+### Using Python
+
+`python3` comes from nixpkgs through `home.packages` in `home.nix`, so its version follows the
+pinned nixpkgs in `flake.lock` and moves with the normal flake update and `./rebuild.sh`. Its
+directory, `/etc/profiles/per-user/$USER/bin`, sits ahead of `/usr/local/bin` and Apple's
+`/usr/bin` on `PATH`.
+
+There is no global `pip install`: Nix's Python ships without `pip` and lives in the read-only
+Nix store. Give each project its own virtual environment instead, which brings its own `pip`:
+
+```bash
+cd ~/code/myproject
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Check which Python you get:
+
+```bash
+which -a python3
+python3 --version
+```
+
+**Expected output:** `/etc/profiles/per-user/<you>/bin/python3` listed first.
+
+#### One-time: remove a python.org installer Python
+
+A python.org framework install puts a second `python3` in `/usr/local/bin`. Remove it once
+Nix's Python is in place so the two don't compete. Every step needs `sudo`. Replace `3.13` with
+the version you installed (`ls /Library/Frameworks/Python.framework/Versions`):
+
+```bash
+# the framework itself (and the free-threaded one, if it was installed)
+sudo rm -rf /Library/Frameworks/Python.framework /Library/Frameworks/PythonT.framework
+
+# the "Python 3.13" folder in /Applications (IDLE, Python Launcher)
+sudo rm -rf "/Applications/Python 3.13"
+
+# the /usr/local/bin links that point into either framework, and only those
+for f in /usr/local/bin/*; do
+  case "$(readlink "$f")" in
+    *Library/Frameworks/Python.framework/*|*Library/Frameworks/PythonT.framework/*) sudo rm "$f" ;;
+  esac
+done
+
+# the installer receipts (may print nothing if none were recorded)
+for p in $(pkgutil --pkgs | grep -i '^org\.python\.'); do sudo pkgutil --forget "$p"; done
+```
+
+Then `exec zsh` and run `which -a python3` again: only the Nix path and `/usr/bin/python3`
+should remain.
+
 ### Adding Work-Specific Configuration (Machines You Administer)
 
 If you're on a work machine you administer and need separate config:
