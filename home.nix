@@ -39,6 +39,9 @@ in
     # Node itself, so it is declared and pinned by flake.lock rather than left
     # to Homebrew, where `cleanup = "zap"` would delete it on the next switch.
     nodejs_26
+    # Python the same way: pinned by flake.lock, ahead of /usr/local/bin and
+    # Apple's /usr/bin on PATH. No packages bundled - use `python3 -m venv`.
+    python3
     # the font everything renders in
     nerd-fonts.hack
   ];
