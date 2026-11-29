@@ -6,6 +6,8 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 . "$DIR/lib/dotfiles-link.sh"
 # shellcheck source=lib/git-identity.sh
 . "$DIR/lib/git-identity.sh"
+# shellcheck source=lib/wezterm-shadow.sh
+. "$DIR/lib/wezterm-shadow.sh"
 
 # Refuse before sudo, not after: the switch below builds ~/.dotfiles#mac.
 dotfiles_link_apply "$DIR"
@@ -44,6 +46,8 @@ if [ "$STATUS" = 0 ]; then
   # key git resolves to nothing and would guess. An identity deliberately kept
   # in another file is a correct setup, and bootstrap.sh already said so once.
   git_identity_report missing-only
+  # Silent unless a stray ~/.wezterm.lua hides the managed WezTerm config.
+  wezterm_shadow_report
 else
   # Nothing else gets the last word after a failed switch. The report above is
   # friendly advice about git, and reading it as the closing line of a rebuild

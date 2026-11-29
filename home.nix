@@ -15,8 +15,8 @@ let
   npmGlobals = {
     "gh-axi" = "0.1.35";
     "chrome-devtools-axi" = "0.1.34";
-    "lavish-axi" = "0.1.67";
-    "tasks-axi" = "0.2.5";
+    "lavish-axi" = "0.1.99";
+    "tasks-axi" = "0.2.6";
     "quota-axi" = "0.1.40";
   };
   npmSpecs = lib.concatStringsSep " " (
@@ -118,6 +118,9 @@ in
     # ~/.gitconfig.local instead, which bootstrap.sh prompts for and this
     # include pulls in - the same file a work machine uses for its overrides.
     includes = [ { path = "~/.gitconfig.local"; } ];
+    # Global ignores, written to ~/.config/git/ignore. Claude Code's per-project
+    # local settings are machine-specific and belong in no repository.
+    ignores = [ "**/.claude/settings.local.json" ];
   };
 
   # Edit-in-place: the real file stays in my repo, ~/.config just points at it.
@@ -127,6 +130,8 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/nvim";
   home.file.".config/herdr".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr";
+  home.file.".config/ghostty".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/ghostty";
   home.file.".claude/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
 
@@ -146,4 +151,15 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".config/opencode/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
+
+  # The axi SessionStart hooks for Codex and opencode, committed for the same
+  # reason as the ones in home/.claude/settings.json: each tool generates them
+  # with `<tool> setup hooks`, and a fresh machine should get them without
+  # running anything. Only the hook files are linked. ~/.codex/config.toml,
+  # where Codex's `[features] hooks = true` lives, stays local: Codex writes
+  # project trust entries with absolute paths into it at runtime.
+  home.file.".codex/hooks.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.codex/hooks.json";
+  home.file.".config/opencode/plugins".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/opencode/plugins";
 }

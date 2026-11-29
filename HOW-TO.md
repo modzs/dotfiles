@@ -607,6 +607,21 @@ from inside herdr. The tracked file already declares `onboarding = false`, which
 would otherwise see there. Anything else that turns up in that file gets the same treatment:
 restore it as above, or declare the key in the tracked file if it is a preference you mean to keep.
 
+### WezTerm Ignores the Config in This Repo
+
+WezTerm reads `~/.wezterm.lua` before `~/.config/wezterm/wezterm.lua`, so a leftover
+`~/.wezterm.lua` silently replaces the config this repo links in. `./rebuild.sh` and
+`./bootstrap.sh` both warn about it after a successful switch. Move it aside, copying anything
+you want to keep into `home/.config/wezterm/wezterm.lua` first:
+
+```bash
+mv ~/.wezterm.lua ~/.wezterm.lua.bak
+```
+
+**What it does:**
+- Lets WezTerm fall through to the managed `~/.config/wezterm` config
+- Keeps the old file in case it held settings you still want
+
 ### Homebrew Packages Were Deleted
 
 The config has `cleanup = "zap"` enabled, which removes packages not in the list. If packages disappeared:
