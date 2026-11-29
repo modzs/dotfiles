@@ -155,11 +155,16 @@ in
   # The axi SessionStart hooks for Codex and opencode, committed for the same
   # reason as the ones in home/.claude/settings.json: each tool generates them
   # with `<tool> setup hooks`, and a fresh machine should get them without
-  # running anything. Only the hook files are linked. ~/.codex/config.toml,
-  # where Codex's `[features] hooks = true` lives, stays local: Codex writes
-  # project trust entries with absolute paths into it at runtime.
+  # running anything. Only the hook files are linked, one by one, so anything
+  # else written into ~/.codex or ~/.config/opencode/plugins stays local.
+  # ~/.codex/config.toml, where Codex's `[features] hooks = true` lives, is one
+  # of those: Codex writes project trust entries with absolute paths into it.
   home.file.".codex/hooks.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.codex/hooks.json";
-  home.file.".config/opencode/plugins".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/opencode/plugins";
+  home.file.".config/opencode/plugins/axi-gh-axi.js".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/opencode/plugins/axi-gh-axi.js";
+  home.file.".config/opencode/plugins/axi-chrome-devtools-axi.js".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/opencode/plugins/axi-chrome-devtools-axi.js";
+  home.file.".config/opencode/plugins/axi-lavish-axi.js".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/opencode/plugins/axi-lavish-axi.js";
 }

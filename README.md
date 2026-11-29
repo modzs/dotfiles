@@ -110,7 +110,8 @@ Read through these arrays before running `bootstrap.sh` for the first time, and 
 - `home/.claude/settings.json` registers `SessionStart` hooks that run `gh-axi`, `chrome-devtools-axi`, and `lavish-axi` on every Claude Code session.
   Those three tools generate that block themselves via `<tool> setup hooks`; it is committed here so a fresh machine gets it without running anything.
   Delete the `hooks` key if you don't want them.
-  The same hooks are committed for Codex (`home/.codex/hooks.json`) and opencode (`home/.config/opencode/plugins/`).
+  The same hooks are committed for Codex (`home/.codex/hooks.json`) and opencode (the three `axi-*.js` files in `home/.config/opencode/plugins/`).
+  Each hook file is linked on its own, so any other opencode plugin you install stays local instead of landing in the repo.
   Codex only runs them with `[features] hooks = true` in `~/.codex/config.toml`, which stays untracked because Codex writes machine-specific project entries into it.
 - `home/.claude/settings.json` also sets `"model": "opus"`, so every Claude Code session on this machine starts on Opus.
   That is my deliberate default, not the account one - a fork inherits it, and Opus is the more expensive model.

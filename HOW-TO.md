@@ -201,6 +201,27 @@ name, so what happens to those two lines is a deliberate decision rather than a 
 `git checkout --` throws the local change away for good, which is exactly why you read `git diff`
 before running it.
 
+**One-time move before the first rebuild that manages Ghostty and the agent hooks**
+
+The commit that brought the Ghostty config, the global gitignore and the Codex and opencode axi
+hooks under Home Manager links paths that an older machine already has as plain files. Home
+Manager refuses to replace a file it does not own, so the switch stops with
+`Existing file ... would be clobbered`, and a plain file identical to the repo copy is silently
+left in place instead of becoming a link. Move them aside once, before that first `./rebuild.sh`:
+
+```bash
+mv ~/.config/ghostty ~/.config/ghostty.bak
+mv ~/.config/git/ignore ~/.config/git/ignore.bak
+mv ~/.codex/hooks.json ~/.codex/hooks.json.bak
+mv ~/.config/opencode/plugins/axi-gh-axi.js ~/.config/opencode/plugins/axi-gh-axi.js.bak
+mv ~/.config/opencode/plugins/axi-chrome-devtools-axi.js ~/.config/opencode/plugins/axi-chrome-devtools-axi.js.bak
+mv ~/.config/opencode/plugins/axi-lavish-axi.js ~/.config/opencode/plugins/axi-lavish-axi.js.bak
+```
+
+`mv` reports `No such file or directory` for a path the machine never had - nothing to move
+there. Copy anything you want to keep from the `.bak` copies into the tracked files under `home/`
+(or into `ignores` in `home.nix`), then delete them.
+
 **Which pulled changes need `./rebuild.sh`**
 
 Files under `home/` are symlinked into place, so a pull updates your live config the moment it
