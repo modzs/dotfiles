@@ -1,0 +1,29 @@
+# Font: Hack Nerd Font is the one home.nix installs (nerd-fonts.hack), and the
+# one WezTerm renders in.
+font-family = "Hack Nerd Font"
+font-style = Regular
+font-size = 15
+
+# Theme: Ghostty's built-in Rose Pine Moon, the same rose-pine moon palette as
+# WezTerm and Neovim.
+theme = "Rose Pine Moon"
+
+# Window
+window-theme = ghostty
+window-padding-x = 14
+window-padding-y = 14
+confirm-close-surface = false
+resize-overlay = never
+background-opacity = 0.9
+background-blur = true
+
+# Cursor styling
+cursor-style = block
+cursor-style-blink = false
+
+# Cursor styling + SSH session terminfo
+# (all shell integration options must be passed together)
+shell-integration-features = no-cursor,ssh-env
+
+# Slow down mouse scrolling
+mouse-scroll-multiplier = 0.95
