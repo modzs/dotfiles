@@ -489,8 +489,8 @@ pinned nixpkgs in `flake.lock` and moves with the normal flake update and `./reb
 directory, `/etc/profiles/per-user/$USER/bin`, sits ahead of `/usr/local/bin` and Apple's
 `/usr/bin` on `PATH`.
 
-Global `pip install` is refused: Nix's Python is read-only and marked externally managed. Give
-each project its own virtual environment instead:
+There is no global `pip install`: Nix's Python ships without `pip` and lives in the read-only
+Nix store. Give each project its own virtual environment instead, which brings its own `pip`:
 
 ```bash
 cd ~/code/myproject
