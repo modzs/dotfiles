@@ -606,18 +606,21 @@ files: `settings.json` and `CLAUDE.md` (which points at `home/AGENTS.md`). Every
 this repo. The herdr directory's runtime noise is gitignored, but the linked files are tracked,
 so a tool editing one of them shows up as a change you never made.
 
-The one you are most likely to hit: when herdr installs or updates its Claude integration it adds
-a `SessionStart` hook to `home/.claude/settings.json` with your home directory spelled out in
-full. That hook is correct on your machine and wrong everywhere else, so it is never committed.
-Restore the file and carry on:
+The one you are most likely to hit: `herdr integration install claude` adds a `SessionStart`
+hook to `home/.claude/settings.json` with your home directory spelled out in full. That hook is
+never committed: its path is correct on your machine and wrong everywhere else. Restore the file
+and carry on:
 
 ```bash
 git checkout -- home/.claude/settings.json
 ```
 
-Leave the integration installed - it is what tells herdr whether a Claude pane is working or
-idle. `./tests/run.sh` fails with this same instruction if the file still carries an absolute
-`/Users/` path, and CI runs the same suite on every pull request.
+The hook only reports Claude's session identity, which herdr uses to resume Claude sessions
+(`claude --resume <id>`) after a herdr server restart. herdr detects whether a Claude pane is
+working or idle from the screen, not from this hook. That restore is intentionally off on these
+machines, so `herdr integration uninstall claude` is also fine. `./tests/run.sh` fails with the
+same `git checkout` instruction if the file still carries an absolute `/Users/` path, and CI runs
+the same suite on every pull request.
 
 Claude itself writes to the same file once on a 1M-context account, rewriting `"model": "opus"`
 to `"opus[1m]"`. Different diff, same remedy, and no absolute path for the check to catch - see
