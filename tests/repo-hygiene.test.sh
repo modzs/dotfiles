@@ -108,10 +108,10 @@ if config["onboarding"] is not False:
 # `herdr integration install claude` runs. The hook only reports session identity
 # for herdr's native Claude restore after a server restart, which is deliberately
 # off on these machines, so the write is undone rather than kept (see AGENTS.md);
-# committing it is the real hazard. It would bake one machine's
-# home directory into a public repo whose only personalization knob is the
-# `user` variable in flake.nix, leak that username, and point every other
-# machine at a script this repo does not ship.
+# committing it is the real hazard. It would bake one machine's home directory
+# into a public repo whose only personalization knob is the `user` variable in
+# flake.nix, leak that username, and point every other machine at a script this
+# repo does not ship.
 #
 # The check is deliberately about the shape, not this one hook's text: any
 # absolute /Users/ path is machine-local, so a future integration version that

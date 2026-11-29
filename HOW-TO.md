@@ -618,8 +618,9 @@ git checkout -- home/.claude/settings.json
 The hook only reports Claude's session identity, which herdr uses to resume Claude sessions
 (`claude --resume <id>`) after a herdr server restart. herdr detects whether a Claude pane is
 working or idle from the screen, not from this hook. That restore is intentionally off on these
-machines, so `herdr integration uninstall claude` is also fine. `./tests/run.sh` fails with this same instruction if the file still carries an absolute
-`/Users/` path, and CI runs the same suite on every pull request.
+machines, so `herdr integration uninstall claude` is also fine. `./tests/run.sh` fails with the
+same `git checkout` instruction if the file still carries an absolute `/Users/` path, and CI runs
+the same suite on every pull request.
 
 Claude itself writes to the same file once on a 1M-context account, rewriting `"model": "opus"`
 to `"opus[1m]"`. Different diff, same remedy, and no absolute path for the check to catch - see
