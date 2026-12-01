@@ -429,6 +429,7 @@ casks = [
   "wezterm"
   "claude-code"
   "ghostty"
+  "1password"
   "my-app"  # <- add new cask here
 ];
 ```

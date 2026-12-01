@@ -53,6 +53,7 @@
       "wezterm"
       "claude-code"
       "ghostty"
+      "1password"
     ];
   };
 }
