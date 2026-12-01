@@ -430,6 +430,7 @@ casks = [
   "claude-code"
   "ghostty"
   "1password"
+  "1password-cli"
   "my-app"  # <- add new cask here
 ];
 ```

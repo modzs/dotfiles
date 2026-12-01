@@ -54,6 +54,7 @@
       "claude-code"
       "ghostty"
       "1password"
+      "1password-cli"
     ];
   };
 }
