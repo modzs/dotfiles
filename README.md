@@ -22,6 +22,7 @@ Running the switch builds:
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (WezTerm config with the rose-pine moon theme and dimmed unfocused windows, and a Ghostty config in the same theme and font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
+- SSH client config (the 1Password SSH agent plus the Tailscale hosts, by MagicDNS name)
 - Optional Pi theme and local extensions, generic UI settings and model overrides
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad)
 - Homebrew apps (casks and CLI tools)
@@ -176,6 +177,7 @@ and nothing to conflict when you `git pull` shared updates.
 
 The files under `home/` are the real files - editing them here is editing your live config, no rebuild needed to see the change in your editor.
 `home.nix` uses `mkOutOfStoreSymlink` to point paths like `~/.config/nvim` straight at `home/.config/nvim` in this repo, so the two never drift out of sync.
+`~/.ssh/config` is linked the same way from `home/.ssh/config`; keys and `known_hosts` stay local.
 You only run `./rebuild.sh` when you change something that isn't just a symlinked file, like a package list.
 
 ## Agent toolchain

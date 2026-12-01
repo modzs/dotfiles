@@ -218,6 +218,16 @@ mv ~/.config/opencode/plugins/axi-chrome-devtools-axi.js ~/.config/opencode/plug
 mv ~/.config/opencode/plugins/axi-lavish-axi.js ~/.config/opencode/plugins/axi-lavish-axi.js.bak
 ```
 
+**One-time move before the first rebuild that manages the SSH client config**
+
+`~/.ssh/config` is now a link to the tracked `home/.ssh/config`, so a hand-written one stops the
+switch the same way. Copy any host it has that the tracked file lacks into `home/.ssh/config`,
+then move it aside once, before that first `./rebuild.sh` (nothing else under `~/.ssh` is touched):
+
+```bash
+mv ~/.ssh/config ~/.ssh/config.bak
+```
+
 `mv` reports `No such file or directory` for a path the machine never had - nothing to move
 there. Copy anything you want to keep from the `.bak` copies into the tracked files under `home/`
 (or into `ignores` in `home.nix`), then delete them.
