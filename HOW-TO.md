@@ -456,6 +456,29 @@ Then apply:
 - Removes any packages not in the list (because `cleanup = "zap"` is enabled)
 - Takes a few minutes
 
+**An app you installed by hand:** adopt it into Homebrew *before* you add its cask to the list:
+
+```bash
+brew install --cask --adopt <name>
+```
+
+The switch runs `brew bundle` with `--force` (`onActivation.extraFlags` in
+`configuration-darwin.nix`), and with `--force` Homebrew overwrites an existing app in
+`/Applications` with a fresh download instead of adopting it. You cannot adopt during the switch
+either: Homebrew rejects `--adopt` together with `--force`. Once the cask is installed, the switch
+sees it as already present and leaves the app alone. Adopting never touches the app's data, but
+note that removing a cask from the list later runs its `zap` stanza, which can delete that data.
+
+**Keeping Homebrew itself current:** Homebrew is pinned through the `nix-homebrew` input in
+`flake.lock`, while cask definitions come live from the Homebrew API. A pinned Homebrew that falls
+too far behind cannot load newer casks (it fails with `Cask '<name>' definition is invalid`), so
+bump that input every so often, on its own:
+
+```bash
+nix flake update nix-homebrew
+./rebuild.sh
+```
+
 ### Bumping or Adding a Pinned npm Agent CLI
 
 The agent CLIs (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`) are not
