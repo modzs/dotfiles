@@ -49,6 +49,8 @@ test_hosts_resolve_like_winserv() {
     [ "$(option "$out" identityagent)" = \
       "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ] \
       || fail "$host: IdentityAgent is '$(option "$out" identityagent)', want the 1Password agent"
+    # ssh -G prints IdentityFile unexpanded, so the literal tilde is the expected value.
+    # shellcheck disable=SC2088
     [ "$(option "$out" identityfile)" = "~/.ssh/id_ed25519.pub" ] \
       || fail "$host: IdentityFile is '$(option "$out" identityfile)', want ~/.ssh/id_ed25519.pub"
     [ "$(option "$out" identitiesonly)" = yes ] || fail "$host: IdentitiesOnly is not yes"
