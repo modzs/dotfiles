@@ -441,6 +441,7 @@ casks = [
   "ghostty"
   "1password"
   "1password-cli"
+  "firefox"
   "my-app"  # <- add new cask here
 ];
 ```
