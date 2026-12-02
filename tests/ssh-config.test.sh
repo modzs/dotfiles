@@ -6,8 +6,11 @@
 #
 # Coverage:
 # - winserv and win-core-infra resolve to user john, their own MagicDNS name, the 1Password
-#   agent, only the key the agent offers for ~/.ssh/id_ed25519.pub, and the same keepalives;
+#   agent, no pinned key (Tailscale SSH authenticates them), and the same keepalives;
 # - the two hosts resolve identically apart from their name, so one cannot drift from the other;
+# - github.com and the seedbox offer the per-device key ~/.ssh/device_ed25519.pub without
+#   IdentitiesOnly, so a Mac lacking that file still falls back to the agent's keys;
+# - no host forwards the SSH agent;
 # - no resolved HostName is a Tailscale (100.64.0.0/10) address - this is a public repo.
 set -u
 
@@ -39,6 +42,15 @@ TMP_ROOT=$(dotfiles_test_tmproot dotfiles-ssh-config)
 LINK="$TMP_ROOT/config"
 ln -s "$CONFIG" "$LINK" || fail "could not link $CONFIG into the temp root"
 
+# The IdentityFile list ssh resolved, in order.
+identity_files() {
+  printf '%s\n' "$1" | grep -E '^identityfile '
+}
+
+# ssh's built-in default key paths: what a host with nothing pinned resolves to.
+DEFAULT_IDENTITY_FILES=$(identity_files "$(resolve some-unlisted-host)")
+[ -n "$DEFAULT_IDENTITY_FILES" ] || fail "ssh -G listed no default IdentityFile for an unlisted host"
+
 test_hosts_resolve_like_winserv() {
   local host out
   for host in $HOSTS; do
@@ -49,11 +61,10 @@ test_hosts_resolve_like_winserv() {
     [ "$(option "$out" identityagent)" = \
       "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ] \
       || fail "$host: IdentityAgent is '$(option "$out" identityagent)', want the 1Password agent"
-    # ssh -G prints IdentityFile unexpanded, so the literal tilde is the expected value.
-    # shellcheck disable=SC2088
-    [ "$(option "$out" identityfile)" = "~/.ssh/id_ed25519.pub" ] \
-      || fail "$host: IdentityFile is '$(option "$out" identityfile)', want ~/.ssh/id_ed25519.pub"
-    [ "$(option "$out" identitiesonly)" = yes ] || fail "$host: IdentitiesOnly is not yes"
+    [ "$(identity_files "$out")" = "$DEFAULT_IDENTITY_FILES" ] \
+      || fail "$host: pins an IdentityFile, but Tailscale SSH needs none:
+$(identity_files "$out")"
+    [ "$(option "$out" identitiesonly)" = no ] || fail "$host: IdentitiesOnly is not no"
     [ "$(option "$out" serveraliveinterval)" = 30 ] || fail "$host: ServerAliveInterval is not 30"
     [ "$(option "$out" serveralivecountmax)" = 3 ] || fail "$host: ServerAliveCountMax is not 3"
   done
@@ -68,6 +79,33 @@ test_hosts_do_not_drift() {
   [ "$a" = "$b" ] || fail "win-core-infra resolves differently from winserv beyond its name:
 $(diff <(printf '%s\n' "$a") <(printf '%s\n' "$b"))"
   pass "win-core-infra resolves identically to winserv apart from its name"
+}
+
+test_device_key_hosts() {
+  local host out
+  for host in github.com ajax.bysh.me; do
+    out=$(resolve "$host") || fail "ssh -G rejected home/.ssh/config for $host"
+    # ssh -G prints IdentityFile unexpanded, so the literal tilde is the expected value.
+    # shellcheck disable=SC2088
+    printf '%s\n' "$out" | grep -qx 'identityfile ~/.ssh/device_ed25519.pub' \
+      || fail "$host: does not offer ~/.ssh/device_ed25519.pub"
+    [ "$(option "$out" identitiesonly)" = no ] \
+      || fail "$host: IdentitiesOnly is set, so a Mac without device_ed25519.pub loses the agent"
+    [ "$(option "$out" identityagent)" = \
+      "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ] \
+      || fail "$host: IdentityAgent is '$(option "$out" identityagent)', want the 1Password agent"
+  done
+  [ "$(option "$(resolve ajax.bysh.me)" user)" = modzs ] || fail "ajax.bysh.me: User is not modzs"
+  pass "github.com and the seedbox offer the per-device key, falling back to the agent"
+}
+
+test_no_agent_forwarding() {
+  local host
+  for host in $HOSTS github.com ajax.bysh.me some-unlisted-host; do
+    [ "$(option "$(resolve "$host")" forwardagent)" = no ] \
+      || fail "$host: ForwardAgent is not no"
+  done
+  pass "no host forwards the SSH agent"
 }
 
 test_no_tailnet_address() {
@@ -90,6 +128,8 @@ test_no_tailnet_address() {
 
 test_hosts_resolve_like_winserv
 test_hosts_do_not_drift
+test_device_key_hosts
+test_no_agent_forwarding
 test_no_tailnet_address
 
 test_summary

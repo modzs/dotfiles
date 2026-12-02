@@ -22,9 +22,11 @@ Running the switch builds:
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (WezTerm config with the rose-pine moon theme and dimmed unfocused windows, and a Ghostty config in the same theme and font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
-- SSH client config (the 1Password SSH agent plus the Tailscale hosts, by MagicDNS name)
+- SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub and the seedbox; agent forwarding is off)
+- Git commit signing through 1Password, switched on per machine
 - Optional Pi theme and local extensions, generic UI settings and model overrides
-- macOS system settings (dark mode, key repeat, dock, Finder, trackpad)
+- macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
+- The application firewall, on in stealth mode, with signed software allowed to accept connections
 - Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`)
 
 ## Prerequisites
@@ -55,6 +57,21 @@ installing Nix and taking your password. Cloning the repo to `~/.dotfiles`
 itself is fine - the symlink step then has nothing to do.
 
 After that, the config is applied and you're on the normal workflow below.
+
+### SSH keys and commit signing
+
+Each Mac has its own 1Password SSH key, titled after the machine, rather than one key shared by
+every machine; losing or retiring a Mac then means revoking one key. `home/.ssh/config` names
+that key by a path that is the same on every Mac, `~/.ssh/device_ed25519.pub`, so the tracked
+file never changes per machine. It deliberately does not set `IdentitiesOnly` for those hosts:
+a Mac that has no `device_ed25519.pub` yet falls back to whatever keys the 1Password agent
+offers instead of failing. The home servers pin no key at all because Tailscale SSH
+authenticates them, and `ForwardAgent no` keeps the agent from ever being exposed to a remote host.
+
+Git's SSH signing is wired to 1Password in `home.nix`, but the signing key and `commit.gpgsign`
+live in the untracked `~/.gitconfig.local`, so nothing turns signing on for a machine that has
+no key. [Step 6: Set Up This Mac's SSH Key](HOW-TO.md#step-6-set-up-this-macs-ssh-key) has the
+steps for a new Mac.
 
 ### Validate without applying
 
@@ -89,6 +106,9 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 
 - **Git identity**: `bootstrap.sh` prompts for a git name and email and writes them to `~/.gitconfig.local`.
   Nothing in this repo sets an identity.
+
+- **SSH hosts**: `home/.ssh/config` names my servers, my seedbox (`ajax.bysh.me`, user `modzs`) and
+  `github.com`. Replace the hosts with your own; the `Host *` block works for any 1Password user.
 
 - **Homebrew packages and system settings:** edit `configuration-darwin.nix`:
   - the `brews` and `casks` arrays, and `masApps` for App Store apps (sign in to the App Store before the first switch)

@@ -31,6 +31,18 @@
     finder.FXPreferredViewStyle = "Nlsv";  # list view by default
     finder.CreateDesktop = false;          # clean desktop
     trackpad.Clicking = true;              # tap to click
+    # Full macOS upgrades wait for me. The pinned nix-darwin has no option for
+    # Background Security Responses / critical updates, so those keep their
+    # System Settings value.
+    SoftwareUpdate.AutomaticallyInstallMacOSUpdates = false;
+  };
+  # The firewall baseline: on, invisible to probes, and signed software -
+  # built-in and downloaded - may accept incoming connections without a prompt.
+  networking.applicationFirewall = {
+    enable = true;
+    enableStealthMode = true;
+    allowSigned = true;
+    allowSignedApp = true;
   };
   nix-homebrew = {
     enable = true;

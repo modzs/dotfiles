@@ -143,6 +143,55 @@ git config --show-origin --get user.email
 
 If the origin is some other file, that file is what you actually commit as. `~/.gitconfig` is the usual one on a machine that was used before this config, and `user.name` and `user.email` are resolved independently, so you can end up with a name from one file and an email from another. Remove the setting from the file git names - `git config --file ~/.gitconfig --unset user.email` - then run the command again to see where git reads that key from now.
 
+### Step 6: Set Up This Mac's SSH Key
+
+Every Mac has its own SSH key, kept in 1Password and named after the machine, for GitHub and the
+seedbox. There is no shared key to copy over from the old Mac. The home servers (`winserv`,
+`win-core-infra`) need none of this: Tailscale SSH lets any of your tailnet devices in once the
+Tailscale app is signed in.
+
+1. In 1Password, create a new **SSH Key** item in the **Personal** vault, titled with this
+   machine's name (for example `mbp`), and let 1Password generate an Ed25519 key.
+2. Save its public half where `home/.ssh/config` looks for it on every Mac:
+
+   ```bash
+   op read "op://Personal/mbp/public key" > ~/.ssh/device_ed25519.pub
+   ```
+
+   Replace `mbp` with the item's title. The file holds only the public key - the private key
+   never leaves 1Password.
+3. On GitHub, under **Settings > SSH and GPG keys**, add the same public key twice: once as an
+   **Authentication Key** and once as a **Signing Key**.
+4. Append it to `~/.ssh/authorized_keys` on the seedbox. Run this on the new Mac: the redirect
+   reads the new key from this Mac's disk, and the login itself still works because 1Password
+   also offers the agent's other keys, including the one the seedbox already accepts:
+
+   ```bash
+   ssh modzs@ajax.bysh.me 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub
+   ```
+5. Turn on commit signing for this machine only:
+
+   ```bash
+   git config --file ~/.gitconfig.local user.signingkey ~/.ssh/device_ed25519.pub
+   git config --file ~/.gitconfig.local commit.gpgsign true
+   ```
+
+**What it does:**
+- `home/.ssh/config` offers `~/.ssh/device_ed25519.pub` for `github.com` and `ajax.bysh.me`, so
+  the 1Password agent signs with exactly this Mac's key
+- `home.nix` already points git's SSH signing at 1Password's `op-ssh-sign`; the key and the
+  switch that turns signing on live in the untracked `~/.gitconfig.local`, so a Mac without a key
+  yet still commits, just unsigned
+
+Check it:
+
+```bash
+ssh -T git@github.com
+```
+
+**Expected output:** a 1Password prompt, then GitHub greeting you by username. Your next commit
+also asks 1Password to sign, and GitHub marks it **Verified** once pushed.
+
 ---
 
 ## Daily Workflow
