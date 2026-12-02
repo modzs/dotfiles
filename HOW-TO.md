@@ -47,6 +47,7 @@ hostName = "mac";
 Also check `configuration-darwin.nix` for:
 - **Homebrew packages:** Edit the `brews` array to add/remove CLI tools
 - **Homebrew casks:** Edit the `casks` array to add/remove GUI apps
+- **Mac App Store apps:** Edit `masApps` (name = App Store id) for apps with no cask; sign in to the App Store before the first switch, or installing them fails
 - **System settings:** Customize macOS defaults like dark mode, key repeat speed, etc.
 
 Read the `brews` and `casks` arrays before you go on: any Homebrew package or cask you already have
@@ -442,6 +443,16 @@ casks = [
   "1password"
   "1password-cli"
   "firefox"
+  "brave-origin"
+  "the-unarchiver"
+  "vlc"
+  "opensuperwhisper"
+  "zoom"
+  "protonvpn"
+  "thinkorswim"
+  "discord"
+  "keymapp"
+  "tailscale-app"
   "my-app"  # <- add new cask here
 ];
 ```
