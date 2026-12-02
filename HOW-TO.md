@@ -439,20 +439,7 @@ Or find the `casks` section (GUI apps):
 casks = [
   "wezterm"
   "claude-code"
-  "ghostty"
-  "1password"
-  "1password-cli"
-  "firefox"
-  "brave-origin"
-  "the-unarchiver"
-  "vlc"
-  "opensuperwhisper"
-  "zoom"
-  "protonvpn"
-  "thinkorswim"
-  "discord"
-  "keymapp"
-  "tailscale-app"
+  # ...the rest of the existing casks...
   "my-app"  # <- add new cask here
 ];
 ```
