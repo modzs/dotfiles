@@ -148,7 +148,8 @@ If the origin is some other file, that file is what you actually commit as. `~/.
 Every Mac has its own SSH key, kept in 1Password and named after the machine, for GitHub and the
 seedbox. There is no shared key to copy over from the old Mac. The home servers (`winserv`,
 `win-core-infra`) need none of this: Tailscale SSH lets any of your tailnet devices in once the
-Tailscale app is signed in.
+Tailscale app is signed in. `winserv-fm` checks the host key strictly, so it refuses to connect
+until this Mac knows winserv's key: run `ssh winserv` once first and accept the key it shows.
 
 1. In 1Password, create a new **SSH Key** item in the **Personal** vault, titled with this
    machine's name (for example `mbp`), and let 1Password generate an Ed25519 key.
