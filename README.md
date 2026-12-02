@@ -108,7 +108,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
   Nothing in this repo sets an identity.
 
 - **SSH hosts**: `home/.ssh/config` names my servers, my seedbox (`ajax.bysh.me`, user `modzs`) and
-  `github.com`. Replace the hosts with your own; the `Host *` block works for any 1Password user.
+  `github.com`, plus `winserv-fm` (user `fm` on `winserv`, for a remote agent supervisor). Replace the hosts with your own; the `Host *` block works for any 1Password user.
 
 - **Homebrew packages and system settings:** edit `configuration-darwin.nix`:
   - the `brews` and `casks` arrays, and `masApps` for App Store apps (sign in to the App Store before the first switch)

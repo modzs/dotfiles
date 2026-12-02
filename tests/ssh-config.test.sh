@@ -10,6 +10,8 @@
 # - the two hosts resolve identically apart from their name, so one cannot drift from the other;
 # - github.com and the seedbox offer the per-device key ~/.ssh/device_ed25519.pub without
 #   IdentitiesOnly, so a Mac lacking that file still falls back to the agent's keys;
+# - winserv-fm reaches winserv as user fm with the same keepalives, no pinned key, strict
+#   host-key checking, and no agent forwarding;
 # - no host forwards the SSH agent;
 # - no resolved HostName is a Tailscale (100.64.0.0/10) address - this is a public repo.
 set -u
@@ -99,9 +101,25 @@ test_device_key_hosts() {
   pass "github.com and the seedbox offer the per-device key, falling back to the agent"
 }
 
+test_winserv_fm() {
+  local out
+  out=$(resolve winserv-fm) || fail "ssh -G rejected home/.ssh/config for winserv-fm"
+  [ "$(option "$out" hostname)" = winserv ] \
+    || fail "winserv-fm: HostName is '$(option "$out" hostname)', want winserv"
+  [ "$(option "$out" user)" = fm ] || fail "winserv-fm: User is '$(option "$out" user)', want fm"
+  [ "$(identity_files "$out")" = "$DEFAULT_IDENTITY_FILES" ] \
+    || fail "winserv-fm: pins an IdentityFile, but Tailscale SSH needs none"
+  [ "$(option "$out" identitiesonly)" = no ] || fail "winserv-fm: IdentitiesOnly is not no"
+  [ "$(option "$out" serveraliveinterval)" = 30 ] || fail "winserv-fm: ServerAliveInterval is not 30"
+  [ "$(option "$out" serveralivecountmax)" = 3 ] || fail "winserv-fm: ServerAliveCountMax is not 3"
+  [ "$(option "$out" stricthostkeychecking)" = true ] \
+    || fail "winserv-fm: StrictHostKeyChecking is '$(option "$out" stricthostkeychecking)', want yes"
+  pass "winserv-fm reaches fm@winserv with strict host-key checking"
+}
+
 test_no_agent_forwarding() {
   local host
-  for host in $HOSTS github.com ajax.bysh.me some-unlisted-host; do
+  for host in $HOSTS winserv-fm github.com ajax.bysh.me some-unlisted-host; do
     [ "$(option "$(resolve "$host")" forwardagent)" = no ] \
       || fail "$host: ForwardAgent is not no"
   done
@@ -110,7 +128,7 @@ test_no_agent_forwarding() {
 
 test_no_tailnet_address() {
   local host name
-  for host in $HOSTS; do
+  for host in $HOSTS winserv-fm; do
     name=$(option "$(resolve "$host")" hostname)
     case $name in
       100.*)
@@ -129,6 +147,7 @@ test_no_tailnet_address() {
 test_hosts_resolve_like_winserv
 test_hosts_do_not_drift
 test_device_key_hosts
+test_winserv_fm
 test_no_agent_forwarding
 test_no_tailnet_address
 
