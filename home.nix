@@ -124,6 +124,14 @@ in
     # Global ignores, written to ~/.config/git/ignore. Claude Code's per-project
     # local settings are machine-specific and belong in no repository.
     ignores = [ "**/.claude/settings.local.json" ];
+    # SSH commit signing through 1Password. Only the mechanism lives here: key
+    # and signByDefault stay null, because user.signingkey and commit.gpgsign
+    # are per machine and go in ~/.gitconfig.local - so a Mac that has no
+    # device key yet still commits, unsigned.
+    signing = {
+      format = "ssh";
+      signer = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
+    };
   };
 
   # Edit-in-place: the real file stays in my repo, ~/.config just points at it.
