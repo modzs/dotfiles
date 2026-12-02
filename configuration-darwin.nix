@@ -56,6 +56,21 @@
       "1password"
       "1password-cli"
       "firefox"
+      "brave-origin"
+      "the-unarchiver"
+      "vlc"
+      "opensuperwhisper"
+      "zoom"
+      "protonvpn"
+      "thinkorswim"
+      "discord"
+      "keymapp"
+      "tailscale-app"
     ];
+    # Mac App Store apps, installed with `mas`. The App Store must be signed
+    # in before the switch that first installs them.
+    masApps = {
+      "Dynamic Wallpaper" = 1582358382;
+    };
   };
 }

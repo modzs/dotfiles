@@ -25,7 +25,7 @@ Running the switch builds:
 - SSH client config (the 1Password SSH agent plus the Tailscale hosts, by MagicDNS name)
 - Optional Pi theme and local extensions, generic UI settings and model overrides
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad)
-- Homebrew apps (casks and CLI tools)
+- Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`)
 
 ## Prerequisites
 
@@ -91,7 +91,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
   Nothing in this repo sets an identity.
 
 - **Homebrew packages and system settings:** edit `configuration-darwin.nix`:
-  - the `brews` and `casks` arrays
+  - the `brews` and `casks` arrays, and `masApps` for App Store apps (sign in to the App Store before the first switch)
   - `system.defaults` for macOS settings (dark mode, key repeat, etc.)
   - If you have existing Homebrew packages not in the list, they will be removed on first switch (see Homebrew cleanup warning below)
 
