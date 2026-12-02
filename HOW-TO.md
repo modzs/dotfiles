@@ -162,8 +162,9 @@ Tailscale app is signed in.
    never leaves 1Password.
 3. On GitHub, under **Settings > SSH and GPG keys**, add the same public key twice: once as an
    **Authentication Key** and once as a **Signing Key**.
-4. Append it to `~/.ssh/authorized_keys` on the seedbox, from a Mac that can already log in
-   there (the previous one):
+4. Append it to `~/.ssh/authorized_keys` on the seedbox. Run this on the new Mac: the redirect
+   reads the new key from this Mac's disk, and the login itself still works because 1Password
+   also offers the agent's other keys, including the one the seedbox already accepts:
 
    ```bash
    ssh modzs@ajax.bysh.me 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub

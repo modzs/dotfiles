@@ -42,6 +42,15 @@ TMP_ROOT=$(dotfiles_test_tmproot dotfiles-ssh-config)
 LINK="$TMP_ROOT/config"
 ln -s "$CONFIG" "$LINK" || fail "could not link $CONFIG into the temp root"
 
+# The IdentityFile list ssh resolved, in order.
+identity_files() {
+  printf '%s\n' "$1" | grep -E '^identityfile '
+}
+
+# ssh's built-in default key paths: what a host with nothing pinned resolves to.
+DEFAULT_IDENTITY_FILES=$(identity_files "$(resolve some-unlisted-host)")
+[ -n "$DEFAULT_IDENTITY_FILES" ] || fail "ssh -G listed no default IdentityFile for an unlisted host"
+
 test_hosts_resolve_like_winserv() {
   local host out
   for host in $HOSTS; do
@@ -52,9 +61,9 @@ test_hosts_resolve_like_winserv() {
     [ "$(option "$out" identityagent)" = \
       "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ] \
       || fail "$host: IdentityAgent is '$(option "$out" identityagent)', want the 1Password agent"
-    # With nothing pinned, ssh -G lists only its built-in default key paths.
-    printf '%s\n' "$out" | grep -E '^identityfile ' | grep -Ev '^identityfile ~/\.ssh/id_' \
-      && fail "$host: pins an IdentityFile, but Tailscale SSH needs none"
+    [ "$(identity_files "$out")" = "$DEFAULT_IDENTITY_FILES" ] \
+      || fail "$host: pins an IdentityFile, but Tailscale SSH needs none:
+$(identity_files "$out")"
     [ "$(option "$out" identitiesonly)" = no ] || fail "$host: IdentitiesOnly is not no"
     [ "$(option "$out" serveraliveinterval)" = 30 ] || fail "$host: ServerAliveInterval is not 30"
     [ "$(option "$out" serveralivecountmax)" = 3 ] || fail "$host: ServerAliveCountMax is not 3"
