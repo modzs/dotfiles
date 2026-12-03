@@ -30,6 +30,7 @@ Running the switch builds:
 - Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`), including:
   - Halloy, an open-source GUI IRC client (cask `halloy`)
   - WeeChat, a terminal IRC client (formula `weechat`)
+- The Dock app list (`dock.persistent-apps` in `configuration-darwin.nix`): the switch replaces the whole Dock with it, so a hand-made Dock change is reset on the next rebuild - add or remove apps in that list instead
 
 ## Prerequisites
 

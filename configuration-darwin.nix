@@ -28,6 +28,12 @@
       AppleShowAllExtensions = true;
     };
     dock.autohide = true;
+    # The whole Dock app list, in order. nix-darwin replaces the Dock with
+    # exactly this, so hand edits are reset on the next switch; edit here.
+    dock.persistent-apps = [
+      "/Applications/Firefox.app"
+      "/Applications/Halloy.app"
+    ];
     finder.FXPreferredViewStyle = "Nlsv";  # list view by default
     finder.CreateDesktop = false;          # clean desktop
     trackpad.Clicking = true;              # tap to click
