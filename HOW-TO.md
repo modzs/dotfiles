@@ -15,6 +15,23 @@ This guide walks you through setting up your development environment using this 
 
 ## macOS Setup
 
+### Step 0: Before You Start on a Fresh Mac
+
+```bash
+xcode-select --install
+```
+
+Wait for the Command Line Tools install to finish: until it does, `git clone` in Step 1 only
+opens the same install dialog and fails. Sign in to the App Store too, so the Mac App Store apps
+in `masApps` can install during the first switch.
+
+Do not install Homebrew or Nix yourself, and do not launch Claude Code, Ghostty or WezTerm before
+`./bootstrap.sh`: the switch installs and configures all of them.
+- A Homebrew you installed by hand makes nix-homebrew refuse to take it over.
+- An app launched early writes its own config file - Claude Code creates
+  `~/.claude/settings.json` - where Home Manager wants to put a link, and the switch stops with
+  `Existing file ... would be clobbered`.
+
 ### Step 1: Clone the Repository
 
 ```bash
@@ -41,7 +58,7 @@ user = "john";
 
 And this line, if you want a different machine name (bootstrap will also prompt you for it):
 ```nix
-hostName = "mac";
+hostName = "mbp";
 ```
 
 Also check `configuration-darwin.nix` for:
@@ -80,7 +97,7 @@ keep. [Make it yours](README.md#make-it-yours) in README.md explains why this re
    - Offers to update it automatically if they don't match
 
 4. **Prompts for the machine name**
-   - Shows the current machine name and the `hostName = "mac"` value in `flake.nix`
+   - Shows the current machine name and the `hostName = "mbp"` value in `flake.nix`
    - Press Enter to keep the configured name, or type a new one to rewrite that line
    - nix-darwin applies it to `HostName`, `LocalHostName`, and `ComputerName` during the switch
 
@@ -94,11 +111,22 @@ keep. [Make it yours](README.md#make-it-yours) in README.md explains why this re
    - Installs packages, configures system settings, creates symlinks
    - This takes 5-15 minutes depending on your internet and machine
 
+The switch asks for your password more than once: the Nix installer, `sudo`, the zoom and
+Tailscale packages, and `mas` for the App Store apps. Stay at the terminal. Homebrew runs before
+Home Manager, so if one cask or App Store app fails, the switch stops during "Homebrew bundle"
+before any dotfile is linked. Read which item failed and fix that - sign in to the App Store,
+allow the system extension in **System Settings > Privacy & Security**, or retry the download -
+then run `./bootstrap.sh` again. It is safe to re-run: it keeps your answers as the defaults and
+skips everything already installed.
+
 **Expected output:**
 - You'll see lots of download/build progress text
 - At the end: "==> Done. Use ./rebuild.sh for future changes."
 
 ### Step 4: Verify the Setup
+
+Open a new terminal window first: session variables such as `EDITOR` only reach shells started
+after the switch, so the terminal that ran bootstrap prints nothing for them.
 
 After bootstrap completes, verify everything installed correctly:
 
@@ -114,7 +142,7 @@ Check that Neovim is available:
 nvim --version
 ```
 
-**Expected output:** Neovim version info (e.g., "NVIM v0.9.0")
+**Expected output:** Neovim version info (e.g., "NVIM v0.12.x")
 
 Check that Node and the agent CLIs came from the right places:
 
@@ -151,16 +179,22 @@ seedbox. There is no shared key to copy over from the old Mac. The home servers 
 Tailscale app is signed in. `winserv-fm` checks the host key strictly, so it refuses to connect
 until this Mac knows winserv's key: run `ssh winserv` once first and accept the key it shows.
 
-1. In 1Password, create a new **SSH Key** item in the **Personal** vault, titled with this
-   machine's name (for example `mbp`), and let 1Password generate an Ed25519 key.
-2. Save its public half where `home/.ssh/config` looks for it on every Mac:
+0. Open 1Password, sign in, and in **Settings > Developer** turn on **Use the SSH agent** and
+   **Integrate with 1Password CLI**. Neither is on in a fresh install, and the SSH agent,
+   `op read` below and commit signing all depend on them.
+1. In 1Password, create a new **SSH Key** item, titled with this machine's name (for example
+   `mbp`), and let 1Password generate an Ed25519 key. Create it in the same vault as your
+   existing SSH keys - the agent only offers keys from the vaults it is configured for - and use
+   that vault's name in the `op://` path below. It is `Personal` on an individual account.
+2. Save its public half where `home/.ssh/config` and the git signing config look for it on
+   every Mac:
 
    ```bash
    op read "op://Personal/mbp/public key" > ~/.ssh/device_ed25519.pub
    ```
 
-   Replace `mbp` with the item's title. The file holds only the public key - the private key
-   never leaves 1Password.
+   Replace `Personal` with the vault and `mbp` with the item's title. The file holds only the
+   public key - the private key never leaves 1Password.
 3. On GitHub, under **Settings > SSH and GPG keys**, add the same public key twice: once as an
    **Authentication Key** and once as a **Signing Key**.
 4. Append it to `~/.ssh/authorized_keys` on the seedbox. Run this on the new Mac: the redirect
@@ -170,28 +204,40 @@ until this Mac knows winserv's key: run `ssh winserv` once first and accept the 
    ```bash
    ssh modzs@ajax.bysh.me 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub
    ```
-5. Turn on commit signing for this machine only:
-
-   ```bash
-   git config --file ~/.gitconfig.local user.signingkey ~/.ssh/device_ed25519.pub
-   git config --file ~/.gitconfig.local commit.gpgsign true
-   ```
+5. Nothing to run for commit signing: `home.nix` already signs with
+   `~/.ssh/device_ed25519.pub`, and only in the folders listed in `signedRepoDirs` - see
+   [Choosing Which Repos Are Signed](#choosing-which-repos-are-signed). Do not set
+   `commit.gpgsign true` globally or in `~/.gitconfig.local`: that would sign every commit on the
+   Mac, including the ones agents make unattended, and each would wait on 1Password. A Mac
+   that followed the old version of this step already has it there; remove it with
+   `git config --file ~/.gitconfig.local --unset commit.gpgsign`. The old `user.signingkey`
+   line in that file is now redundant too, since `home.nix` sets it.
 
 **What it does:**
 - `home/.ssh/config` offers `~/.ssh/device_ed25519.pub` for `github.com` and `ajax.bysh.me`, so
   the 1Password agent signs with exactly this Mac's key
-- `home.nix` already points git's SSH signing at 1Password's `op-ssh-sign`; the key and the
-  switch that turns signing on live in the untracked `~/.gitconfig.local`, so a Mac without a key
-  yet still commits, just unsigned
+- `home.nix` points git's SSH signing at 1Password's `op-ssh-sign` and at the same key file. A
+  commit in a signed folder fails until that file exists, so finish this step before you commit
+  in `~/dotfiles`
 
-Check it:
+Check it, with `IdentitiesOnly=yes` so ssh offers only this Mac's key - without it the agent
+also offers your other keys, and an older key GitHub or the seedbox still accepts would let the
+check pass even if items 3 and 4 were skipped:
 
 ```bash
-ssh -T git@github.com
+ssh -o IdentitiesOnly=yes -T git@github.com
+ssh -o IdentitiesOnly=yes modzs@ajax.bysh.me true
 ```
 
-**Expected output:** a 1Password prompt, then GitHub greeting you by username. Your next commit
-also asks 1Password to sign, and GitHub marks it **Verified** once pushed.
+**Expected output:** a 1Password prompt, then GitHub greeting you by username, and the seedbox
+login exiting without an error. Then check signing from the repo:
+
+```bash
+git -C ~/dotfiles config --show-origin --get commit.gpgsign
+```
+
+**Expected output:** `true`, from a `hm_signed.gitconfig` file in `/nix/store`. Your next commit
+in `~/dotfiles` asks 1Password to sign, and GitHub marks it **Verified** once pushed.
 
 ---
 
@@ -436,6 +482,41 @@ git config --file ~/.gitconfig.local user.email "your@email.com"
 - Sets your git name and email in the untracked `~/.gitconfig.local`
 - Takes effect at once - `home.nix` already includes that file, so no rebuild is needed
 - Keeps your identity out of a repo that gets cloned and forked
+
+### Choosing Which Repos Are Signed
+
+Commits are signed only in the folders listed in `signedRepoDirs`, near the top of `home.nix`.
+Everywhere else they stay unsigned, so agents committing in their own clones and worktrees never
+trigger a 1Password prompt. To sign another folder, or stop signing one, edit that one line:
+
+```nix
+signedRepoDirs = [ "~/dotfiles/" "~/code/myproject/" ];
+```
+
+Then apply it:
+
+```bash
+cd ~/.dotfiles
+./rebuild.sh
+```
+
+**What it does:**
+- Each entry becomes a git `includeIf "gitdir:..."` block that turns on `commit.gpgsign` and
+  `tag.gpgsign` for every repo under that folder, including worktrees of a repo cloned there
+- The trailing `/` is required, even for a single repo (`~/code/myproject/`): git compares the
+  pattern with the repo's `.git` directory, so an entry without it matches no normal repo and its
+  commits stay unsigned with no error
+- Name the real folder, not a symlink to it: git matches the symlink-resolved path too, so
+  `~/dotfiles/` also covers commits made through the `~/.dotfiles` link
+- An empty list, `[ ]`, signs nothing
+
+Check where a repo stands:
+
+```bash
+git -C ~/code/myproject config --get commit.gpgsign
+```
+
+`true` means signed; `false` means unsigned.
 
 ### Adding Shell Aliases
 
@@ -761,7 +842,7 @@ same `git checkout` instruction if the file still carries an absolute `/Users/` 
 the same suite on every pull request.
 
 Claude itself writes to the same file once on a 1M-context account, rewriting `"model": "opus"`
-to `"opus[1m]"`. Different diff, same remedy, and no absolute path for the check to catch - see
+to `"opus[1m]"`. Different diff, same remedy, and `./tests/run.sh` fails on that value too - see
 the AGENTS.md note on the `model` key.
 
 herdr also appends settings of its own to `home/.config/herdr/config.toml` when you change one

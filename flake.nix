@@ -16,7 +16,7 @@
       # Machine name. bootstrap.sh can rewrite this line for you.
       # The flake output name below ("mac") is a stable config identifier and
       # deliberately does not follow the machine name.
-      hostName = "mac";
+      hostName = "mbp";
     in
     {
       darwinConfigurations."mac" = nix-darwin.lib.darwinSystem {
