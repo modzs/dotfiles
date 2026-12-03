@@ -203,8 +203,8 @@ You only run `./rebuild.sh` when you change something that isn't just a symlinke
 
 ## Agent toolchain
 
-Six command-line agent tools live on this machine: Node plus five npm CLIs (`gh-axi`,
-`chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`), and `no-mistakes`.
+Seven command-line agent tools live on this machine: Node plus five npm CLIs (`gh-axi`,
+`chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`), `treehouse`, and `no-mistakes`.
 All of them are declared here, because `homebrew.onActivation.cleanup = "zap"` deletes any
 Homebrew package this repo doesn't list, and Node installed through Homebrew would take the
 npm globals underneath it down with it.
