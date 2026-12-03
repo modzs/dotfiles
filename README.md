@@ -203,8 +203,8 @@ You only run `./rebuild.sh` when you change something that isn't just a symlinke
 
 ## Agent toolchain
 
-Six command-line agent tools live on this machine: Node plus five npm CLIs (`gh-axi`,
-`chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`), and `no-mistakes`.
+Seven command-line agent tools live on this machine: Node plus five npm CLIs (`gh-axi`,
+`chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`), `treehouse`, and `no-mistakes`.
 All of them are declared here, because `homebrew.onActivation.cleanup = "zap"` deletes any
 Homebrew package this repo doesn't list, and Node installed through Homebrew would take the
 npm globals underneath it down with it.
@@ -228,6 +228,10 @@ underneath you; pinned, the version only moves when you change this file and com
 The step is version-guarded, so a rebuild with nothing to change reads five `package.json`
 files and makes no network calls. If an install does fail, for example on a machine with no
 network, it prints a warning and the switch continues rather than aborting.
+
+**`treehouse` is a Homebrew formula.** It manages the pools of git worktrees that the agent
+supervisor hands to its task agents, so it is in the `brews` list in `configuration-darwin.nix`
+like any other CLI, and the zap leaves it alone.
 
 **`no-mistakes` is a documented manual step, not a declared one.** Its installer always fetches
 the latest release rather than a version you choose, and it restarts the `no-mistakes` daemon

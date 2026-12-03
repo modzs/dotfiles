@@ -13,11 +13,11 @@ let
   # unpinned, a routine `./rebuild.sh` could silently change tool versions.
   # Bump a version here, then run ./rebuild.sh.
   npmGlobals = {
-    "gh-axi" = "0.1.35";
-    "chrome-devtools-axi" = "0.1.34";
-    "lavish-axi" = "0.1.99";
+    "gh-axi" = "0.1.53";
+    "chrome-devtools-axi" = "0.1.46";
+    "lavish-axi" = "0.1.100";
     "tasks-axi" = "0.2.6";
-    "quota-axi" = "0.1.40";
+    "quota-axi" = "0.1.70";
   };
   npmSpecs = lib.concatStringsSep " " (
     lib.mapAttrsToList (name: version: "${name}@${version}") npmGlobals
