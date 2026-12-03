@@ -22,6 +22,15 @@ let
   npmSpecs = lib.concatStringsSep " " (
     lib.mapAttrsToList (name: version: "${name}@${version}") npmGlobals
   );
+
+  # Folders whose commits are signed. Everywhere else - every clone and
+  # worktree agents commit in - stays unsigned, so nothing unattended ever
+  # waits on a 1Password approval. Add or remove a folder here, then run
+  # ./rebuild.sh. Each entry is a git `gitdir:` pattern: keep the trailing
+  # slash so it covers the whole folder. Git also matches the
+  # symlink-resolved path, so a repo reached through ~/.dotfiles still counts
+  # as ~/dotfiles.
+  signedRepoDirs = [ "~/dotfiles/" ];
 in
 
 {
@@ -120,18 +129,35 @@ in
     # follow every clone and fork of this repo. It lives in the untracked
     # ~/.gitconfig.local instead, which bootstrap.sh prompts for and this
     # include pulls in - the same file a work machine uses for its overrides.
-    includes = [ { path = "~/.gitconfig.local"; } ];
+    # The signing includes come first and ~/.gitconfig.local last, so a
+    # machine-local setting there still has the final word.
+    includes = map (dir: {
+      condition = "gitdir:${dir}";
+      contentSuffix = "signed.gitconfig";
+      contents = {
+        commit.gpgSign = true;
+        tag.gpgSign = true;
+      };
+    }) signedRepoDirs ++ [ { path = "~/.gitconfig.local"; } ];
     # Global ignores, written to ~/.config/git/ignore. Claude Code's per-project
     # local settings are machine-specific and belong in no repository.
     ignores = [ "**/.claude/settings.local.json" ];
-    # SSH commit signing through 1Password. Only the mechanism lives here: key
-    # and signByDefault stay null, because user.signingkey and commit.gpgsign
-    # are per machine and go in ~/.gitconfig.local - so a Mac that has no
-    # device key yet still commits, unsigned.
+    # SSH commit signing through 1Password, with this Mac's own device key -
+    # the same path on every Mac, like home/.ssh/config. Off by default:
+    # only the folders in signedRepoDirs above turn it on.
     signing = {
       format = "ssh";
       signer = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
+      key = "~/.ssh/device_ed25519.pub";
+      signByDefault = false;
     };
+    # gh's git credential helper, declared here because ~/.config/git/config
+    # is a read-only store link that `gh auth login` cannot write on a fresh
+    # Mac. gh recognizes a `!.../gh auth git-credential` helper as its own and
+    # leaves it alone. The empty first entry clears any helper set earlier.
+    settings.credential = lib.genAttrs [ "https://github.com" "https://gist.github.com" ] (_: {
+      helper = [ "" "!/opt/homebrew/bin/gh auth git-credential" ];
+    });
   };
 
   # Edit-in-place: the real file stays in my repo, ~/.config just points at it.

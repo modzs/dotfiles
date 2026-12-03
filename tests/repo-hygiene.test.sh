@@ -9,7 +9,8 @@
 # - the herdr runtime artifacts (~/.config/herdr is an out-of-store symlink
 #   into this repo, so everything herdr writes lands in the working tree);
 # - the one key herdr writes into its own tracked config.toml;
-# - machine-local absolute paths in the linked Claude settings.json;
+# - machine-local absolute paths in the linked Claude settings.json, and a
+#   bracketed "model" value such as Claude's one-time "opus[1m]" rewrite;
 # - the package sources Pi installs from the linked global settings.json.
 set -u
 
@@ -200,9 +201,56 @@ test_pi_declares_only_immutable_npm_pins() {
   pass "pi: every declared package source is an immutable npm pin"
 }
 
+# --- the Claude model alias -----------------------------------------------------
+#
+# On a 1M-context account the first Claude session rewrites "model": "opus" in
+# the linked settings.json to "opus[1m]", straight into the working tree. The
+# bracketed form encodes that account's entitlement, not a repo choice, and the
+# `add` alias stages everything, so it is one keystroke from being committed.
+# The check is about the shape - a bracketed suffix, or no model key at all -
+# not about which alias the owner picked, so changing the default stays a
+# one-line edit.
+
+test_claude_settings_keep_a_plain_model_alias() {
+  local settings=$ROOT/home/.claude/settings.json
+  local status=0
+
+  if ! command -v node >/dev/null 2>&1; then
+    skip "Claude settings model alias check (node not found)"
+    return 0
+  fi
+
+  # Exit 3: unreadable or malformed; 2: no model key; 4: a bracketed model.
+  node -e '
+    const fs = require("fs");
+    let settings;
+    try {
+      settings = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+    } catch (error) {
+      console.error(error.message);
+      process.exit(3);
+    }
+    if (typeof settings.model !== "string" || settings.model === "") process.exit(2);
+    if (settings.model.includes("[")) {
+      console.error(settings.model);
+      process.exit(4);
+    }
+  ' "$settings" || status=$?
+
+  case $status in
+    0) : ;;
+    2) fail "home/.claude/settings.json has no \"model\" key; AGENTS.md records it as a deliberate default - put the short alias back" ;;
+    4) fail "home/.claude/settings.json sets a bracketed model such as \"opus[1m]\"; that is Claude's one-time rewrite on a 1M-context account - restore it with: git checkout -- home/.claude/settings.json" ;;
+    *) fail "home/.claude/settings.json could not be read or parsed as JSON; fix the file itself - do not run git checkout, that would discard whatever you are editing" ;;
+  esac
+
+  pass "claude: the linked settings.json keeps a plain model alias"
+}
+
 test_herdr_runtime_artifacts_never_dirty_the_repo
 test_herdr_config_declares_onboarding
 test_claude_settings_declare_no_machine_local_paths
+test_claude_settings_keep_a_plain_model_alias
 test_pi_declares_only_immutable_npm_pins
 
 test_summary

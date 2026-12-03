@@ -23,7 +23,7 @@ Running the switch builds:
 - Terminal (WezTerm config with the rose-pine moon theme and dimmed unfocused windows, and a Ghostty config in the same theme and font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
 - SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub and the seedbox; agent forwarding is off)
-- Git commit signing through 1Password, switched on per machine
+- Git commit signing through 1Password with the per-machine key, only in the repos you list
 - Optional Pi theme and local extensions, generic UI settings and model overrides
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
@@ -68,10 +68,18 @@ a Mac that has no `device_ed25519.pub` yet falls back to whatever keys the 1Pass
 offers instead of failing. The home servers pin no key at all because Tailscale SSH
 authenticates them, and `ForwardAgent no` keeps the agent from ever being exposed to a remote host.
 
-Git's SSH signing is wired to 1Password in `home.nix`, but the signing key and `commit.gpgsign`
-live in the untracked `~/.gitconfig.local`, so nothing turns signing on for a machine that has
-no key. [Step 6: Set Up This Mac's SSH Key](HOW-TO.md#step-6-set-up-this-macs-ssh-key) has the
-steps for a new Mac.
+Git's SSH signing is wired to 1Password in `home.nix`, with the same `~/.ssh/device_ed25519.pub`
+as the signing key, but it is off by default. Only the folders listed in `signedRepoDirs` in
+`home.nix` turn it on - `~/dotfiles/`, to begin with - because agents commit unattended in clones
+and worktrees elsewhere, and a signed commit there would wait on a 1Password approval nobody is
+around to give. [Step 6: Set Up This Mac's SSH Key](HOW-TO.md#step-6-set-up-this-macs-ssh-key)
+has the steps for a new Mac, and
+[Choosing Which Repos Are Signed](HOW-TO.md#choosing-which-repos-are-signed) how to change the
+list.
+
+`home.nix` also declares gh's git credential helper for `github.com`. `gh auth login` would
+normally write it into the global git config, but here that file is a read-only link into the
+Nix store, so without the declaration HTTPS pushes on a fresh Mac would have no credentials.
 
 ### Validate without applying
 
@@ -100,12 +108,15 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 - **Username**: `bootstrap.sh` detects your username and offers to set it, OR manually change the `user = "john"` line in `flake.nix`.
   Everything else (`configuration-darwin.nix`, `home.nix`, home directory paths) is threaded from that one variable.
 
-- **Machine name**: `bootstrap.sh` prompts for it, OR manually change the `hostName = "mac";` line in `flake.nix`.
+- **Machine name**: `bootstrap.sh` prompts for it, OR manually change the `hostName = "mbp";` line in `flake.nix`.
   nix-darwin applies it to `HostName`, `LocalHostName`, and `ComputerName` on every switch.
   The flake output name (`mac`) is a stable config identifier and doesn't follow the machine name.
 
 - **Git identity**: `bootstrap.sh` prompts for a git name and email and writes them to `~/.gitconfig.local`.
   Nothing in this repo sets an identity.
+
+- **Commit signing**: `signedRepoDirs` in `home.nix` lists the folders whose commits are signed with
+  1Password. Set it to your own folders, or to `[ ]` if you do not sign commits.
 
 - **SSH hosts**: `home/.ssh/config` names my servers, my seedbox (`ajax.bysh.me`, user `modzs`) and
   `github.com`, plus `winserv-fm` (user `fm` on `winserv`, for a remote agent supervisor).
