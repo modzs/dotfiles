@@ -28,6 +28,12 @@
       AppleShowAllExtensions = true;
     };
     dock.autohide = true;
+    # The whole Dock app list, in order. nix-darwin replaces the Dock with
+    # exactly this, so hand edits are reset on the next switch; edit here.
+    dock.persistent-apps = [
+      "/Applications/Firefox.app"
+      "/Applications/Halloy.app"
+    ];
     finder.FXPreferredViewStyle = "Nlsv";  # list view by default
     finder.CreateDesktop = false;          # clean desktop
     trackpad.Clicking = true;              # tap to click
@@ -62,6 +68,7 @@
       "herdr"
       "gh"
       "treehouse"  # git worktree pools the agent supervisor checks task worktrees out of
+      "weechat"  # terminal IRC client
     ];
     casks = [
       "wezterm"
@@ -80,6 +87,7 @@
       "discord"
       "keymapp"
       "tailscale-app"
+      "halloy"  # GUI IRC client
     ];
     # Mac App Store apps, installed with `mas`. The App Store must be signed
     # in before the switch that first installs them.

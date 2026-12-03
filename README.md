@@ -27,7 +27,10 @@ Running the switch builds:
 - Optional Pi theme and local extensions, generic UI settings and model overrides
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
-- Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`)
+- Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`), including:
+  - Halloy, an open-source GUI IRC client (cask `halloy`)
+  - WeeChat, a terminal IRC client (formula `weechat`)
+- The Dock app list (`dock.persistent-apps` in `configuration-darwin.nix`): the switch replaces the whole Dock with it, so a hand-made Dock change is reset on the next rebuild - add or remove apps in that list instead. On the first rebuild that installs a new Dock app (and on a fresh bootstrap), its Dock tile may show a question mark until the next `./rebuild.sh`
 
 ## Prerequisites
 

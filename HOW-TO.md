@@ -560,7 +560,7 @@ Find the `brews` section (CLI tools):
 brews = [
   "herdr"
   "gh"
-  "treehouse"
+  # ...the rest of the existing brews...
   "my-tool"  # <- add new brew here
 ];
 ```
