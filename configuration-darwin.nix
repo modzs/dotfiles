@@ -60,6 +60,7 @@
     brews = [
       "herdr"
       "gh"
+      "treehouse"  # git worktree pools the agent supervisor checks task worktrees out of
     ];
     casks = [
       "wezterm"

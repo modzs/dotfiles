@@ -479,6 +479,7 @@ Find the `brews` section (CLI tools):
 brews = [
   "herdr"
   "gh"
+  "treehouse"
   "my-tool"  # <- add new brew here
 ];
 ```

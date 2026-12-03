@@ -229,6 +229,10 @@ The step is version-guarded, so a rebuild with nothing to change reads five `pac
 files and makes no network calls. If an install does fail, for example on a machine with no
 network, it prints a warning and the switch continues rather than aborting.
 
+**`treehouse` is a Homebrew formula.** It manages the pools of git worktrees that the agent
+supervisor hands to its task agents, so it is in the `brews` list in `configuration-darwin.nix`
+like any other CLI, and the zap leaves it alone.
+
 **`no-mistakes` is a documented manual step, not a declared one.** Its installer always fetches
 the latest release rather than a version you choose, and it restarts the `no-mistakes` daemon
 as its last act. Neither belongs in an unattended `darwin-rebuild switch`, so this repo does
