@@ -27,7 +27,9 @@ Running the switch builds:
 - Optional Pi theme and local extensions, generic UI settings and model overrides
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
-- Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`)
+- Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`), including:
+  - Halloy, an open-source GUI IRC client (cask `halloy`)
+  - WeeChat, a terminal IRC client (formula `weechat`)
 
 ## Prerequisites
 

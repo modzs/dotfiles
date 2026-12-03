@@ -62,6 +62,7 @@
       "herdr"
       "gh"
       "treehouse"  # git worktree pools the agent supervisor checks task worktrees out of
+      "weechat"  # terminal IRC client
     ];
     casks = [
       "wezterm"
@@ -80,6 +81,7 @@
       "discord"
       "keymapp"
       "tailscale-app"
+      "halloy"  # GUI IRC client
     ];
     # Mac App Store apps, installed with `mas`. The App Store must be signed
     # in before the switch that first installs them.
