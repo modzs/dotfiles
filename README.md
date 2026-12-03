@@ -122,6 +122,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 **Homebrew cleanup warning:** `configuration-darwin.nix` sets `homebrew.onActivation.cleanup = "zap"`.
 This means every switch removes any Homebrew package or cask not listed in the `brews` and `casks` arrays.
 Read through these arrays before running `bootstrap.sh` for the first time, and add anything you want to keep.
+It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./rebuild.sh` updates Homebrew and upgrades the Homebrew packages already installed (for example `treehouse`, `herdr`, `gh`) to their latest versions, rather than leaving them at the version first installed.
 
 **Heads-up:**
 
