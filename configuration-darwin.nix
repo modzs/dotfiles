@@ -52,6 +52,7 @@
     enable = true;
     onActivation.cleanup = "zap";  # remove anything not listed here
     onActivation.autoUpdate = true;
+    onActivation.upgrade = true;   # upgrade already-installed formulae and casks on every switch
     onActivation.extraFlags = [ "--force" ];
     # Node is deliberately absent from `brews`. It comes from nixpkgs via
     # home.nix, which pins it through flake.lock and - because a Nix node's npm

@@ -612,7 +612,7 @@ nix flake update nix-homebrew
 
 ### Bumping or Adding a Pinned npm Agent CLI
 
-The agent CLIs (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`) are not
+The agent CLIs (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`) are not
 in Nixpkgs, so `home.nix` pins them by version and installs them into `~/.npm-global`.
 
 Edit `home.nix` and find the `npmGlobals` attribute set near the top. It maps a package name to

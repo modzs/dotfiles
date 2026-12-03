@@ -17,7 +17,7 @@ If you find a bug, please open a GitHub Issue using the bug report template.
 Running the switch builds:
 
 - Nix user packages (ripgrep, fd, fzf, jq, lazygit, Neovim, Node, Python, Hack Nerd Font)
-- Agent CLIs from npm (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`), pinned and installed into `~/.npm-global`
+- Agent CLIs from npm (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`), pinned and installed into `~/.npm-global`
 - Shell (zsh, aliases, starship prompt)
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (WezTerm config with the rose-pine moon theme and dimmed unfocused windows, and a Ghostty config in the same theme and font)
@@ -134,6 +134,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 **Homebrew cleanup warning:** `configuration-darwin.nix` sets `homebrew.onActivation.cleanup = "zap"`.
 This means every switch removes any Homebrew package or cask not listed in the `brews` and `casks` arrays.
 Read through these arrays before running `bootstrap.sh` for the first time, and add anything you want to keep.
+It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./rebuild.sh` updates Homebrew and upgrades the Homebrew packages already installed (for example `treehouse`, `herdr`, `gh`) to their latest versions, rather than leaving them at the version first installed.
 
 **Heads-up:**
 
@@ -215,8 +216,9 @@ You only run `./rebuild.sh` when you change something that isn't just a symlinke
 
 ## Agent toolchain
 
-Seven command-line agent tools live on this machine: Node plus five npm CLIs (`gh-axi`,
-`chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`), `treehouse`, and `no-mistakes`.
+Ten command-line agent tools live on this machine: Node plus eight npm CLIs (`gh-axi`,
+`chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`),
+`treehouse`, and `no-mistakes`.
 All of them are declared here, because `homebrew.onActivation.cleanup = "zap"` deletes any
 Homebrew package this repo doesn't list, and Node installed through Homebrew would take the
 npm globals underneath it down with it.
@@ -229,7 +231,7 @@ npm packages therefore land in your home directory rather than in `/opt/homebrew
 what puts them permanently out of the zap's reach. Nothing about `cleanup = "zap"` is
 weakened; the toolchain simply stops living in the tree it manages.
 
-**The five npm CLIs are pinned.** They aren't in nixpkgs, so a Home Manager activation step in
+**The eight npm CLIs are pinned.** They aren't in nixpkgs, so a Home Manager activation step in
 `home.nix` installs each one at an exact version into `~/.npm-global`. The versions are the
 `npmGlobals` attribute set in `home.nix`; to move one, edit the version and rebuild -
 [Bumping or Adding a Pinned npm Agent CLI](HOW-TO.md#bumping-or-adding-a-pinned-npm-agent-cli)
@@ -237,9 +239,15 @@ has the steps.
 Pinning is deliberate. Unpinned, a routine rebuild could silently change a tool's behaviour
 underneath you; pinned, the version only moves when you change this file and commit it.
 
-The step is version-guarded, so a rebuild with nothing to change reads five `package.json`
+The step is version-guarded, so a rebuild with nothing to change reads eight `package.json`
 files and makes no network calls. If an install does fail, for example on a machine with no
 network, it prints a warning and the switch continues rather than aborting.
+
+Three of the npm CLIs are not axi tools:
+
+- `gnhf` loops a coding agent unattended, typically overnight, committing small changes as it goes; the package also ships an agent skill. Always run it with `--max-tokens` or `--max-run-time` so an unattended loop has a budget.
+- `backpass` reads past agent transcripts and proposes edits to `AGENTS.md`, `CLAUDE.md` and skills, which you approve one at a time in `lavish-axi`.
+- `acpx` is the third-party (openclaw) Agent Client Protocol client `backpass` makes its model calls through. Both run on the agent subscription you are already signed in to, not an API key.
 
 **`treehouse` is a Homebrew formula.** It manages the pools of git worktrees that the agent
 supervisor hands to its task agents, so it is in the `brews` list in `configuration-darwin.nix`
