@@ -208,7 +208,10 @@ until this Mac knows winserv's key: run `ssh winserv` once first and accept the 
    `~/.ssh/device_ed25519.pub`, and only in the folders listed in `signedRepoDirs` - see
    [Choosing Which Repos Are Signed](#choosing-which-repos-are-signed). Do not set
    `commit.gpgsign true` globally or in `~/.gitconfig.local`: that would sign every commit on the
-   Mac, including the ones agents make unattended, and each would wait on 1Password.
+   Mac, including the ones agents make unattended, and each would wait on 1Password. A Mac
+   that followed the old version of this step already has it there; remove it with
+   `git config --file ~/.gitconfig.local --unset commit.gpgsign`. The old `user.signingkey`
+   line in that file is now redundant too, since `home.nix` sets it.
 
 **What it does:**
 - `home/.ssh/config` offers `~/.ssh/device_ed25519.pub` for `github.com` and `ajax.bysh.me`, so

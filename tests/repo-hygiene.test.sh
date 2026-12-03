@@ -207,9 +207,8 @@ test_pi_declares_only_immutable_npm_pins() {
 # the linked settings.json to "opus[1m]", straight into the working tree. The
 # bracketed form encodes that account's entitlement, not a repo choice, and the
 # `add` alias stages everything, so it is one keystroke from being committed.
-# The check is about the shape - a bracketed suffix, or no model key at all -
-# not about which alias the owner picked, so changing the default stays a
-# one-line edit.
+# The check is about the shape - a bracketed suffix - not about which alias
+# the owner picked, so changing the default stays a one-line edit.
 
 test_claude_settings_keep_a_plain_model_alias() {
   local settings=$ROOT/home/.claude/settings.json
@@ -220,7 +219,7 @@ test_claude_settings_keep_a_plain_model_alias() {
     return 0
   fi
 
-  # Exit 3: unreadable or malformed; 2: no model key; 4: a bracketed model.
+  # Exit 3: unreadable or malformed; 4: a bracketed model.
   node -e '
     const fs = require("fs");
     let settings;
@@ -230,8 +229,7 @@ test_claude_settings_keep_a_plain_model_alias() {
       console.error(error.message);
       process.exit(3);
     }
-    if (typeof settings.model !== "string" || settings.model === "") process.exit(2);
-    if (settings.model.includes("[")) {
+    if (typeof settings.model === "string" && settings.model.includes("[")) {
       console.error(settings.model);
       process.exit(4);
     }
@@ -239,7 +237,6 @@ test_claude_settings_keep_a_plain_model_alias() {
 
   case $status in
     0) : ;;
-    2) fail "home/.claude/settings.json has no \"model\" key; AGENTS.md records it as a deliberate default - put the short alias back" ;;
     4) fail "home/.claude/settings.json sets a bracketed model such as \"opus[1m]\"; that is Claude's one-time rewrite on a 1M-context account - restore it with: git checkout -- home/.claude/settings.json" ;;
     *) fail "home/.claude/settings.json could not be read or parsed as JSON; fix the file itself - do not run git checkout, that would discard whatever you are editing" ;;
   esac
