@@ -26,8 +26,9 @@ let
   # Folders whose commits are signed. Everywhere else - every clone and
   # worktree agents commit in - stays unsigned, so nothing unattended ever
   # waits on a 1Password approval. Add or remove a folder here, then run
-  # ./rebuild.sh. Each entry is a git `gitdir:` pattern: keep the trailing
-  # slash so it covers the whole folder. Git also matches the
+  # ./rebuild.sh. Each entry is a git `gitdir:` pattern and needs its trailing
+  # slash: git compares it with the repo's .git directory, so an entry without
+  # one matches no normal repo and signs nothing. Git also matches the
   # symlink-resolved path, so a repo reached through ~/.dotfiles still counts
   # as ~/dotfiles.
   signedRepoDirs = [ "~/dotfiles/" ];

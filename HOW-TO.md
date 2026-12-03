@@ -503,8 +503,9 @@ cd ~/.dotfiles
 **What it does:**
 - Each entry becomes a git `includeIf "gitdir:..."` block that turns on `commit.gpgsign` and
   `tag.gpgsign` for every repo under that folder, including worktrees of a repo cloned there
-- Keep the trailing `/`: `~/code/` signs every repo under `~/code`, while without the slash the
-  entry matches only a repo at exactly that path
+- The trailing `/` is required, even for a single repo (`~/code/myproject/`): git compares the
+  pattern with the repo's `.git` directory, so an entry without it matches no normal repo and its
+  commits stay unsigned with no error
 - Name the real folder, not a symlink to it: git matches the symlink-resolved path too, so
   `~/dotfiles/` also covers commits made through the `~/.dotfiles` link
 - An empty list, `[ ]`, signs nothing
