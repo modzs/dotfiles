@@ -77,9 +77,10 @@ has the steps for a new Mac, and
 [Choosing Which Repos Are Signed](HOW-TO.md#choosing-which-repos-are-signed) how to change the
 list.
 
-`home.nix` also declares gh's git credential helper for `github.com`. `gh auth login` would
-normally write it into the global git config, but here that file is a read-only link into the
-Nix store, so without the declaration HTTPS pushes on a fresh Mac would have no credentials.
+`home.nix` also declares gh's git credential helper for `github.com` and `gist.github.com`.
+`gh auth login` would normally write it into the global git config, but here that file is a
+read-only link into the Nix store, so without the declaration HTTPS pushes on a fresh Mac would
+have no credentials.
 
 ### Validate without applying
 
