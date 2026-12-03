@@ -18,6 +18,9 @@ let
     "lavish-axi" = "0.1.100";
     "tasks-axi" = "0.2.6";
     "quota-axi" = "0.1.70";
+    "gnhf" = "0.1.53";
+    "backpass" = "0.1.46";
+    "acpx" = "0.23.0";
   };
   npmSpecs = lib.concatStringsSep " " (
     lib.mapAttrsToList (name: version: "${name}@${version}") npmGlobals
