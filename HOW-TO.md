@@ -51,9 +51,9 @@ Before you proceed, edit `flake.nix` if needed:
 nano flake.nix
 ```
 
-Look for this line and update if your macOS username isn't `john`:
+Look for this line and update if your macOS username isn't `jwiv`:
 ```nix
-user = "john";
+user = "jwiv";
 ```
 
 And this line, if you want a different machine name (bootstrap will also prompt you for it):
@@ -93,7 +93,7 @@ keep. [Make it yours](README.md#make-it-yours) in README.md explains why this re
    - Allows your config files to be edited in place without rebuilding
 
 3. **Checks and fixes username**
-   - Compares the `user = "john"` in `flake.nix` with your actual macOS username
+   - Compares the `user = "jwiv"` in `flake.nix` with your actual macOS username
    - Offers to update it automatically if they don't match
 
 4. **Prompts for the machine name**

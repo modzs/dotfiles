@@ -12,7 +12,7 @@
 
   outputs = { self, nix-darwin, nix-homebrew, home-manager, ... }:
     let
-      user = "john";
+      user = "jwiv";
       # Machine name. bootstrap.sh can rewrite this line for you.
       # The flake output name below ("mac") is a stable config identifier and
       # deliberately does not follow the machine name.
