@@ -24,7 +24,6 @@ Running the switch builds:
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
 - SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub and the seedbox; agent forwarding is off)
 - Git commit signing through 1Password with the per-machine key, only in the repos you list
-- Optional Pi theme and local extensions, generic UI settings and model overrides
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
 - Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`), including:
