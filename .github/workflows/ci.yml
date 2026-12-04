@@ -42,7 +42,7 @@ jobs:
         run: nix build --print-build-logs .#darwinConfigurations.mac.system
 
   # Everything the suite needs is installed here on purpose. A bare macOS
-  # runner has no Pi package and no tmux, so a naive run would skip most of its
+  # runner lacks several of the suite's dependencies, so a naive run would skip
   # checks and still report success - which is exactly the failure this
   # workflow exists to prevent. --strict turns any remaining skip into a
   # failure, so CI cannot go green on checks that never ran.
@@ -80,15 +80,12 @@ jobs:
       - name: Install Determinate Nix
         uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
 
-      - name: Install tmux
-        run: brew install tmux
-
       # tests/nvim.test.sh uses Neovim as the interpreter for the plugin specs
       # in home/.config/nvim/lua/plugins, because Neovim is what actually loads
       # them. The runner image does not ship it, and --strict turns the skip
       # that would cause into a failure. It has to be the Neovim this repo's own
-      # flake pins rather than Homebrew's, for the same reason shellcheck and the
-      # Pi target below are pinned, and for one more: the AGENTS.md decision
+      # flake pins rather than Homebrew's, for the same reason shellcheck is
+      # pinned, and for one more: the AGENTS.md decision
       # record rests on the markdown and markdown_inline parsers this nvim
       # bundles, so proving the specs load under some other Neovim would let the
       # suite stay green while that claim quietly stopped being true.
@@ -99,27 +96,16 @@ jobs:
           neovim=$(nix build --no-link --print-out-paths --inputs-from . 'nixpkgs#neovim')
           echo "$neovim/bin" >>"$GITHUB_PATH"
 
-      # Pinned to the version tests/pi-calm.test.sh names as its TUI proof
-      # target, so an upstream Pi release cannot turn CI red on its own.
-      # --ignore-scripts matches the install command documented in README.md.
-      - name: Install the Pi proof target and TypeScript
-        run: |
-          npm install --prefix "$RUNNER_TEMP/npm" --global --no-fund --no-audit \
-            --ignore-scripts @earendil-works/pi-coding-agent@0.82.0 typescript
-          echo "$RUNNER_TEMP/npm/bin" >>"$GITHUB_PATH"
-          echo "PI_CALM_TEST_PACKAGE_DIR=$RUNNER_TEMP/npm/lib/node_modules/@earendil-works/pi-coding-agent" \
-            >>"$GITHUB_ENV"
-
       - name: Run the test suite
         run: ./tests/run.sh --strict
 
   # AGENTS.md pins these scripts to bash 3.2 and BSD sed, and the test suite
   # only exercises the paths it happens to reach. shellcheck catches the rest -
   # unquoted expansions, dead assignments, misused test operators - so the
-  # repo's shell rules are enforced rather than remembered. It needs no Nix and
-  # no Pi, so it runs on a cheap Linux runner and reports long before the two
-  # macOS jobs finish. It does not model bash 3.2, so a clean run here is not
-  # proof of 3.2 compatibility; that stays a review concern.
+  # repo's shell rules are enforced rather than remembered. It needs no Nix, so
+  # it runs on a cheap Linux runner and reports long before the two macOS jobs
+  # finish. It does not model bash 3.2, so a clean run here is not proof of 3.2
+  # compatibility; that stays a review concern.
   lint:
     name: Shell lint
     runs-on: ubuntu-latest
