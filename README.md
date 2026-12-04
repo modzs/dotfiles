@@ -130,7 +130,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
   Replace the hosts with your own; the `Host *` block works for any 1Password user.
 
 - **Homebrew packages and system settings:** edit `configuration-darwin.nix`:
-  - the `brews` and `casks` arrays, and `masApps` for App Store apps (sign in to the App Store before the first switch)
+  - the `taps`, `brews` and `casks` arrays, and `masApps` for App Store apps (sign in to the App Store before the first switch)
   - `system.defaults` for macOS settings (dark mode, key repeat, etc.)
   - If you have existing Homebrew packages not in the list, they will be removed on first switch (see Homebrew cleanup warning below)
 
@@ -138,7 +138,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
   `nixpkgs.hostPlatform = "x86_64-darwin";`
 
 **Homebrew cleanup warning:** `configuration-darwin.nix` sets `homebrew.onActivation.cleanup = "zap"`.
-This means every switch removes any Homebrew package or cask not listed in the `brews` and `casks` arrays.
+This means every switch removes any Homebrew package, cask or tap not listed in the `brews`, `casks` and `taps` arrays.
 Read through these arrays before running `bootstrap.sh` for the first time, and add anything you want to keep.
 It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./rebuild.sh` updates Homebrew and upgrades the Homebrew packages already installed (for example `treehouse`, `herdr`, `gh`) to their latest versions, rather than leaving them at the version first installed.
 

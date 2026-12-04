@@ -576,6 +576,10 @@ casks = [
 ];
 ```
 
+A cask from a third-party tap goes in fully qualified (`owner/tap/name`, like
+`nikitabobko/tap/aerospace`), and its tap goes in the `taps` array - an undeclared tap is
+removed by the same cleanup.
+
 Then apply:
 
 ```bash
