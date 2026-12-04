@@ -109,7 +109,7 @@ do when the pull refuses, which changes need the rebuild at all, and how to chec
 
 This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 
-- **Username**: `bootstrap.sh` detects your username and offers to set it, OR manually change the `user = "john"` line in `flake.nix`.
+- **Username**: `bootstrap.sh` detects your username and offers to set it, OR manually change the `user = "jwiv"` line in `flake.nix`.
   Everything else (`configuration-darwin.nix`, `home.nix`, home directory paths) is threaded from that one variable.
 
 - **Machine name**: `bootstrap.sh` prompts for it, OR manually change the `hostName = "mbp";` line in `flake.nix`.
@@ -122,7 +122,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 - **Commit signing**: `signedRepoDirs` in `home.nix` lists the folders whose commits are signed with
   1Password. Set it to your own folders, or to `[ ]` if you do not sign commits.
 
-- **SSH hosts**: `home/.ssh/config` names my servers, my seedbox (`ajax.bysh.me`, user `modzs`) and
+- **SSH hosts**: `home/.ssh/config` names my servers (`winserv` and `win-core-infra`, user `john`), my seedbox (`ajax.bysh.me`, user `modzs`) and
   `github.com`, plus `winserv-fm` (user `fm` on `winserv`, for a remote agent supervisor).
   Replace the hosts with your own; the `Host *` block works for any 1Password user.
 
