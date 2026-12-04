@@ -64,6 +64,9 @@
     # home.nix, which pins it through flake.lock and - because a Nix node's npm
     # prefix lives in $HOME rather than /opt/homebrew - keeps the npm-installed
     # agent CLIs outside the tree the zap above manages. See README.
+    taps = [
+      "nikitabobko/tap"  # AeroSpace
+    ];
     brews = [
       "herdr"
       "gh"
@@ -88,6 +91,8 @@
       "keymapp"
       "tailscale-app"
       "halloy"  # GUI IRC client
+      "nikitabobko/tap/aerospace"  # tiling window manager; third-party casks must stay fully qualified
+      "karabiner-elements"  # cask, not services.karabiner-elements (broken since Karabiner 15, nix-darwin#1041)
     ];
     # Mac App Store apps, installed with `mas`. The App Store must be signed
     # in before the switch that first installs them.
