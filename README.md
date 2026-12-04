@@ -122,7 +122,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 - **Commit signing**: `signedRepoDirs` in `home.nix` lists the folders whose commits are signed with
   1Password. Set it to your own folders, or to `[ ]` if you do not sign commits.
 
-- **SSH hosts**: `home/.ssh/config` names my servers, my seedbox (`ajax.bysh.me`, user `modzs`) and
+- **SSH hosts**: `home/.ssh/config` names my servers (`winserv` and `win-core-infra`, user `john`), my seedbox (`ajax.bysh.me`, user `modzs`) and
   `github.com`, plus `winserv-fm` (user `fm` on `winserv`, for a remote agent supervisor).
   Replace the hosts with your own; the `Host *` block works for any 1Password user.
 
