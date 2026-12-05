@@ -553,15 +553,17 @@ the Tailscale SSH server, so this Mac uses its own SSH server and ordinary keys.
    your account is listed.
 3. Leave **Allow full disk access for remote users** off, then click **Done**.
 
-**2. On the iPhone, in SSHHIP: make the device's key.**
+**2. On the iPhone, in SSHHIP: add the host and make the device's key.**
 
-1. In SSHHIP's settings, open its keys section and generate a new **Secure Enclave** key (SSHHIP
-   offers this as a P-256 key). Name it after the device, for example `iphone`.
-2. Open that key and use its option to **copy the public key** (or share it). Never copy anything
-   labelled private; for a Secure Enclave key there is none to copy.
-
-SSHHIP's public docs do not spell out the exact button names on its key screen, so look for
-"Keys", "Generate" and "Copy public key" or a share icon.
+1. Make sure the Tailscale app shows **Connected**.
+2. On SSHHIP's home screen, tap **+** to add a host: **Hostname** is this Mac's Tailscale name (or
+   its Tailscale address if the name does not resolve), **Port** `22`, **User** is your macOS
+   username, transport **SSH** or **Automatic** (the Mac has no Mosh, so Automatic falls back to
+   SSH), and **Startup** set to **Plain Shell** for now.
+3. SSHHIP has no separate keys section: keys are made from the host's **authentication** setting.
+   Choose the **Secure Enclave** option and **generate a Secure Enclave key** there.
+4. Use the key's option to **copy its public key** (or share it). Never copy anything labelled
+   private; for a Secure Enclave key there is none to copy.
 
 **3. Put the public key on the Mac's guest list.** There are two ways; pick one.
 
@@ -569,10 +571,10 @@ SSHHIP's public docs do not spell out the exact button names on its key screen, 
 login.** The key is already on the iPhone's clipboard from part 2, and you paste it into a
 terminal session on the Mac that you open from the same iPhone.
 
-1. In SSHHIP, add a host (full settings in part 4): **Hostname** is this Mac's Tailscale name,
-   **User** is your macOS username. For this first connection, use password login and type your
-   Mac login password (the one you use to unlock the Mac). Do not set the herdr startup attach
-   yet; you want a plain shell for this one step.
+1. The key is not on the Mac's list yet, so the first connection needs your password. In the
+   host's authentication setting, switch to **Password** for this one connection (the Secure
+   Enclave key stays saved on the device) and enter your Mac login password (the one you use to
+   unlock the Mac).
 2. Connect. The first time, SSHHIP shows the Mac's host key and asks you to trust it: accept. You
    land at the Mac's prompt.
 3. Type the first part of this command, **paste** (from SSHHIP's Command Dial or a long press)
@@ -617,14 +619,14 @@ permissions.
 
 **4. In SSHHIP: finish the host and test.**
 
-1. Edit the host: **Hostname** is this Mac's Tailscale name, **User** is your macOS username,
-   authentication uses the key from part 2 (or **Automatic**, which offers your keys before any
-   password), and remove any saved password.
+1. Edit the host: switch authentication back to the **Secure Enclave** key from part 2 and remove
+   any saved password.
 2. Transport: **Automatic** is fine. It tries Mosh first, which the Mac does not have, then falls
    back to SSH.
-3. Startup: attach the herdr session you use on this Mac, the same way your `winserv` host
-   attaches.
-4. Connect. You should land in the Mac's herdr session **without** a password question. If it asks
+3. Startup: keep **Plain Shell** until herdr runs on this Mac. Then switch it to a herdr option
+   (**Herdr TUI** shows herdr's normal terminal view; **Herdr App** appears to be SSHHIP's own
+   touch view of herdr) so connecting lands in that session.
+4. Connect. You should land at the Mac's prompt **without** a password question. If it asks
    for a password, the key is not on the list yet: repeat part 3.
 
 **5. Repeat parts 2 to 4 on the iPad.** The iPad makes its own Secure Enclave key (name it
