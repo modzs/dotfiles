@@ -180,6 +180,14 @@ in
   home.file.".ssh/config".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.ssh/config";
 
+  # gnhf ships its agent skill inside the npm package. Link Claude Code's skill
+  # straight to the copy agentNpmCLIs installs, so bumping the gnhf pin in
+  # npmGlobals updates the skill with it - no second copy to drift. Only this one
+  # skill directory is linked; everything else in ~/.claude/skills stays local.
+  # The link dangles until the first install lands, which the same switch does.
+  home.file.".claude/skills/gnhf".source =
+    config.lib.file.mkOutOfStoreSymlink "${npmPrefix}/lib/node_modules/gnhf/skills/gnhf";
+
   home.file.".claude/CLAUDE.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
   home.file.".codex/AGENTS.md".source =

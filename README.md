@@ -250,7 +250,7 @@ network, it prints a warning and the switch continues rather than aborting.
 
 Three of the npm CLIs are not axi tools:
 
-- `gnhf` loops a coding agent unattended, typically overnight, committing small changes as it goes; the package also ships an agent skill. Always run it with `--max-tokens` or `--max-run-time` so an unattended loop has a budget.
+- `gnhf` loops a coding agent unattended, typically overnight, committing small changes as it goes; the package also ships an agent skill, which `home.nix` links into `~/.claude/skills/gnhf` so Claude Code can start and watch runs, and which follows the gnhf pin. Always run it with `--max-tokens` or `--max-run-time` so an unattended loop has a budget.
 - `backpass` reads past agent transcripts and proposes edits to `AGENTS.md`, `CLAUDE.md` and skills, which you approve one at a time in `lavish-axi`.
 - `acpx` is the third-party (openclaw) Agent Client Protocol client `backpass` makes its model calls through. Both run on the agent subscription you are already signed in to, not an API key.
 
