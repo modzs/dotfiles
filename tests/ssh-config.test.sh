@@ -8,7 +8,7 @@
 # - winserv and win-core-infra resolve to user john, their own MagicDNS name, the 1Password
 #   agent, no pinned key (Tailscale SSH authenticates them), and the same keepalives;
 # - the two hosts resolve identically apart from their name, so one cannot drift from the other;
-# - github.com and the seedbox offer the per-device key ~/.ssh/device_ed25519.pub without
+# - github.com and both seedboxes offer the per-device key ~/.ssh/device_ed25519.pub without
 #   IdentitiesOnly, so a Mac lacking that file still falls back to the agent's keys;
 # - winserv-fm reaches winserv as user fm with the same keepalives, no pinned key, strict
 #   host-key checking, and no agent forwarding;
@@ -85,7 +85,7 @@ $(diff <(printf '%s\n' "$a") <(printf '%s\n' "$b"))"
 
 test_device_key_hosts() {
   local host out
-  for host in github.com ajax.bysh.me; do
+  for host in github.com ajax.bysh.me whatbox mandarin.whatbox.ca; do
     out=$(resolve "$host") || fail "ssh -G rejected home/.ssh/config for $host"
     # ssh -G prints IdentityFile unexpanded, so the literal tilde is the expected value.
     # shellcheck disable=SC2088
@@ -98,7 +98,13 @@ test_device_key_hosts() {
       || fail "$host: IdentityAgent is '$(option "$out" identityagent)', want the 1Password agent"
   done
   [ "$(option "$(resolve ajax.bysh.me)" user)" = modzs ] || fail "ajax.bysh.me: User is not modzs"
-  pass "github.com and the seedbox offer the per-device key, falling back to the agent"
+  for host in whatbox mandarin.whatbox.ca; do
+    out=$(resolve "$host")
+    [ "$(option "$out" hostname)" = mandarin.whatbox.ca ] \
+      || fail "$host: HostName is '$(option "$out" hostname)', want mandarin.whatbox.ca"
+    [ "$(option "$out" user)" = jwiv ] || fail "$host: User is '$(option "$out" user)', want jwiv"
+  done
+  pass "github.com and both seedboxes offer the per-device key, falling back to the agent"
 }
 
 test_winserv_fm() {
@@ -119,7 +125,7 @@ test_winserv_fm() {
 
 test_no_agent_forwarding() {
   local host
-  for host in $HOSTS winserv-fm github.com ajax.bysh.me some-unlisted-host; do
+  for host in $HOSTS winserv-fm github.com ajax.bysh.me whatbox some-unlisted-host; do
     [ "$(option "$(resolve "$host")" forwardagent)" = no ] \
       || fail "$host: ForwardAgent is not no"
   done

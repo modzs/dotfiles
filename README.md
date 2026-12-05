@@ -22,7 +22,7 @@ Running the switch builds:
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (WezTerm config with the rose-pine moon theme and dimmed unfocused windows, and a Ghostty config in the same theme and font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
-- SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub and the seedbox; agent forwarding is off)
+- SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub and the seedboxes; agent forwarding is off)
 - Git commit signing through 1Password with the per-machine key, only in the repos you list
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
@@ -124,8 +124,8 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 - **Commit signing**: `signedRepoDirs` in `home.nix` lists the folders whose commits are signed with
   1Password. Set it to your own folders, or to `[ ]` if you do not sign commits.
 
-- **SSH hosts**: `home/.ssh/config` names my servers (`winserv` and `win-core-infra`, user `john`), my seedbox (`ajax.bysh.me`, user `modzs`) and
-  `github.com`, plus `winserv-fm` (user `fm` on `winserv`, for a remote agent supervisor).
+- **SSH hosts**: `home/.ssh/config` names my servers (`winserv` and `win-core-infra`, user `john`), my seedboxes (`ajax.bysh.me`, user `modzs`;
+  `whatbox`, user `jwiv` on `mandarin.whatbox.ca`) and `github.com`, plus `winserv-fm` (user `fm` on `winserv`, for a remote agent supervisor).
   Replace the hosts with your own; the `Host *` block works for any 1Password user.
 
 - **Homebrew packages and system settings:** edit `configuration-darwin.nix`:
