@@ -16,9 +16,9 @@
 #   host-key checking, and no agent forwarding;
 # - no host forwards the SSH agent;
 # - no resolved HostName is a Tailscale (100.64.0.0/10) address - this is a public repo;
-# - the tracked file ends by including ~/.ssh/config.local outside any Host block, ssh resolves
-#   it cleanly when that file is absent, and when present its hosts take effect while the
-#   Host * defaults (1Password agent, no agent forwarding) still win for them.
+# - ssh resolves cleanly when ~/.ssh/config.local is absent, and when present its hosts take
+#   effect while the Host * defaults (1Password agent, no agent forwarding) and the tracked host
+#   blocks (winserv stays user john) still win over anything it sets for the same host.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -151,19 +151,6 @@ test_no_tailnet_address() {
   pass "no host resolves to a Tailscale 100.64.0.0/10 address"
 }
 
-# The Include must be the file's last directive and sit outside every Host block: inside one, ssh
-# would read config.local only for that block's hosts.
-test_include_is_last_and_unconditional() {
-  local tail
-  [ "$(grep -c '^[[:space:]]*Include ' "$CONFIG")" = 1 ] \
-    || fail "home/.ssh/config should have exactly one Include"
-  tail=$(grep -Ev '^[[:space:]]*(#|$)' "$CONFIG" | tail -2)
-  [ "$tail" = "Match all
-$INCLUDE_LINE" ] || fail "home/.ssh/config does not end with 'Match all' then '$INCLUDE_LINE':
-$tail"
-  pass "home/.ssh/config ends by including ~/.ssh/config.local outside any Host block"
-}
-
 test_missing_local_is_skipped() {
   local err
   [ ! -e "$LOCAL" ] || fail "the temp config.local already exists"
@@ -185,6 +172,9 @@ Host private-example
     IdentityFile ~/.ssh/device_ed25519.pub
     IdentityAgent /nonexistent/other-agent.sock
     ForwardAgent yes
+
+Host winserv
+    User someone-else
 EOF
   out=$(resolve private-example) || fail "ssh -G rejected a config.local host"
   [ "$(option "$out" hostname)" = private.example.invalid ] \
@@ -201,7 +191,9 @@ EOF
     || fail "config.local host: ForwardAgent is not no, but Host * should win"
   [ "$(option "$(resolve github.com)" user)" != someone ] \
     || fail "config.local's host settings leaked into github.com"
-  pass "config.local hosts take effect, with the Host * defaults still first"
+  [ "$(option "$(resolve winserv)" user)" = john ] \
+    || fail "winserv: User is '$(option "$(resolve winserv)" user)', but the tracked block should win over config.local"
+  pass "config.local hosts take effect, after the Host * defaults and tracked host blocks"
 }
 
 test_hosts_resolve_like_winserv
@@ -210,7 +202,6 @@ test_github_device_key
 test_winserv_fm
 test_no_agent_forwarding
 test_no_tailnet_address
-test_include_is_last_and_unconditional
 test_missing_local_is_skipped
 test_local_hosts_take_effect
 
