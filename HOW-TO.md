@@ -1379,11 +1379,12 @@ up the current session variables.
 
 ### `git status` Shows Changes You Never Made
 
-`home.nix` links `~/.config/herdr` as a whole directory and, under `~/.claude`, exactly two
-files: `settings.json` and `CLAUDE.md` (which points at `home/AGENTS.md`). Everything else in
-`~/.claude` - `hooks/`, `projects/`, `history.jsonl` - is ordinary local state that never reaches
-this repo. The herdr directory's runtime noise is gitignored, but the linked files are tracked,
-so a tool editing one of them shows up as a change you never made.
+`home.nix` links `~/.config/herdr` as a whole directory and, under `~/.claude`, two tracked
+files: `settings.json` and `CLAUDE.md` (which points at `home/AGENTS.md`). It also links
+`~/.claude/skills/gnhf` into the installed gnhf npm package, which is outside this repo.
+Everything else in `~/.claude` - `hooks/`, `projects/`, `history.jsonl` - is ordinary local
+state that never reaches this repo. The herdr directory's runtime noise is gitignored, but the
+linked files are tracked, so a tool editing one of them shows up as a change you never made.
 
 The one you are most likely to hit: `herdr integration install claude` adds a `SessionStart`
 hook to `home/.claude/settings.json` with your home directory spelled out in full. That hook is
