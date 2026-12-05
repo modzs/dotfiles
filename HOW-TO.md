@@ -5,15 +5,20 @@ This guide walks you through setting up your development environment using this 
 ## Table of Contents
 
 1. [macOS Setup](#macos-setup)
-2. [Daily Workflow](#daily-workflow)
-3. [Customizing Your Setup](#customizing-your-setup)
-4. [Troubleshooting](#troubleshooting)
-5. [Summary](#summary)
-6. [Quick Reference: What's Where](#quick-reference-whats-where)
+2. [Migrating From an Existing Mac](#migrating-from-an-existing-mac)
+3. [Daily Workflow](#daily-workflow)
+4. [Customizing Your Setup](#customizing-your-setup)
+5. [Troubleshooting](#troubleshooting)
+6. [Summary](#summary)
+7. [Quick Reference: What's Where](#quick-reference-whats-where)
 
 ---
 
 ## macOS Setup
+
+These steps set up a Mac from scratch. Moving from a Mac you already use? Start with
+[Migrating From an Existing Mac](#migrating-from-an-existing-mac), which adds what to do on the
+old Mac before and after these steps.
 
 ### Step 0: Before You Start on a Fresh Mac
 
@@ -123,7 +128,12 @@ answers as the defaults and skips everything already installed.
 ### Step 4: Verify the Setup
 
 Open a new terminal window first: session variables such as `EDITOR` only reach shells started
-after the switch, so the terminal that ran bootstrap prints nothing for them.
+after the switch, so the terminal that ran bootstrap prints nothing for them. A terminal opened
+before the switch also keeps showing the old machine name in its prompt.
+
+On a fresh bootstrap, a Dock tile can show a question mark until the next `./rebuild.sh`, and
+WezTerm can report `Unable to load a font` until it restarts - see
+[WezTerm Says "Unable to Load a Font"](#wezterm-says-unable-to-load-a-font).
 
 After bootstrap completes, verify everything installed correctly:
 
@@ -176,39 +186,91 @@ seedbox. There is no shared key to copy over from the old Mac. The home servers 
 Tailscale app is signed in. `winserv-fm` checks the host key strictly, so it refuses to connect
 until this Mac knows winserv's key: run `ssh winserv` once first and accept the key it shows.
 
-0. Open 1Password, sign in, and in **Settings > Developer** turn on **Use the SSH agent** and
-   **Integrate with 1Password CLI**. Neither is on in a fresh install, and the SSH agent,
-   `op read` below and commit signing all depend on them.
-1. In 1Password, create a new **SSH Key** item, titled with this machine's name (for example
-   `mbp`), and let 1Password generate an Ed25519 key. Create it in the same vault as your
-   existing SSH keys - the agent only offers keys from the vaults it is configured for - and use
-   that vault's name in the `op://` path below. It is `Personal` on an individual account.
-2. Save its public half where `home/.ssh/config` and the git signing config look for it on
-   every Mac:
+Every 1Password setting below is in its Settings window. With 1Password in front, click
+**1Password** in the menu bar, then **Settings...**, or press Command-comma. The window lists
+its sections (General, Security, Developer and more) down the left side.
+
+**Get 1Password ready:**
+
+1. Open 1Password and sign in to your existing account: scan the setup code that 1Password on
+   another signed-in device shows, or enter your email, Secret Key and account password.
+2. In **Settings > Security**, select **Touch ID**. SSH approvals and `op` then take a fingerprint
+   instead of your account password.
+3. In **Settings > General**, select **Keep 1Password in the menu bar** and **Start at login**.
+   The SSH agent runs inside the app, so ssh and commit signing stop working whenever 1Password
+   is not running.
+4. In **Settings > Developer**, select **Use the SSH Agent**. When it asks, also select
+   **Display key names when authorizing connections**, so each approval prompt names the key.
+5. 1Password then shows an `IdentityAgent` snippet for `~/.ssh/config`. Do not copy it anywhere:
+   1Password never edits that file itself, and `home/.ssh/config` already contains that line.
+6. Still in **Settings > Developer**, leave the SSH agent's two advanced menus on their defaults:
+   **Ask approval for each new** set to **application**, and **Remember key approval** set to
+   **until 1Password locks**.
+7. Still in **Settings > Developer**, select **Integrate with 1Password CLI**. Neither this nor
+   the SSH agent is on in a fresh install, and `op read` below depends on it.
+8. Check that `op` reaches the app:
 
    ```bash
-   op read "op://Personal/mbp/public key" > ~/.ssh/device_ed25519.pub
+   op vault list
    ```
 
-   Replace `Personal` with the vault and `mbp` with the item's title. The file holds only the
-   public key - the private key never leaves 1Password.
-3. On GitHub, under **Settings > SSH and GPG keys**, add the same public key twice: once as an
-   **Authentication Key** and once as a **Signing Key**.
-4. Append it to `~/.ssh/authorized_keys` on the seedbox. Run this on the new Mac: the redirect
-   reads the new key from this Mac's disk, and the login itself still works because 1Password
-   also offers the agent's other keys, including the one the seedbox already accepts:
+   **Expected output:** a Touch ID prompt, then your vault names. If it prints
+   `No accounts configured for use with 1Password CLI`, see
+   [`op` Says "No Accounts Configured"](#op-says-no-accounts-configured).
 
-   ```bash
-   ssh modzs@ajax.bysh.me 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub
-   ```
-5. Nothing to run for commit signing: `home.nix` already signs with
-   `~/.ssh/device_ed25519.pub`, and only in the folders listed in `signedRepoDirs` - see
-   [Choosing Which Repos Are Signed](#choosing-which-repos-are-signed). Do not set
-   `commit.gpgsign true` globally or in `~/.gitconfig.local`: that would sign every commit on the
-   Mac, including the ones agents make unattended, and each would wait on 1Password. A Mac
-   that followed the old version of this step already has it there; remove it with
-   `git config --file ~/.gitconfig.local --unset commit.gpgsign`. The old `user.signingkey`
-   line in that file is now redundant too, since `home.nix` sets it.
+**Create this Mac's key:**
+
+9. In 1Password, choose **New Item > SSH Key > Add Private Key > Generate New Key**, with key type
+   **Ed25519**. Title it with this machine's name (for example `mbp`) and save it in the same
+   vault as your existing SSH keys - the agent only offers keys from the vaults it is configured
+   for. That vault is `Personal` on an individual account.
+10. Save its public half where `home/.ssh/config` and the git signing config look for it on
+    every Mac:
+
+    ```bash
+    op read "op://Personal/mbp/public key" > ~/.ssh/device_ed25519.pub
+    ```
+
+    Replace `Personal` with the vault and `mbp` with the item's title. The file holds only the
+    public key - the private key never leaves 1Password.
+11. Verify the fingerprint of the file you just wrote:
+
+    ```bash
+    ssh-keygen -lf ~/.ssh/device_ed25519.pub
+    SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock ssh-add -l
+    ```
+
+    The first command prints one line, `256 SHA256:... (ED25519)`. That `SHA256:` value must
+    match both:
+    - the **fingerprint** field on the new item in 1Password, and
+    - the line of the second command's output that shows the item's title (for example `mbp`).
+
+    The second command lists every key the agent offers, so its other lines are your older keys,
+    including the old Mac's. They do not match the new key, and are not supposed to. The same
+    goes for any `ssh-add -l` you ran before creating the key: it could only show the older keys.
+    If the new key's two comparisons differ, the file came from another item: check the vault
+    and title in step 10 and run it again.
+
+**Register it:**
+
+12. On GitHub, under **Settings > SSH and GPG keys**, add the same public key twice: once as an
+    **Authentication Key** and once as a **Signing Key**.
+13. Append it to `~/.ssh/authorized_keys` on the seedbox. Run this on the new Mac: the redirect
+    reads the new key from this Mac's disk, and the login itself still works because 1Password
+    also offers the agent's other keys, including the one the seedbox already accepts. Run it
+    once: a second run appends a duplicate line.
+
+    ```bash
+    ssh modzs@ajax.bysh.me 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub
+    ```
+14. Nothing to run for commit signing: `home.nix` already signs with
+    `~/.ssh/device_ed25519.pub`, and only in the folders listed in `signedRepoDirs` - see
+    [Choosing Which Repos Are Signed](#choosing-which-repos-are-signed). Do not set
+    `commit.gpgsign true` globally or in `~/.gitconfig.local`: that would sign every commit on the
+    Mac, including the ones agents make unattended, and each would wait on 1Password. A Mac
+    that followed the old version of this step already has it there; remove it with
+    `git config --file ~/.gitconfig.local --unset commit.gpgsign`. The old `user.signingkey`
+    line in that file is now redundant too, since `home.nix` sets it.
 
 **What it does:**
 - `home/.ssh/config` offers `~/.ssh/device_ed25519.pub` for `github.com` and `ajax.bysh.me`, so
@@ -219,7 +281,7 @@ until this Mac knows winserv's key: run `ssh winserv` once first and accept the 
 
 Check it, with `IdentitiesOnly=yes` so ssh offers only this Mac's key - without it the agent
 also offers your other keys, and an older key GitHub or the seedbox still accepts would let the
-check pass even if items 3 and 4 were skipped:
+check pass even if steps 12 and 13 were skipped:
 
 ```bash
 ssh -o IdentitiesOnly=yes -T git@github.com
@@ -227,7 +289,8 @@ ssh -o IdentitiesOnly=yes modzs@ajax.bysh.me true
 ```
 
 **Expected output:** a 1Password prompt, then GitHub greeting you by username, and the seedbox
-login exiting without an error. Then check signing from the repo:
+login exiting without an error. `Permission denied (publickey)` means that service does not have
+the key yet - or, for GitHub, has it only as a Signing Key. Then check signing from the repo:
 
 ```bash
 git -C ~/dotfiles config --show-origin --get commit.gpgsign
@@ -235,6 +298,106 @@ git -C ~/dotfiles config --show-origin --get commit.gpgsign
 
 **Expected output:** `true`, from a `hm_signed.gitconfig` file in `/nix/store`. Your next commit
 in `~/dotfiles` asks 1Password to sign, and GitHub marks it **Verified** once pushed.
+
+### Step 7: Finish First-Run App Setup
+
+Some apps the switch installs need a permission or a sign-in that only you can give, the first
+time you open them.
+
+1. Open Karabiner-Elements and allow its background services when it asks.
+2. Approve its driver extension in **System Settings > Privacy & Security**, and grant Input
+   Monitoring when it asks.
+3. If **System Settings > General > Login Items & Extensions** lists
+   **Karabiner-Elements Privileged Daemons v3** under background app activity, turn it on.
+4. Open AeroSpace. Grant Accessibility to both AeroSpace and Karabiner-Elements in
+   **System Settings > Privacy & Security > Accessibility**.
+5. Sign in to the GitHub CLI, which HTTPS pushes use through the credential helper `home.nix`
+   declares:
+
+   ```bash
+   gh auth login
+   ```
+6. Sign in to the remaining apps as you first open them: browsers, Claude Code, chat and
+   meeting apps.
+
+If an app you expected is missing, add it to `configuration-darwin.nix` and run `./rebuild.sh`
+rather than installing it with `brew install`: the next switch removes any Homebrew package the
+config does not list.
+
+---
+
+## Migrating From an Existing Mac
+
+This wraps [macOS Setup](#macos-setup) for moving to a new Mac with a clean install instead of
+Migration Assistant: nothing is copied from the old Mac, and this repo rebuilds the setup. Keep the
+old Mac working until the new one has covered your daily work for a few days.
+
+### Before You Start, on the Old Mac
+
+1. Push any change to this repo that exists only on the old Mac. The new Mac clones from GitHub:
+
+   ```bash
+   git -C ~/dotfiles status
+   ```
+2. List what is installed, and add anything you want to keep to `configuration-darwin.nix` or
+   `home.nix` first. Anything not declared there does not exist on the new Mac:
+
+   ```bash
+   brew leaves
+   brew list --cask
+   ```
+3. Note the fingerprint of the old Mac's SSH key, so you can find and retire it later:
+
+   ```bash
+   ssh-keygen -lf ~/.ssh/device_ed25519.pub
+   ```
+
+   A Mac set up before per-machine keys may use another key; read its name and fingerprint from
+   the SSH Key item in 1Password instead.
+4. Make sure you can sign in to 1Password on the new Mac: have your Secret Key (it is on your
+   Emergency Kit) and account password, or another signed-in device to scan a setup code.
+5. Copy anything that lives only on the old Mac's disk, such as unpushed branches and files
+   outside iCloud.
+6. Run a Time Machine backup.
+
+### In macOS Setup Assistant
+
+1. Create the account with the username `flake.nix` sets (`user = "jwiv"`), or plan to change
+   that line in Step 2.
+2. When it offers Migration Assistant, choose **Not Now**.
+3. Sign in with your Apple Account, and leave FileVault on.
+4. Install any pending macOS updates, restarting as needed.
+
+### Set Up the New Mac
+
+Follow [macOS Setup](#macos-setup) from
+[Step 0](#step-0-before-you-start-on-a-fresh-mac) through
+[Step 7](#step-7-finish-first-run-app-setup). In Step 6 the agent still offers the old Mac's
+key next to the new one until you retire it; step 11 there says which fingerprint has to match.
+
+### Retire the Old Mac
+
+Once the new Mac has covered everything for a few days. Keep this order: the last two steps end
+your access to the old Mac.
+
+1. Turn on sync in each browser on the old Mac, and check that bookmarks and settings arrive on
+   the new one.
+2. Retire the old SSH key, using the fingerprint you noted: remove it from GitHub under
+   **Settings > SSH and GPG keys** (both its Authentication and Signing entries), from
+   `~/.ssh/authorized_keys` on the seedbox and any other server you added it to, then delete its
+   item from 1Password. Do this only if no other machine still uses that key; otherwise keep it
+   until that machine has its own per-machine key.
+3. Revoke the old Mac's GitHub CLI credentials: run `gh auth logout` on the old Mac, and if it
+   used a personal access token, delete that token under GitHub
+   **Settings > Developer settings > Personal access tokens**. Do not revoke **GitHub CLI** under
+   **Settings > Applications > Authorized OAuth Apps**: that signs out the new Mac too.
+4. Run one last Time Machine backup, and keep the backup drive's password in 1Password.
+5. Unpair Bluetooth devices (keyboard, mouse, headphones) so they can pair with the new Mac.
+6. Remove the old Mac from your Tailscale admin console and from your 1Password account's
+   authorized devices.
+7. Sign out of iCloud on the old Mac, turning off Find My when asked. This clears Activation Lock
+   and removes the Mac from your Apple Account's devices. Do it last, right before erasing.
+8. Erase it in **System Settings > General > Transfer or Reset > Erase All Content and Settings**.
 
 ---
 
@@ -865,6 +1028,37 @@ mv ~/.wezterm.lua ~/.wezterm.lua.bak
 **What it does:**
 - Lets WezTerm fall through to the managed `~/.config/wezterm` config
 - Keeps the old file in case it held settings you still want
+
+### WezTerm Says "Unable to Load a Font"
+
+Right after the first bootstrap, WezTerm can report `Unable to load a font` for Hack Nerd Font
+even though the switch installed it. Home Manager puts its fonts in `~/Library/Fonts/HomeManager`,
+and an app that started before macOS registered them does not see them yet. Quit WezTerm and
+open it again; if the error stays, log out and back in.
+
+Check that the font is there:
+
+```bash
+ls -R ~/Library/Fonts/HomeManager | grep -i hack
+```
+
+**Expected output:** a list of `HackNerdFont` font files.
+
+### `op` Says "No Accounts Configured"
+
+On macOS 27, `op` can print `No accounts configured for use with 1Password CLI` even with
+**Integrate with 1Password CLI** turned on: macOS is blocking the terminal from reading data
+the 1Password app shares.
+
+1. Open **System Settings > Privacy & Security > Files & Folders**.
+2. Select the terminal app you ran `op` in, such as WezTerm, Ghostty or Terminal.
+3. Turn on the item that starts with **Data shared by 1Password**.
+4. Quit and reopen that terminal, then run `op vault list` again.
+
+If the item is not listed, run `op vault list` in that terminal and choose **Allow** when macOS
+asks to access data from other apps, then check again. Repeat for each terminal you use. If the
+error remains, check that 1Password is open and unlocked and that
+**Integrate with 1Password CLI** is still selected in **Settings > Developer**.
 
 ### Homebrew Packages Were Deleted
 
