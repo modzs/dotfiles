@@ -521,27 +521,122 @@ Click **Done**.
 
 #### Turn On Remote Login
 
-Remote Login is the Mac's SSH server. It lets an SSH app on your phone or tablet open a terminal
-on this Mac over Tailscale.
+Remote Login is the Mac's SSH server. Turning it on lets SSHHIP on your iPhone and iPad open a
+terminal on this Mac over Tailscale and attach to the herdr session there, the same way you reach
+`winserv`. Three things happen: the Mac starts accepting SSH connections, each device gets its own
+key, and the Mac is told to trust those keys. Allow about 10 minutes per device.
+
+**What is copied where.** Each iPhone or iPad has its own SSH key, made inside SSHHIP. Like this
+Mac's key in Step 6, it has two halves:
+
+- The **private** half lives in that device's Secure Enclave (the chip that also guards Face ID).
+  It cannot be copied or exported, even by you, so there is nothing to protect by hand.
+- The **public** half is one line of text starting `ecdsa-sha2-nistp256 AAAA`. It is safe to
+  share. You copy it **from** the device **to** this Mac, into `~/.ssh/authorized_keys` in your
+  home folder.
+
+`authorized_keys` is the Mac's guest list: one public key per line, one line per device. When
+SSHHIP connects, the Mac checks that the device holds the private half matching a line on the
+list, and lets it in without a password. This is the opposite direction from Step 6: there you
+copied this Mac's public key **out** to GitHub and the seedbox so the Mac can log in to them. Here
+the iPhone's and iPad's public keys come **in** to the Mac so they can log in to it. The
+1Password key from Step 6 is not involved.
+
+Why `winserv` did not need this: it uses Tailscale SSH, which logs SSHHIP in by your Tailscale
+identity with no key (SSHHIP's **Automatic** authentication). Tailscale's Mac app does not include
+the Tailscale SSH server, so this Mac uses its own SSH server and ordinary keys.
+
+**1. On the Mac: turn on Remote Login.**
 
 1. Open **System Settings > General > Sharing** and turn on **Remote Login**.
 2. Click its info button. Set **Allow access for** to **Only these users**, and check that only
    your account is listed.
-3. Leave **Allow full disk access for remote users** off.
+3. Leave **Allow full disk access for remote users** off, then click **Done**.
 
-Then add each device's public key, so the device can log in. In the device's SSH app, copy its
-public key; with Universal Clipboard it lands on the Mac's clipboard. Then run this on the Mac:
+**2. On the iPhone, in SSHHIP: add the host and make the device's key.**
+
+1. Make sure the Tailscale app shows **Connected**.
+2. On SSHHIP's home screen, tap **+** to add a host: **Hostname** is this Mac's Tailscale name (or
+   its Tailscale address if the name does not resolve), **Port** `22`, **User** is your macOS
+   username, transport **SSH** or **Automatic** (the Mac has no Mosh, so Automatic falls back to
+   SSH), and **Startup** set to **Plain Shell** for now.
+3. SSHHIP has no separate keys section: keys are made from the host's **authentication** setting.
+   Choose the **Secure Enclave** option and **generate a Secure Enclave key** there, naming it
+   after the device, for example `iphone`.
+4. Use the key's option to **copy its public key** (or share it). Never copy anything labelled
+   private; for a Secure Enclave key there is none to copy.
+
+**3. Put the public key on the Mac's guest list.** There are two ways; pick one.
+
+**Way A (recommended, no Universal Clipboard): paste it on the phone, inside a one-time password
+login.** The key is already on the iPhone's clipboard from part 2, and you paste it into a
+terminal session on the Mac that you open from the same iPhone.
+
+1. The key is not on the Mac's list yet, so the first connection needs your password. In the
+   host's authentication setting, switch to **Password** for this one connection (the Secure
+   Enclave key stays saved on the device) and enter your Mac login password (the one you use to
+   unlock the Mac).
+2. Connect. The first time, SSHHIP shows the Mac's host key and asks you to trust it: accept. You
+   land at the Mac's prompt.
+3. Type the first part of this command, **paste** (from SSHHIP's Command Dial or a long press)
+   between the single quotes in place of `PASTE-THE-PUBLIC-KEY-HERE`, type the rest, and press
+   Return:
+
+   ```bash
+   mkdir -p ~/.ssh && chmod 700 ~/.ssh && echo 'PASTE-THE-PUBLIC-KEY-HERE' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+   ```
+
+   It makes the `.ssh` folder if needed, adds your pasted line to the end of the guest list, and
+   sets the permissions SSH insists on (it ignores the file if others could edit it).
+4. Check it: `tail -1 ~/.ssh/authorized_keys` should print one line starting
+   `ecdsa-sha2-nistp256 AAAA`. Then type `exit`.
+
+**Way B: Universal Clipboard, pasting on the Mac itself.**
+
+Universal Clipboard is an Apple feature that shares the copy-and-paste clipboard between your
+nearby Apple devices. Copy something on the iPhone, and for a short while it is also on the Mac's
+clipboard: press Command-V on the Mac and it pastes. There is nothing to install. It works when:
+
+- both devices are signed in to the same Apple Account,
+- both have Bluetooth and Wi-Fi on and are near each other, and
+- Handoff is on (it is by default). To check on the iPhone or iPad, open **Settings > General >
+  AirPlay & Continuity** (or **AirPlay & Handoff**) **> Handoff**. On the Mac, open **System
+  Settings > General > AirDrop & Continuity** (or **AirDrop & Handoff**) and check **Allow Handoff
+  between this Mac and your iCloud devices**.
+
+The copied item only stays briefly, and copying anything else on either device replaces it, so go
+to the Mac straight away after part 2. In a terminal on the Mac, first run `pbpaste` on its own:
+it prints whatever is on the Mac's clipboard, and it should show one line starting
+`ecdsa-sha2-nistp256 AAAA`. If it shows something else, copy the key again. Then run:
 
 ```bash
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
 pbpaste >> ~/.ssh/authorized_keys && echo >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
+```
+
+That appends the clipboard line to the guest list, adds a line break after it, and sets the
+permissions.
+
+**4. In SSHHIP: finish the host and test.**
+
+1. Edit the host: switch authentication back to the **Secure Enclave** key from part 2 and remove
+   any saved password.
+2. Startup: the options are **Plain Shell**, **Tmux**, **Herdr TUI** and **Herdr App**. Keep
+   **Plain Shell** until herdr runs on this Mac, then switch to one of the herdr options.
+3. Connect. You should land at the Mac's prompt **without** a password question. If it asks
+   for a password, the key is not on the list yet: repeat part 3.
+
+**5. Repeat parts 2 to 4 on the iPad.** The iPad makes its own Secure Enclave key (name it
+`ipad`), so the Mac ends up with two lines, one per device. Then check on the Mac:
+
+```bash
 ssh-keygen -lf ~/.ssh/authorized_keys
 ```
 
-The last command prints one fingerprint per key. Check there is one line per device you added
-and no error. Repeat for each device, then connect from it to this Mac's Tailscale name with your
-macOS username.
+You should see exactly one line per device (two in total), each starting `256 SHA256:` and ending
+`(ECDSA)`. An error or a line you do not recognize means something extra got pasted; find out what
+before editing the file.
 
 #### Karabiner-Elements and AeroSpace
 
