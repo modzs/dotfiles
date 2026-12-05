@@ -216,7 +216,7 @@ If the origin is some other file, that file is what you actually commit as. `~/.
 ### Step 6: Set Up This Mac's SSH Key
 
 Every Mac has its own SSH key, kept in 1Password and named after the machine, for GitHub and the
-seedbox. There is no shared key to copy over from the old Mac. The home servers (`winserv`,
+seedboxes. There is no shared key to copy over from the old Mac. The home servers (`winserv`,
 `win-core-infra`) need none of this: Tailscale SSH lets any of your tailnet devices in once the
 Tailscale app is signed in, so no key of yours is copied to them. Sign in first: click the
 Tailscale icon in the menu bar, choose **Log in**, and sign in with the same account as your
@@ -309,7 +309,7 @@ it in [Retire the Old Mac](#retire-the-old-mac).
 | --- | --- | --- |
 | GitHub, as an Authentication Key | this Mac's public key | Paste into a web form |
 | GitHub, as a Signing Key | the same public key, again | Paste into the same form a second time |
-| Seedbox (`ajax.bysh.me`) | this Mac's public key | One command appends it; nothing to paste |
+| Seedboxes (`ajax.bysh.me`, `whatbox`) | this Mac's public key | One command each appends it; nothing to paste |
 | `winserv`, `win-core-infra` | nothing | Tailscale handles the login; you only accept their host keys (above) |
 
 12. Copy the public key to the clipboard, and look at it:
@@ -336,26 +336,28 @@ it in [Retire the Old Mac](#retire-the-old-mac).
 15. Check that the **SSH and GPG keys** page now lists the new key twice: once under
     **Authentication keys** and once under **Signing keys**, each with the same `SHA256:...`
     fingerprint you verified in step 11. The old Mac's entries stay there too for now.
-16. Append the public key to `~/.ssh/authorized_keys` on the seedbox. There is nothing to paste:
+16. Append the public key to `~/.ssh/authorized_keys` on each seedbox. There is nothing to paste:
     run this on the new Mac, and the `<` at the end feeds this Mac's
     `~/.ssh/device_ed25519.pub` into the command, which adds it as a new line in the seedbox's
     list of allowed keys:
 
     ```bash
     ssh modzs@ajax.bysh.me 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub
+    ssh whatbox 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub
     ```
 
     1Password asks you to approve; approve it. The login works even though the seedbox does not
     know the new key yet, because 1Password also offers the agent's other keys, including the old
-    one the seedbox already accepts. Run it once only: a second run appends a duplicate line.
+    one the seedbox already accepts. Run each once only: a second run appends a duplicate line.
     Check it landed:
 
     ```bash
     ssh modzs@ajax.bysh.me 'tail -1 ~/.ssh/authorized_keys'; cat ~/.ssh/device_ed25519.pub
+    ssh whatbox 'tail -1 ~/.ssh/authorized_keys'; cat ~/.ssh/device_ed25519.pub
     ```
 
-    **Expected output:** the same `ssh-ed25519 AAAA...` line twice - first the seedbox's last
-    allowed key, then your file.
+    **Expected output:** for each seedbox, the same `ssh-ed25519 AAAA...` line twice - first the
+    seedbox's last allowed key, then your file.
 17. Nothing to run for commit signing: `home.nix` already signs with
     `~/.ssh/device_ed25519.pub`, and only in the folders listed in `signedRepoDirs` - see
     [Choosing Which Repos Are Signed](#choosing-which-repos-are-signed). Do not set
@@ -366,22 +368,23 @@ it in [Retire the Old Mac](#retire-the-old-mac).
     line in that file is now redundant too, since `home.nix` sets it.
 
 **What it does:**
-- `home/.ssh/config` offers `~/.ssh/device_ed25519.pub` for `github.com` and `ajax.bysh.me`, so
+- `home/.ssh/config` offers `~/.ssh/device_ed25519.pub` for `github.com`, `ajax.bysh.me` and `whatbox`, so
   the 1Password agent signs with exactly this Mac's key
 - `home.nix` points git's SSH signing at 1Password's `op-ssh-sign` and at the same key file. A
   commit in a signed folder fails until that file exists, so finish this step before you commit
   in `~/dotfiles`
 
 Check it, with `IdentitiesOnly=yes` so ssh offers only this Mac's key - without it the agent
-also offers your other keys, and an older key GitHub or the seedbox still accepts would let the
+also offers your other keys, and an older key GitHub or a seedbox still accepts would let the
 check pass even if steps 13 and 16 were skipped:
 
 ```bash
 ssh -o IdentitiesOnly=yes -T git@github.com
 ssh -o IdentitiesOnly=yes modzs@ajax.bysh.me true
+ssh -o IdentitiesOnly=yes whatbox true
 ```
 
-**Expected output:** a 1Password prompt, then GitHub greeting you by username, and the seedbox
+**Expected output:** a 1Password prompt, then GitHub greeting you by username, and each seedbox
 login exiting without an error. `Permission denied (publickey)` means that service does not have
 the key yet - or, for GitHub, has it only as a Signing Key. Then check signing from the repo:
 
@@ -432,7 +435,7 @@ to GitHub.
   approvals reset whenever 1Password locks. An unattended agent's push stalls on a prompt nobody
   sees.
 - This Mac's SSH key from Step 6 still matters: it signs commits in the folders listed in
-  `signedRepoDirs` and logs in to the seedbox. The Authentication Key you added to GitHub is
+  `signedRepoDirs` and logs in to the seedboxes. The Authentication Key you added to GitHub is
   harmless to keep, and it is there if you ever want SSH for Git.
 - A repo cloned with an `https://` address, like `~/dotfiles`, uses HTTPS either way. A repo
   cloned with `git@github.com:` uses SSH. `git remote -v` shows which one a repo has.
@@ -538,7 +541,7 @@ Mac's key in Step 6, it has two halves:
 `authorized_keys` is the Mac's guest list: one public key per line, one line per device. When
 SSHHIP connects, the Mac checks that the device holds the private half matching a line on the
 list, and lets it in without a password. This is the opposite direction from Step 6: there you
-copied this Mac's public key **out** to GitHub and the seedbox so the Mac can log in to them. Here
+copied this Mac's public key **out** to GitHub and the seedboxes so the Mac can log in to them. Here
 the iPhone's and iPad's public keys come **in** to the Mac so they can log in to it. The
 1Password key from Step 6 is not involved.
 
@@ -764,7 +767,7 @@ Work through the three parts in order: the last part ends your access to the old
    until that machine has its own per-machine key.
    1. On github.com, click your profile picture, then **Settings > SSH and GPG keys**. Delete the
       old key's entry under **Authentication keys** and its entry under **Signing keys**.
-   2. Remove its line from `~/.ssh/authorized_keys` on the seedbox and on any other server you
+   2. Remove its line from `~/.ssh/authorized_keys` on each seedbox and on any other server you
       added it to.
    3. Delete its SSH Key item from 1Password.
 2. Revoke the old Mac's GitHub CLI credentials:
