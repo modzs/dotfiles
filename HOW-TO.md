@@ -561,7 +561,8 @@ the Tailscale SSH server, so this Mac uses its own SSH server and ordinary keys.
    username, transport **SSH** or **Automatic** (the Mac has no Mosh, so Automatic falls back to
    SSH), and **Startup** set to **Plain Shell** for now.
 3. SSHHIP has no separate keys section: keys are made from the host's **authentication** setting.
-   Choose the **Secure Enclave** option and **generate a Secure Enclave key** there.
+   Choose the **Secure Enclave** option and **generate a Secure Enclave key** there, naming it
+   after the device, for example `iphone`.
 4. Use the key's option to **copy its public key** (or share it). Never copy anything labelled
    private; for a Secure Enclave key there is none to copy.
 
@@ -621,12 +622,9 @@ permissions.
 
 1. Edit the host: switch authentication back to the **Secure Enclave** key from part 2 and remove
    any saved password.
-2. Transport: **Automatic** is fine. It tries Mosh first, which the Mac does not have, then falls
-   back to SSH.
-3. Startup: keep **Plain Shell** until herdr runs on this Mac. Then switch it to a herdr option
-   (**Herdr TUI** shows herdr's normal terminal view; **Herdr App** appears to be SSHHIP's own
-   touch view of herdr) so connecting lands in that session.
-4. Connect. You should land at the Mac's prompt **without** a password question. If it asks
+2. Startup: the options are **Plain Shell**, **Tmux**, **Herdr TUI** and **Herdr App**. Keep
+   **Plain Shell** until herdr runs on this Mac, then switch to one of the herdr options.
+3. Connect. You should land at the Mac's prompt **without** a password question. If it asks
    for a password, the key is not on the list yet: repeat part 3.
 
 **5. Repeat parts 2 to 4 on the iPad.** The iPad makes its own Secure Enclave key (name it
