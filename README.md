@@ -32,7 +32,7 @@ Running the switch builds:
   - AeroSpace, a tiling window manager (cask `nikitabobko/tap/aerospace`, from the `nikitabobko/tap` tap); its `~/.aerospace.toml` is not managed here yet
   - Karabiner-Elements, a keyboard remapper (cask `karabiner-elements`); its config is not managed here yet
   - Both need Accessibility permission granted by hand in System Settings on first launch (Karabiner-Elements also asks for Input Monitoring and its driver extension)
-- The Dock app list (`dock.persistent-apps` in `configuration-darwin.nix`): the switch replaces the whole Dock with it, so a hand-made Dock change is reset on the next rebuild - add or remove apps in that list instead. On the first rebuild that installs a new Dock app (and on a fresh bootstrap), its Dock tile may show a question mark until the next `./rebuild.sh`
+- The Dock app and folder lists (`dock.persistent-apps` and `dock.persistent-others` in `configuration-darwin.nix`): the switch replaces the whole Dock with them, so a hand-made Dock change is reset on the next rebuild - add or remove apps and folders in those lists instead. On the first rebuild that installs a new Dock app (and on a fresh bootstrap), its Dock tile may show a question mark until the next `./rebuild.sh`
 
 ## Prerequisites
 

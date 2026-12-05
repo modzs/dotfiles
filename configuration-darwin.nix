@@ -28,11 +28,26 @@
       AppleShowAllExtensions = false;  # Finder hides known filename extensions
     };
     dock.autohide = true;
+    dock.tilesize = 16;         # smallest Dock icons
+    dock.magnification = true;  # icons grow under the pointer...
+    dock.largesize = 128;       # ...to the largest magnified size
     # The whole Dock app list, in order. nix-darwin replaces the Dock with
     # exactly this, so hand edits are reset on the next switch; edit here.
     dock.persistent-apps = [
       "/Applications/Firefox.app"
+      "/Applications/Brave Origin.app"
       "/Applications/Halloy.app"
+    ];
+    # The folders after the Dock divider, replaced the same way.
+    dock.persistent-others = [
+      {
+        folder = {
+          path = "/Users/${user}/Downloads";
+          arrangement = "date-added";  # newest download first
+          displayas = "stack";         # icon previews the files inside
+          showas = "fan";              # click fans the files out
+        };
+      }
     ];
     finder.FXPreferredViewStyle = "Nlsv";  # list view by default
     finder.CreateDesktop = false;          # clean desktop
