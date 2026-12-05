@@ -360,10 +360,10 @@ it in [Retire the Old Mac](#retire-the-old-mac).
     click **New Item > Secure Note**, title it `SSH config.local`, choose the Personal vault, and
     paste the file's contents (`pbcopy < ~/.ssh/config.local`) into the note. Whenever you add or
     retire a private host later, change both the note and `~/.ssh/config.local` on every Mac: the
-    note is only what the next new Mac restores, and nothing syncs the two. Then append this Mac's public key to `~/.ssh/authorized_keys` on
-    each of those hosts that logs in by key. There is nothing to paste: the `<` at the end feeds
-    this Mac's `~/.ssh/device_ed25519.pub` into the command, which adds it as a new line in that
-    host's list of allowed keys. Replace `<host>` with the name from your `Host` line:
+    note is only what the next new Mac restores, and nothing syncs the two. Then append this
+    Mac's public key to `~/.ssh/authorized_keys` on each of those hosts that logs in by key.
+    There is nothing to paste: the `<` at the end feeds this Mac's `~/.ssh/device_ed25519.pub`
+    into the command, which adds it as a new line in that host's list of allowed keys. Replace `<host>` with the name from your `Host` line:
 
     ```bash
     ssh <host> 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub
