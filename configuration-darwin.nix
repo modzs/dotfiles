@@ -37,7 +37,9 @@
     finder.FXPreferredViewStyle = "Nlsv";  # list view by default
     finder.CreateDesktop = false;          # clean desktop
     finder.NewWindowTarget = "Computer";   # new windows open on Computer
-    finder.ShowHardDrivesOnDesktop = true; # internal disks on the desktop
+    # Records the "Hard disks" desktop checkbox; no visible effect while
+    # CreateDesktop = false hides all desktop icons.
+    finder.ShowHardDrivesOnDesktop = true;
     # Finder settings with no typed nix-darwin option.
     CustomUserPreferences."com.apple.finder" = {
       ShowRecentTags = false;  # no Recent Tags section in the sidebar
