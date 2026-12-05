@@ -183,8 +183,17 @@ If the origin is some other file, that file is what you actually commit as. `~/.
 Every Mac has its own SSH key, kept in 1Password and named after the machine, for GitHub and the
 seedbox. There is no shared key to copy over from the old Mac. The home servers (`winserv`,
 `win-core-infra`) need none of this: Tailscale SSH lets any of your tailnet devices in once the
-Tailscale app is signed in. `winserv-fm` checks the host key strictly, so it refuses to connect
-until this Mac knows winserv's key: run `ssh winserv` once first and accept the key it shows.
+Tailscale app is signed in, so no key of yours is copied to them. What you do need is their host
+keys, which this Mac receives rather than gives: the first time you connect, each server shows its
+own fingerprint, and typing `yes` saves it in `~/.ssh/known_hosts` so the Mac recognizes the server
+from then on. Accept them in this order, because `winserv-fm` checks the host key strictly and
+refuses to connect until the first command has saved winserv's key:
+
+```bash
+ssh winserv true
+ssh win-core-infra true
+ssh winserv-fm true
+```
 
 Every 1Password setting below is in its Settings window. With 1Password in front, click
 **1Password** in the menu bar, then **Settings...**, or press Command-comma. The window lists
@@ -253,17 +262,64 @@ its sections (General, Security, Developer and more) down the left side.
 
 **Register it:**
 
-12. On GitHub, under **Settings > SSH and GPG keys**, add the same public key twice: once as an
-    **Authentication Key** and once as a **Signing Key**.
-13. Append it to `~/.ssh/authorized_keys` on the seedbox. Run this on the new Mac: the redirect
-    reads the new key from this Mac's disk, and the login itself still works because 1Password
-    also offers the agent's other keys, including the one the seedbox already accepts. Run it
-    once: a second run appends a duplicate line.
+Which key goes where: everything below uses only the public half of this Mac's new key - the one
+line in `~/.ssh/device_ed25519.pub` from step 10, starting `ssh-ed25519 AAAA`. It is safe to paste
+anywhere. The private half never leaves 1Password and you never copy it: if 1Password ever shows
+you a private key field, leave it alone. The old Mac's key also stays where it is until you retire
+it in [Retire the Old Mac](#retire-the-old-mac).
+
+| Where | What goes there | How |
+| --- | --- | --- |
+| GitHub, as an Authentication Key | this Mac's public key | Paste into a web form |
+| GitHub, as a Signing Key | the same public key, again | Paste into the same form a second time |
+| Seedbox (`ajax.bysh.me`) | this Mac's public key | One command appends it; nothing to paste |
+| `winserv`, `win-core-infra` | nothing | Tailscale handles the login; you only accept their host keys (above) |
+
+12. Copy the public key to the clipboard, and look at it:
+
+    ```bash
+    pbcopy < ~/.ssh/device_ed25519.pub
+    cat ~/.ssh/device_ed25519.pub
+    ```
+
+    The second command shows what you copied: a single line starting `ssh-ed25519 AAAA`.
+13. Add it to GitHub as an **Authentication Key**, which lets this Mac push and pull over SSH. In
+    a browser signed in to github.com:
+    1. Click your profile picture (top right), then **Settings**.
+    2. In the left sidebar, under **Access**, click **SSH and GPG keys**.
+    3. Click **New SSH key**.
+    4. **Title**: this machine's name (for example `mbp`).
+    5. **Key type**: leave it on **Authentication Key**.
+    6. **Key**: click in the box and paste (Command-V). It shows the `ssh-ed25519 AAAA...` line.
+    7. Click **Add SSH key**. GitHub may ask you to confirm with your password or passkey.
+14. Add the same key again as a **Signing Key**, which makes GitHub show your signed commits as
+    **Verified**. On the same page, click **New SSH key** again, use the same title, open the
+    **Key type** dropdown and choose **Signing Key**, paste the same line (rerun the `pbcopy`
+    command if the clipboard has changed), and click **Add SSH key**.
+15. Check that the **SSH and GPG keys** page now lists the new key twice: once under
+    **Authentication keys** and once under **Signing keys**, each with the same `SHA256:...`
+    fingerprint you verified in step 11. The old Mac's entries stay there too for now.
+16. Append the public key to `~/.ssh/authorized_keys` on the seedbox. There is nothing to paste:
+    run this on the new Mac, and the `<` at the end feeds this Mac's
+    `~/.ssh/device_ed25519.pub` into the command, which adds it as a new line in the seedbox's
+    list of allowed keys:
 
     ```bash
     ssh modzs@ajax.bysh.me 'cat >> ~/.ssh/authorized_keys' < ~/.ssh/device_ed25519.pub
     ```
-14. Nothing to run for commit signing: `home.nix` already signs with
+
+    1Password asks you to approve; approve it. The login works even though the seedbox does not
+    know the new key yet, because 1Password also offers the agent's other keys, including the old
+    one the seedbox already accepts. Run it once only: a second run appends a duplicate line.
+    Check it landed:
+
+    ```bash
+    ssh modzs@ajax.bysh.me 'tail -1 ~/.ssh/authorized_keys'; cat ~/.ssh/device_ed25519.pub
+    ```
+
+    **Expected output:** the same `ssh-ed25519 AAAA...` line twice - first the seedbox's last
+    allowed key, then your file.
+17. Nothing to run for commit signing: `home.nix` already signs with
     `~/.ssh/device_ed25519.pub`, and only in the folders listed in `signedRepoDirs` - see
     [Choosing Which Repos Are Signed](#choosing-which-repos-are-signed). Do not set
     `commit.gpgsign true` globally or in `~/.gitconfig.local`: that would sign every commit on the
@@ -281,7 +337,7 @@ its sections (General, Security, Developer and more) down the left side.
 
 Check it, with `IdentitiesOnly=yes` so ssh offers only this Mac's key - without it the agent
 also offers your other keys, and an older key GitHub or the seedbox still accepts would let the
-check pass even if steps 12 and 13 were skipped:
+check pass even if steps 13 and 16 were skipped:
 
 ```bash
 ssh -o IdentitiesOnly=yes -T git@github.com
