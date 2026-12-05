@@ -25,7 +25,7 @@
       KeyRepeat = 2;          # fast key repeat
       InitialKeyRepeat = 15;  # short delay before repeat
       _HIHideMenuBar = true;  # auto-hide the menu bar
-      AppleShowAllExtensions = true;
+      AppleShowAllExtensions = false;  # Finder hides known filename extensions
     };
     dock.autohide = true;
     # The whole Dock app list, in order. nix-darwin replaces the Dock with
@@ -36,6 +36,14 @@
     ];
     finder.FXPreferredViewStyle = "Nlsv";  # list view by default
     finder.CreateDesktop = false;          # clean desktop
+    finder.NewWindowTarget = "Computer";   # new windows open on Computer
+    # Records the "Hard disks" desktop checkbox; no visible effect while
+    # CreateDesktop = false hides all desktop icons.
+    finder.ShowHardDrivesOnDesktop = true;
+    # Finder settings with no typed nix-darwin option.
+    CustomUserPreferences."com.apple.finder" = {
+      ShowRecentTags = false;  # no Recent Tags section in the sidebar
+    };
     trackpad.Clicking = true;              # tap to click
     # Full macOS upgrades wait for me. The pinned nix-darwin has no option for
     # Background Security Responses / critical updates, so those keep their
