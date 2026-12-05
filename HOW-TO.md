@@ -39,12 +39,14 @@ Do not install Homebrew or Nix yourself, and do not launch Claude Code, Ghostty 
 ### Step 1: Clone the Repository
 
 ```bash
+cd ~
 git clone https://github.com/modzs/dotfiles.git
 cd dotfiles
 ```
 
 **What it does:**
-- Downloads your dotfiles repo from GitHub into a new `dotfiles` directory
+- Downloads your dotfiles repo from GitHub into `~/dotfiles`, the folder the rest of this guide
+  assumes. Bootstrap links `~/.dotfiles` to it, so keep it there
 - Changes into that directory so you can run the setup scripts
 
 ### Step 2: Review Configuration Before Running
@@ -114,8 +116,12 @@ keep. [Make it yours](README.md#make-it-yours) in README.md explains why this re
    - Installs packages, configures system settings, creates symlinks
    - This takes 5-15 minutes depending on your internet and machine
 
-The switch asks for your password more than once: the Nix installer, `sudo`, and the zoom and
-Tailscale packages. Stay at the terminal. Homebrew runs before Home Manager, so if one cask
+The switch asks for your password more than once: the Nix installer, `sudo`, and the casks whose
+installers need admin rights, such as Zoom, Tailscale and Karabiner-Elements. Stay at the
+terminal: a prompt left waiting stalls the run. macOS may also show notices for
+Karabiner-Elements, such as a blocked system extension or a background item added. Leave them for
+now; [Karabiner-Elements and AeroSpace](#karabiner-elements-and-aerospace) in Step 7 approves
+them. Homebrew runs before Home Manager, so if one cask
 fails, the switch stops during "Homebrew bundle" before any dotfile is linked. Read which item
 failed and fix that - allow the system extension in **System Settings > Privacy & Security**, or
 retry the download - then run `./bootstrap.sh` again. It is safe to re-run: it keeps your
@@ -123,19 +129,33 @@ answers as the defaults and skips everything already installed.
 
 **Expected output:**
 - You'll see lots of download/build progress text
-- At the end: "==> Done. Use ./rebuild.sh for future changes."
+- At the end: "==> Done. Use ./rebuild.sh for future changes." Only this line means the whole
+  configuration was applied
+
+**Then rebuild once and restart the Mac.** Two first-run quirks clear up this way:
+
+```bash
+./rebuild.sh
+```
+
+- A Dock tile can show a question mark: the switch wrote the Dock before that app finished
+  installing. The rebuild redraws it.
+- WezTerm can report `Unable to load a font` because it does not see the font Home Manager just
+  installed yet. The restart clears it; see
+  [WezTerm Says "Unable to Load a Font"](#wezterm-says-unable-to-load-a-font) for why.
+
+Restart from the Apple menu with **Restart...**.
 
 ### Step 4: Verify the Setup
+
+These checks prove each piece landed where the rest of the guide expects it, before you build
+on it.
 
 Open a new terminal window first: session variables such as `EDITOR` only reach shells started
 after the switch, so the terminal that ran bootstrap prints nothing for them. A terminal opened
 before the switch also keeps showing the old machine name in its prompt.
 
-On a fresh bootstrap, a Dock tile can show a question mark until the next `./rebuild.sh`, and
-WezTerm can report `Unable to load a font` until it restarts - see
-[WezTerm Says "Unable to Load a Font"](#wezterm-says-unable-to-load-a-font).
-
-After bootstrap completes, verify everything installed correctly:
+Check the default editor, which git and other tools open for messages:
 
 ```bash
 echo $EDITOR
@@ -149,7 +169,8 @@ Check that Neovim is available:
 nvim --version
 ```
 
-**Expected output:** Neovim version info (e.g., "NVIM v0.12.x")
+**Expected output:** Neovim version info (e.g., "NVIM v0.12.x"). The first time you open
+`nvim`, it downloads its plugins; let it finish.
 
 Check that Node and the agent CLIs came from the right places:
 
@@ -162,6 +183,20 @@ gh-axi --version
 (not `/opt/homebrew/bin/node`), and the version pinned in `home.nix` for `gh-axi`.
 If `which node` points into `/opt/homebrew`, a leftover Homebrew Node is shadowing the Nix
 one; see "Migrating a machine that already had Homebrew Node" in README.md.
+
+Check that the casks you declared installed, for example the two Step 7 sets up:
+
+```bash
+ls /Applications | grep -E "AeroSpace|Karabiner"
+```
+
+**Expected output:** both names. Do not open them yet. If one is missing, run `./rebuild.sh`
+again and read which cask failed; never `brew install` it, because the next switch removes any
+Homebrew package the config does not list.
+
+Check the firewall the config turns on: open **System Settings > Network > Firewall**. It
+should be on. Click **Options...**: **Enable stealth mode** should be selected, which makes the
+Mac ignore pings and probes from the network.
 
 ### Step 5: Verify the Git Identity
 
@@ -183,7 +218,9 @@ If the origin is some other file, that file is what you actually commit as. `~/.
 Every Mac has its own SSH key, kept in 1Password and named after the machine, for GitHub and the
 seedbox. There is no shared key to copy over from the old Mac. The home servers (`winserv`,
 `win-core-infra`) need none of this: Tailscale SSH lets any of your tailnet devices in once the
-Tailscale app is signed in, so no key of yours is copied to them. What you do need is their host
+Tailscale app is signed in, so no key of yours is copied to them. Sign in first: click the
+Tailscale icon in the menu bar, choose **Log in**, and sign in with the same account as your
+other devices. What you do need is their host
 keys, which this Mac receives rather than gives: the first time you connect, each server shows its
 own fingerprint, and typing `yes` saves it in `~/.ssh/known_hosts` so the Mac recognizes the server
 from then on. Accept them in this order, because `winserv-fm` checks the host key strictly and
@@ -358,23 +395,189 @@ in `~/dotfiles` asks 1Password to sign, and GitHub marks it **Verified** once pu
 ### Step 7: Finish First-Run App Setup
 
 Some apps the switch installs need a permission or a sign-in that only you can give, the first
-time you open them.
+time you open them, and a few macOS settings are outside what nix-darwin can set. Nothing here is
+copied from another Mac: each service gets a fresh sign-in from this one. Have your phone at hand
+for two-factor codes and sign-in approvals, and keep 1Password unlocked, since most passwords
+come from it.
 
-1. Open Karabiner-Elements and allow its background services when it asks.
-2. Approve its driver extension in **System Settings > Privacy & Security**, and grant Input
-   Monitoring when it asks.
-3. If **System Settings > General > Login Items & Extensions** lists
+#### Sign In to the GitHub CLI
+
+`gh` is GitHub's command-line tool. Git also uses it to log in to GitHub over HTTPS. Sign it in
+fresh on this Mac rather than copying a token from another machine:
+
+```bash
+gh auth login
+```
+
+Answer its questions:
+
+1. **Where do you use GitHub?** Choose **GitHub.com**.
+2. **What is your preferred protocol for Git operations on this host?** Choose **HTTPS**, for the
+   reasons below these steps.
+3. If it asks **Authenticate Git with your GitHub credentials?**, choose **Yes**. That makes
+   `gh auth git-credential` git's credential helper, so `git push` and `git pull` over HTTPS
+   never ask for a token. On a Mac set up from this repo it usually skips the question: gh does
+   not ask when it finds itself already set as the helper, and `home.nix` declares it, as
+   README.md explains.
+4. **How would you like to authenticate GitHub CLI?** Choose **Login with a web browser**.
+5. gh prints a one-time code such as `ABCD-1234`. Press Enter, paste the code in the browser
+   page that opens, and click **Authorize**.
+
+**Why HTTPS and not SSH for Git:** both work. They differ in what has to be awake when git talks
+to GitHub.
+- With HTTPS, git asks gh for your login, and gh answers silently from the macOS Keychain. Pushes
+  and pulls never wait on a 1Password or Touch ID approval, so agents running unattended can
+  push their branches while you are away.
+- With SSH, the 1Password agent asks you to approve each new app that uses the key, and the
+  approvals reset whenever 1Password locks. An unattended agent's push stalls on a prompt nobody
+  sees.
+- This Mac's SSH key from Step 6 still matters: it signs commits in the folders listed in
+  `signedRepoDirs` and logs in to the seedbox. The Authentication Key you added to GitHub is
+  harmless to keep, and it is there if you ever want SSH for Git.
+- A repo cloned with an `https://` address, like `~/dotfiles`, uses HTTPS either way. A repo
+  cloned with `git@github.com:` uses SSH. `git remote -v` shows which one a repo has.
+
+If you chose SSH and want to switch, set the protocol gh uses for new clones:
+
+```bash
+gh config set git_protocol https
+```
+
+Elsewhere you may see `gh auth setup-git` as the second half of that switch. It writes the
+credential helper into the global git config, which here is a read-only link into the Nix store,
+and `home.nix` already declares the same helper, so it is not needed.
+
+Check it:
+
+```bash
+gh auth status
+git config --global --get-regexp 'credential.*github.com.*helper'
+```
+
+**Expected output:** `Logged in to github.com account ...` and `Git operations protocol: https`
+from the first command. The second prints a line ending in `gh auth git-credential`, which proves
+git asks gh for your login.
+
+#### Sign In to Claude Code
+
+The switch installed Claude Code and linked its settings file from this repo. Start it once from
+a terminal:
+
+```bash
+claude
+```
+
+1. Pick a color theme if it asks.
+2. Choose to log in with your Claude account. A browser window opens; approve it, then return to
+   the terminal.
+3. If it offers to change or fix the settings file, decline: that file is managed in this repo.
+4. Type `/exit` to leave.
+
+#### Set Up the Browsers
+
+Sign in to each browser's sync, so bookmarks, history and settings arrive from your other
+devices, and connect 1Password to it.
+
+**Firefox:**
+
+1. Open Firefox. Click the menu button (three lines, top right), then **Sign in**.
+2. Enter your Mozilla account email and password, then approve the sign-in code it emails you.
+3. Choose what to sync and click **Save changes**. Leave passwords off; 1Password handles
+   those.
+
+**Brave:**
+
+1. On a device already in your Sync chain, open **Brave > Settings > Sync > View sync code**.
+2. On this Mac, open **Brave > Settings > Sync > I have a sync code**, then scan or type it.
+
+**1Password in each browser:**
+
+1. Install **1Password - Password Manager** if sync did not bring it: from addons.mozilla.org
+   in Firefox, and from the Chrome Web Store in Brave.
+2. In the 1Password app, open **Settings > Browser** and select
+   **Connect with 1Password in the browser**.
+3. Click the 1Password icon in the browser's toolbar. It should show your vault after a Touch ID
+   prompt, without asking for your Secret Key.
+4. If it does not connect, quit 1Password from its menu bar icon, quit the browser, open
+   1Password, then open the browser.
+
+After that, click the 1Password icon in a password field, or press Command-backslash, to fill
+it.
+
+#### Set Software Update
+
+The switch already turns off automatic macOS installs: a surprise overnight restart would end
+agent sessions running unattended. nix-darwin cannot set the other options, so set them once by
+hand. Open **System Settings > General > Software Update**, click the info button next to
+**Automatic updates**, and set:
+
+- **Download new updates when available**: on.
+- **Install macOS updates**: off. Install these yourself when nothing is running.
+- **Install application updates from the App Store**: on.
+- **Install Security Responses and system files**: on. These small urgent fixes rarely need a
+  restart.
+
+Click **Done**.
+
+#### Turn On Remote Login
+
+Remote Login is the Mac's SSH server. It lets an SSH app on your phone or tablet open a terminal
+on this Mac over Tailscale.
+
+1. Open **System Settings > General > Sharing** and turn on **Remote Login**.
+2. Click its info button. Set **Allow access for** to **Only these users**, and check that only
+   your account is listed.
+3. Leave **Allow full disk access for remote users** off.
+
+Then add each device's public key, so the device can log in. In the device's SSH app, copy its
+public key; with Universal Clipboard it lands on the Mac's clipboard. Then run this on the Mac:
+
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+pbpaste >> ~/.ssh/authorized_keys && echo >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+ssh-keygen -lf ~/.ssh/authorized_keys
+```
+
+The last command prints one fingerprint per key. Check there is one line per device you added
+and no error. Repeat for each device, then connect from it to this Mac's Tailscale name with your
+macOS username.
+
+#### Karabiner-Elements and AeroSpace
+
+AeroSpace is a tiling window manager, and Karabiner-Elements remaps the keyboard. Both need macOS
+approvals the first time they run, because they act on other apps' windows and on the keyboard
+below the app level.
+
+First, set the macOS window settings AeroSpace expects, in **System Settings > Desktop & Dock**:
+
+1. Under **Mission Control**, turn off **Displays have separate Spaces**. AeroSpace manages its
+   own workspaces, and per-display Spaces confuse it. This takes effect after you log out and
+   back in.
+2. Under **Mission Control**, turn on **Group windows by application**.
+3. Under **Windows**, turn off **Drag windows to screen edges to tile** and
+   **Drag windows to menu bar to fill screen**, so macOS's own tiling does not fight AeroSpace.
+
+Then open the apps:
+
+1. Open Karabiner-Elements and allow its background services when it asks. They keep the
+   remapping running.
+2. Approve its driver extension: **System Settings > Privacy & Security** shows that system
+   software was blocked. Click **Allow** and enter your password.
+3. Turn on Input Monitoring for the Karabiner items it lists when it asks.
+4. If **System Settings > General > Login Items & Extensions** lists
    **Karabiner-Elements Privileged Daemons v3** under background app activity, turn it on.
-4. Open AeroSpace. Grant Accessibility to both AeroSpace and Karabiner-Elements in
-   **System Settings > Privacy & Security > Accessibility**.
-5. Sign in to the GitHub CLI, which HTTPS pushes use through the credential helper `home.nix`
-   declares:
+   Karabiner-Elements shows green checks once everything is approved.
+5. Open AeroSpace. Grant Accessibility to both AeroSpace and Karabiner-Elements in
+   **System Settings > Privacy & Security > Accessibility**. AeroSpace needs it to move other
+   apps' windows.
 
-   ```bash
-   gh auth login
-   ```
-6. Sign in to the remaining apps as you first open them: browsers, Claude Code, chat and
-   meeting apps.
+#### Sign In to the Remaining Apps
+
+Sign in to the other apps as you first open them, such as chat and meeting apps. On first launch
+macOS may ask whether to open an app downloaded from the internet, and some apps ask for the
+microphone, camera or screen in **System Settings > Privacy & Security**. Grant only what each
+app needs.
 
 If an app you expected is missing, add it to `configuration-darwin.nix` and run `./rebuild.sh`
 rather than installing it with `brew install`: the next switch removes any Homebrew package the
@@ -418,11 +621,23 @@ old Mac working until the new one has covered your daily work for a few days.
 
 ### In macOS Setup Assistant
 
-1. Create the account with the username `flake.nix` sets (`user = "jwiv"`), or plan to change
-   that line in Step 2.
-2. When it offers Migration Assistant, choose **Not Now**.
-3. Sign in with your Apple Account, and leave FileVault on.
-4. Install any pending macOS updates, restarting as needed.
+These are the screens a new Mac shows the first time it starts. They decide your username and
+what comes over from the old Mac, so they matter more than they look.
+
+1. On **Create a Mac Account**, the full name can be anything, but the account name must be the
+   username `flake.nix` sets (`user = "jwiv"`), or plan to change that line in Step 2. macOS
+   fills the account name in from the full name, and you can edit it. It becomes your home
+   folder, and renaming it later is painful, so check it before you click **Continue**.
+2. When it offers to transfer information from another Mac, a Time Machine backup or a PC, choose
+   **Not Now**. Migration Assistant copies years of settings, caches and stray apps; this repo
+   rebuilds what matters instead.
+3. Sign in with the same Apple Account as your phone, so iCloud Drive, Messages and Universal
+   Clipboard work.
+4. Leave FileVault disk encryption on. Let your iCloud account unlock the disk, or save the
+   recovery key in 1Password.
+5. Install any pending macOS updates in **System Settings > General > Software Update**,
+   restarting as many times as it needs. A new Mac often ships a version or two behind, and
+   updating first keeps a restart from interrupting the long bootstrap.
 
 ### Set Up the New Mac
 
@@ -433,27 +648,57 @@ key next to the new one until you retire it; step 11 there says which fingerprin
 
 ### Retire the Old Mac
 
-Once the new Mac has covered everything for a few days. Keep this order: the last two steps end
-your access to the old Mac.
+Once the new Mac has covered everything for a few days. The goal is that nothing depends on the
+old Mac, every account forgets it, its key and credentials stop working, and its disk is erased.
+Work through the three parts in order: the last part ends your access to the old Mac.
 
-1. Turn on sync in each browser on the old Mac, and check that bookmarks and settings arrive on
-   the new one.
-2. Retire the old SSH key, using the fingerprint you noted: remove it from GitHub under
-   **Settings > SSH and GPG keys** (both its Authentication and Signing entries), from
-   `~/.ssh/authorized_keys` on the seedbox and any other server you added it to, then delete its
-   item from 1Password. Do this only if no other machine still uses that key; otherwise keep it
+#### Save What Only the Old Mac Has
+
+1. Check that browser sync is on, and that bookmarks and settings arrive on the new Mac. In
+   Firefox, the menu button shows your account name and **Syncing**. In Brave,
+   **Settings > Sync** lists both Macs. Anything not synced is lost when you erase.
+2. Run one last Time Machine backup: connect the backup drive, then click the Time Machine icon in
+   the menu bar and choose **Back Up Now**, or use **System Settings > General > Time Machine**.
+   Wait for it to finish. It is the safety net if something turns out to be missing. Keep the
+   drive's encryption password in 1Password.
+
+#### Cut the Old Mac's Access
+
+1. Retire the old SSH key, using the fingerprint you noted. Do this only after Step 6's checks
+   passed on the new Mac, and only if no other machine still uses that key; otherwise keep it
    until that machine has its own per-machine key.
-3. Revoke the old Mac's GitHub CLI credentials: run `gh auth logout` on the old Mac, and if it
-   used a personal access token, delete that token under GitHub
-   **Settings > Developer settings > Personal access tokens**. Do not revoke **GitHub CLI** under
-   **Settings > Applications > Authorized OAuth Apps**: that signs out the new Mac too.
-4. Run one last Time Machine backup, and keep the backup drive's password in 1Password.
-5. Unpair Bluetooth devices (keyboard, mouse, headphones) so they can pair with the new Mac.
-6. Remove the old Mac from your Tailscale admin console and from your 1Password account's
-   authorized devices.
-7. Sign out of iCloud on the old Mac, turning off Find My when asked. This clears Activation Lock
-   and removes the Mac from your Apple Account's devices. Do it last, right before erasing.
-8. Erase it in **System Settings > General > Transfer or Reset > Erase All Content and Settings**.
+   1. On github.com, click your profile picture, then **Settings > SSH and GPG keys**. Delete the
+      old key's entry under **Authentication keys** and its entry under **Signing keys**.
+   2. Remove its line from `~/.ssh/authorized_keys` on the seedbox and on any other server you
+      added it to.
+   3. Delete its SSH Key item from 1Password.
+2. Revoke the old Mac's GitHub CLI credentials:
+   1. Run `gh auth logout` on the old Mac.
+   2. If it used a personal access token, delete that token on github.com under
+      **Settings > Developer settings > Personal access tokens**.
+   3. Do not revoke **GitHub CLI** under **Settings > Applications > Authorized OAuth Apps**:
+      that signs out the new Mac too.
+3. Unpair Bluetooth devices, such as a keyboard, mouse or headphones: on the old Mac, open
+   **System Settings > Bluetooth**, click the info button next to each device, and choose
+   **Forget This Device**. Then pair them with the new Mac. A device still paired with the old
+   Mac may keep reconnecting to it.
+4. Remove the old Mac from Tailscale: in the Tailscale admin console, open **Machines**, click the
+   menu next to the old Mac, and choose **Remove**.
+5. Remove the old Mac from 1Password:
+   1. On the old Mac, open **1Password > Settings > Accounts**, select your account, and choose
+      **Sign Out**.
+   2. On 1Password.com, click your name, choose **Manage Devices**, and deauthorize the old Mac.
+
+#### Erase
+
+1. Sign out of iCloud on the old Mac: open **System Settings**, click your name at the top of the
+   sidebar, choose **Sign Out**, and turn off Find My when asked. This clears Activation Lock,
+   without which the next owner cannot use the Mac, and removes the Mac from your Apple Account's
+   devices. Check the device list at account.apple.com.
+2. Erase it in **System Settings > General > Transfer or Reset > Erase All Content and Settings**.
+   This wipes the disk and leaves the Mac at the setup screen, ready for its next owner.
+3. A few weeks later, once nothing has turned out to be missing, delete the old Mac's backups from
+   the Time Machine drive in Finder. They hold old secrets you no longer need.
 
 ---
 
