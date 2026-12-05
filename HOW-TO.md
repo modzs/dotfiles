@@ -140,9 +140,9 @@ answers as the defaults and skips everything already installed.
 
 - A Dock tile can show a question mark: the switch wrote the Dock before that app finished
   installing. The rebuild redraws it.
-- WezTerm can report `Unable to load a font`: Home Manager copied the font into
-  `~/Library/Fonts/HomeManager`, but macOS only offers new fonts to apps after a restart or a
-  new login. See [WezTerm Says "Unable to Load a Font"](#wezterm-says-unable-to-load-a-font).
+- WezTerm can report `Unable to load a font` because it does not see the font Home Manager just
+  installed yet. The restart clears it; see
+  [WezTerm Says "Unable to Load a Font"](#wezterm-says-unable-to-load-a-font) for why.
 
 Restart from the Apple menu with **Restart...**.
 
