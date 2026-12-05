@@ -94,10 +94,5 @@
       "nikitabobko/tap/aerospace"  # tiling window manager; third-party casks must stay fully qualified
       "karabiner-elements"  # cask, not services.karabiner-elements (broken since Karabiner 15, nix-darwin#1041)
     ];
-    # Mac App Store apps, installed with `mas`. The App Store must be signed
-    # in before the switch that first installs them.
-    masApps = {
-      "Dynamic Wallpaper" = 1582358382;
-    };
   };
 }

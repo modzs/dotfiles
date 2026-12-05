@@ -22,8 +22,7 @@ xcode-select --install
 ```
 
 Wait for the Command Line Tools install to finish: until it does, `git clone` in Step 1 only
-opens the same install dialog and fails. Sign in to the App Store too, so the Mac App Store apps
-in `masApps` can install during the first switch.
+opens the same install dialog and fails.
 
 Do not install Homebrew or Nix yourself, and do not launch Claude Code, Ghostty or WezTerm before
 `./bootstrap.sh`: the switch installs and configures all of them.
@@ -64,7 +63,6 @@ hostName = "mbp";
 Also check `configuration-darwin.nix` for:
 - **Homebrew packages:** Edit the `brews` array to add/remove CLI tools
 - **Homebrew casks:** Edit the `casks` array to add/remove GUI apps
-- **Mac App Store apps:** Edit `masApps` (name = App Store id) for apps with no cask; sign in to the App Store before the first switch, or installing them fails
 - **System settings:** Customize macOS defaults like dark mode, key repeat speed, etc.
 
 Read the `brews` and `casks` arrays before you go on: any Homebrew package or cask you already have
@@ -111,13 +109,12 @@ keep. [Make it yours](README.md#make-it-yours) in README.md explains why this re
    - Installs packages, configures system settings, creates symlinks
    - This takes 5-15 minutes depending on your internet and machine
 
-The switch asks for your password more than once: the Nix installer, `sudo`, the zoom and
-Tailscale packages, and `mas` for the App Store apps. Stay at the terminal. Homebrew runs before
-Home Manager, so if one cask or App Store app fails, the switch stops during "Homebrew bundle"
-before any dotfile is linked. Read which item failed and fix that - sign in to the App Store,
-allow the system extension in **System Settings > Privacy & Security**, or retry the download -
-then run `./bootstrap.sh` again. It is safe to re-run: it keeps your answers as the defaults and
-skips everything already installed.
+The switch asks for your password more than once: the Nix installer, `sudo`, and the zoom and
+Tailscale packages. Stay at the terminal. Homebrew runs before Home Manager, so if one cask
+fails, the switch stops during "Homebrew bundle" before any dotfile is linked. Read which item
+failed and fix that - allow the system extension in **System Settings > Privacy & Security**, or
+retry the download - then run `./bootstrap.sh` again. It is safe to re-run: it keeps your
+answers as the defaults and skips everything already installed.
 
 **Expected output:**
 - You'll see lots of download/build progress text

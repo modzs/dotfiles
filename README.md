@@ -26,7 +26,7 @@ Running the switch builds:
 - Git commit signing through 1Password with the per-machine key, only in the repos you list
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
-- Homebrew apps (casks and CLI tools) and Mac App Store apps (`masApps`), including:
+- Homebrew apps (casks and CLI tools), including:
   - Halloy, an open-source GUI IRC client (cask `halloy`)
   - WeeChat, a terminal IRC client (formula `weechat`)
   - AeroSpace, a tiling window manager (cask `nikitabobko/tap/aerospace`, from the `nikitabobko/tap` tap); its `~/.aerospace.toml` is not managed here yet
@@ -129,7 +129,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
   Replace the hosts with your own; the `Host *` block works for any 1Password user.
 
 - **Homebrew packages and system settings:** edit `configuration-darwin.nix`:
-  - the `taps`, `brews` and `casks` arrays, and `masApps` for App Store apps (sign in to the App Store before the first switch)
+  - the `taps`, `brews` and `casks` arrays
   - `system.defaults` for macOS settings (dark mode, key repeat, etc.)
   - If you have existing Homebrew packages not in the list, they will be removed on first switch (see Homebrew cleanup warning below)
 
