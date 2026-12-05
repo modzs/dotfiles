@@ -186,8 +186,6 @@ seedbox. There is no shared key to copy over from the old Mac. The home servers 
 Tailscale app is signed in. `winserv-fm` checks the host key strictly, so it refuses to connect
 until this Mac knows winserv's key: run `ssh winserv` once first and accept the key it shows.
 
-Finish this step before you commit in `~/dotfiles`: commit signing there depends on it.
-
 Every 1Password setting below is in its Settings window. With 1Password in front, click
 **1Password** in the menu bar, then **Settings...**, or press Command-comma. The window lists
 its sections (General, Security, Developer and more) down the left side.
@@ -245,7 +243,7 @@ its sections (General, Security, Developer and more) down the left side.
     The first command prints one line, `256 SHA256:... (ED25519)`. That `SHA256:` value must
     match both:
     - the **fingerprint** field on the new item in 1Password, and
-    - the line of the second command's output that ends in the item's title.
+    - the line of the second command's output that shows the item's title (for example `mbp`).
 
     The second command lists every key the agent offers, so its other lines are your older keys,
     including the old Mac's. They do not match the new key, and are not supposed to. The same
@@ -387,7 +385,8 @@ your access to the old Mac.
 2. Retire the old SSH key, using the fingerprint you noted: remove it from GitHub under
    **Settings > SSH and GPG keys** (both its Authentication and Signing entries), from
    `~/.ssh/authorized_keys` on the seedbox and any other server you added it to, then delete its
-   item from 1Password.
+   item from 1Password. Do this only if no other machine still uses that key; otherwise keep it
+   until that machine has its own per-machine key.
 3. Revoke the old Mac's GitHub CLI credentials: run `gh auth logout` on the old Mac, and if it
    used a personal access token, delete that token under GitHub
    **Settings > Developer settings > Personal access tokens**. Do not revoke **GitHub CLI** under
