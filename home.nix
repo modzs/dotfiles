@@ -175,7 +175,8 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/ghostty";
   home.file.".claude/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
-  # Only the client config is linked; keys and known_hosts in ~/.ssh stay local.
+  # Only the client config is linked; keys, known_hosts and the private hosts in the
+  # untracked ~/.ssh/config.local stay local, never created or touched by activation.
   # Hosts use Tailscale MagicDNS names, so no tailnet address lands in this public repo.
   home.file.".ssh/config".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.ssh/config";

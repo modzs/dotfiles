@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
 # Behaviour tests for home/.ssh/config - the SSH client config home.nix links to ~/.ssh/config.
 #
-# Every check asks the real consumer, `ssh -G`, what it would do for a host, reading the tracked
-# file through a symlink the same way the linked ~/.ssh/config is read. Nothing connects anywhere.
+# Every check asks the real consumer, `ssh -G`, what it would do for a host. Nothing connects
+# anywhere. ssh expands the Include's ~ from the passwd database, not $HOME, so the checks read a
+# copy whose Include points into a temp root instead of at this machine's real
+# ~/.ssh/config.local: no machine's private hosts can change what the tracked file is tested to do.
 #
 # Coverage:
 # - winserv and win-core-infra resolve to user john, their own MagicDNS name, the 1Password
 #   agent, no pinned key (Tailscale SSH authenticates them), and the same keepalives;
 # - the two hosts resolve identically apart from their name, so one cannot drift from the other;
-# - github.com and both seedboxes offer the per-device key ~/.ssh/device_ed25519.pub without
-#   IdentitiesOnly, so a Mac lacking that file still falls back to the agent's keys;
+# - github.com offers the per-device key ~/.ssh/device_ed25519.pub without IdentitiesOnly, so a
+#   Mac lacking that file still falls back to the agent's keys;
 # - winserv-fm reaches winserv as user fm with the same keepalives, no pinned key, strict
 #   host-key checking, and no agent forwarding;
 # - no host forwards the SSH agent;
-# - no resolved HostName is a Tailscale (100.64.0.0/10) address - this is a public repo.
+# - no resolved HostName is a Tailscale (100.64.0.0/10) address - this is a public repo;
+# - the tracked file ends by including ~/.ssh/config.local outside any Host block, ssh resolves
+#   it cleanly when that file is absent, and when present its hosts take effect while the
+#   Host * defaults (1Password agent, no agent forwarding) still win for them.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -24,9 +29,9 @@ dotfiles_test_parse_args "$@"
 CONFIG="$ROOT/home/.ssh/config"
 HOSTS="winserv win-core-infra"
 
-# Resolve a host the way ssh would, with the config linked rather than read in place.
+# Resolve a host the way ssh would, from the copy whose Include points at $LOCAL.
 resolve() {
-  ssh -G -F "$LINK" "$1" 2>/dev/null </dev/null
+  ssh -G -F "$COPY" "$1" 2>/dev/null </dev/null
 }
 
 # Value ssh resolved for one lowercase option key.
@@ -41,8 +46,13 @@ if ! command -v ssh >/dev/null 2>&1; then
 fi
 
 TMP_ROOT=$(dotfiles_test_tmproot dotfiles-ssh-config)
-LINK="$TMP_ROOT/config"
-ln -s "$CONFIG" "$LINK" || fail "could not link $CONFIG into the temp root"
+COPY="$TMP_ROOT/config"
+LOCAL="$TMP_ROOT/config.local"
+INCLUDE_LINE='    Include ~/.ssh/config.local'
+sed "s|^$INCLUDE_LINE\$|    Include $LOCAL|" "$CONFIG" >"$COPY" \
+  || fail "could not copy $CONFIG into the temp root"
+grep -qxF "    Include $LOCAL" "$COPY" \
+  || fail "home/.ssh/config has no '$INCLUDE_LINE' line to redirect"
 
 # The IdentityFile list ssh resolved, in order.
 identity_files() {
@@ -83,28 +93,19 @@ $(diff <(printf '%s\n' "$a") <(printf '%s\n' "$b"))"
   pass "win-core-infra resolves identically to winserv apart from its name"
 }
 
-test_device_key_hosts() {
-  local host out
-  for host in github.com ajax.bysh.me whatbox mandarin.whatbox.ca; do
-    out=$(resolve "$host") || fail "ssh -G rejected home/.ssh/config for $host"
-    # ssh -G prints IdentityFile unexpanded, so the literal tilde is the expected value.
-    # shellcheck disable=SC2088
-    printf '%s\n' "$out" | grep -qx 'identityfile ~/.ssh/device_ed25519.pub' \
-      || fail "$host: does not offer ~/.ssh/device_ed25519.pub"
-    [ "$(option "$out" identitiesonly)" = no ] \
-      || fail "$host: IdentitiesOnly is set, so a Mac without device_ed25519.pub loses the agent"
-    [ "$(option "$out" identityagent)" = \
-      "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ] \
-      || fail "$host: IdentityAgent is '$(option "$out" identityagent)', want the 1Password agent"
-  done
-  [ "$(option "$(resolve ajax.bysh.me)" user)" = modzs ] || fail "ajax.bysh.me: User is not modzs"
-  for host in whatbox mandarin.whatbox.ca; do
-    out=$(resolve "$host")
-    [ "$(option "$out" hostname)" = mandarin.whatbox.ca ] \
-      || fail "$host: HostName is '$(option "$out" hostname)', want mandarin.whatbox.ca"
-    [ "$(option "$out" user)" = jwiv ] || fail "$host: User is '$(option "$out" user)', want jwiv"
-  done
-  pass "github.com and both seedboxes offer the per-device key, falling back to the agent"
+test_github_device_key() {
+  local out
+  out=$(resolve github.com) || fail "ssh -G rejected home/.ssh/config for github.com"
+  # ssh -G prints IdentityFile unexpanded, so the literal tilde is the expected value.
+  # shellcheck disable=SC2088
+  printf '%s\n' "$out" | grep -qx 'identityfile ~/.ssh/device_ed25519.pub' \
+    || fail "github.com: does not offer ~/.ssh/device_ed25519.pub"
+  [ "$(option "$out" identitiesonly)" = no ] \
+    || fail "github.com: IdentitiesOnly is set, so a Mac without device_ed25519.pub loses the agent"
+  [ "$(option "$out" identityagent)" = \
+    "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ] \
+    || fail "github.com: IdentityAgent is '$(option "$out" identityagent)', want the 1Password agent"
+  pass "github.com offers the per-device key, falling back to the agent"
 }
 
 test_winserv_fm() {
@@ -125,7 +126,7 @@ test_winserv_fm() {
 
 test_no_agent_forwarding() {
   local host
-  for host in $HOSTS winserv-fm github.com ajax.bysh.me whatbox some-unlisted-host; do
+  for host in $HOSTS winserv-fm github.com some-unlisted-host; do
     [ "$(option "$(resolve "$host")" forwardagent)" = no ] \
       || fail "$host: ForwardAgent is not no"
   done
@@ -150,11 +151,67 @@ test_no_tailnet_address() {
   pass "no host resolves to a Tailscale 100.64.0.0/10 address"
 }
 
+# The Include must be the file's last directive and sit outside every Host block: inside one, ssh
+# would read config.local only for that block's hosts.
+test_include_is_last_and_unconditional() {
+  local tail
+  [ "$(grep -c '^[[:space:]]*Include ' "$CONFIG")" = 1 ] \
+    || fail "home/.ssh/config should have exactly one Include"
+  tail=$(grep -Ev '^[[:space:]]*(#|$)' "$CONFIG" | tail -2)
+  [ "$tail" = "Match all
+$INCLUDE_LINE" ] || fail "home/.ssh/config does not end with 'Match all' then '$INCLUDE_LINE':
+$tail"
+  pass "home/.ssh/config ends by including ~/.ssh/config.local outside any Host block"
+}
+
+test_missing_local_is_skipped() {
+  local err
+  [ ! -e "$LOCAL" ] || fail "the temp config.local already exists"
+  err=$(ssh -G -F "$COPY" some-unlisted-host 2>&1 >/dev/null </dev/null) \
+    || fail "ssh -G failed when ~/.ssh/config.local is absent: $err"
+  # ssh warns on a non-tty stdin; anything else on stderr would be a complaint about the config.
+  err=$(printf '%s\n' "$err" | grep -v 'Pseudo-terminal will not be allocated' || true)
+  [ -z "$err" ] || fail "ssh -G complained when ~/.ssh/config.local is absent: $err"
+  pass "a machine without ~/.ssh/config.local resolves hosts without error"
+}
+
+# Run last: it creates $LOCAL, which every earlier check expects to be absent.
+test_local_hosts_take_effect() {
+  local out
+  cat >"$LOCAL" <<'EOF'
+Host private-example
+    HostName private.example.invalid
+    User someone
+    IdentityFile ~/.ssh/device_ed25519.pub
+    IdentityAgent /nonexistent/other-agent.sock
+    ForwardAgent yes
+EOF
+  out=$(resolve private-example) || fail "ssh -G rejected a config.local host"
+  [ "$(option "$out" hostname)" = private.example.invalid ] \
+    || fail "config.local host: HostName is '$(option "$out" hostname)', want its own"
+  [ "$(option "$out" user)" = someone ] \
+    || fail "config.local host: User is '$(option "$out" user)', want its own"
+  # shellcheck disable=SC2088
+  printf '%s\n' "$out" | grep -qx 'identityfile ~/.ssh/device_ed25519.pub' \
+    || fail "config.local host: its IdentityFile was not applied"
+  [ "$(option "$out" identityagent)" = \
+    "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ] \
+    || fail "config.local host: IdentityAgent is '$(option "$out" identityagent)', but Host * should win"
+  [ "$(option "$out" forwardagent)" = no ] \
+    || fail "config.local host: ForwardAgent is not no, but Host * should win"
+  [ "$(option "$(resolve github.com)" user)" != someone ] \
+    || fail "config.local's host settings leaked into github.com"
+  pass "config.local hosts take effect, with the Host * defaults still first"
+}
+
 test_hosts_resolve_like_winserv
 test_hosts_do_not_drift
-test_device_key_hosts
+test_github_device_key
 test_winserv_fm
 test_no_agent_forwarding
 test_no_tailnet_address
+test_include_is_last_and_unconditional
+test_missing_local_is_skipped
+test_local_hosts_take_effect
 
 test_summary
