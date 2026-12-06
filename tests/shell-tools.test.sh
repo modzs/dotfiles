@@ -12,13 +12,14 @@
 #
 # Coverage:
 # - Ctrl-T, Alt-C, Ctrl-R and Tab are bound to fzf's widgets, the existing
-#   Ctrl-F autosuggest binding survives, and the keymap stays emacs (no vi mode);
+#   Ctrl-F autosuggest binding survives;
 # - the Ctrl-T and Alt-C listings and the `**<Tab>` completion hooks are
 #   fd-backed: hidden files in, .gitignore and .git out, no ./ prefix, and
 #   Alt-C and the dir hook list only directories;
 # - the Ctrl-T preview runs: bat numbers a file's lines, eza draws a tree for
 #   a directory; so does the Alt-C preview;
-# - bat resolves the ansi theme from its generated config;
+# - bat reads its generated config and highlights with the ansi theme: only
+#   the terminal's 16 colors, never 256-color or truecolor escapes;
 # - zoxide's `z` jumps to a visited directory, and plain `cd` is not replaced;
 # - ls and its siblings are eza aliases.
 set -u
@@ -104,14 +105,13 @@ sbzsh() {
 
 test_fzf_widgets_bound() {
   local out
-  out=$(sbzsh 'bindkey "^T"; bindkey "\ec"; bindkey "^R"; bindkey "^I"; bindkey "^F"; bindkey -lL main')
+  out=$(sbzsh 'bindkey "^T"; bindkey "\ec"; bindkey "^R"; bindkey "^I"; bindkey "^F"')
   assert_contains "$out" '"^T" fzf-file-widget' "Ctrl-T is not bound to fzf-file-widget: $out"
   assert_contains "$out" '"^[c" fzf-cd-widget' "Alt-C is not bound to fzf-cd-widget: $out"
   assert_contains "$out" '"^R" fzf-history-widget' "Ctrl-R is not bound to fzf-history-widget: $out"
   assert_contains "$out" '"^I" fzf-completion' "Tab is not bound to fzf-completion (** completion): $out"
   assert_contains "$out" '"^F" autosuggest-accept' "Ctrl-F no longer accepts the autosuggestion: $out"
-  assert_contains "$out" 'bindkey -A emacs main' "the main keymap is not emacs: $out"
-  pass "fzf: Ctrl-T, Alt-C, Ctrl-R and ** completion are bound; Ctrl-F and emacs keys kept"
+  pass "fzf: Ctrl-T, Alt-C, Ctrl-R and ** completion are bound; Ctrl-F kept"
 }
 
 # Prints a listing, one entry per line, sorted so the comparison is stable.
@@ -179,9 +179,17 @@ test_bat_theme() {
   [ "$out" = "$SB_HOME/.config/bat/config" ] || fail "bat does not read the generated config: [$out]"
   sbzsh 'bat --list-themes --color=never' | grep -qx ansi \
     || fail "bat has no ansi theme, which the generated config selects"
-  assert_contains "$(cat "$SB_HOME/.config/bat/config")" "--theme=ansi" \
-    "the generated bat config does not select the ansi theme"
-  pass "bat: the generated config selects the ansi theme"
+  # bat's default theme draws in 256-color (38;5;N) or truecolor (38;2;R;G;B)
+  # escapes; the ansi theme maps every scope to the terminal's own palette.
+  printf '#!/bin/sh\n# greet\nname="world"\necho "hello $name" | tr a-z A-Z\n' >"$TMP_ROOT/sample.sh"
+  out=$(sbzsh "bat --color=always --paging=never --style=plain '$TMP_ROOT/sample.sh'")
+  case $out in
+    *$'\033['*m*) ;;
+    *) fail "bat drew no colors with --color=always: [$out]" ;;
+  esac
+  assert_not_contains "$out" "38;5;" "bat drew 256-color escapes, so the ansi theme is not in effect: [$out]"
+  assert_not_contains "$out" "38;2;" "bat drew truecolor escapes, so the ansi theme is not in effect: [$out]"
+  pass "bat: the generated config makes it highlight with the ansi theme"
 }
 
 test_zoxide() {

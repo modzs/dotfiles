@@ -97,9 +97,6 @@ in
     enable = true;
     autosuggestion.enable = true;      # ghost text from history
     syntaxHighlighting.enable = true;  # commands turn green when valid
-    # Emacs keys, stated here rather than left to nix-darwin's /etc/zshrc:
-    # with EDITOR=nvim, zsh would otherwise pick vi mode on its own.
-    defaultKeymap = "emacs";
     initContent = ''
       bindkey '^f' autosuggest-accept
       # fzf's `**<Tab>` completion lists paths through these two hooks; fd
