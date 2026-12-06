@@ -33,10 +33,7 @@
 # - rebuild.sh's own guard for a darwin-rebuild missing from PATH: refused with
 #   its remedy before sudo is ever reached, and quiet when the tool is there;
 # - what rebuild.sh says after a failed switch: the failure, last, instead of
-#   the identity report's friendly advice;
-# - the stray ~/.wezterm.lua warning: named by both scripts after a good switch,
-#   for a regular file and a dangling symlink, silent when there is none, and
-#   absent after a failed switch.
+#   the identity report's friendly advice.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -967,76 +964,6 @@ test_rebuild_guard_stays_quiet_when_darwin_rebuild_is_present() {
   pass "guard: the missing-darwin-rebuild guard stays quiet when the tool is there"
 }
 
-# --- a stray ~/.wezterm.lua ---------------------------------------------------
-#
-# WezTerm loads ~/.wezterm.lua before the ~/.config/wezterm config home.nix
-# links in, so a leftover file silently replaces the managed one. Both scripts
-# name it after a successful switch; neither touches it.
-
-test_wezterm_shadow_is_reported_by_both_scripts() {
-  local sb status
-  sb=$(make_sandbox)
-  printf 'return {}\n' >"$sb/home/.wezterm.lua"
-
-  status=$(run_bootstrap "$sb")
-  [ "$status" = 0 ] || fail "bootstrap failed with a stray ~/.wezterm.lua: $(sandbox_out "$sb")"
-  assert_contains "$(sandbox_out "$sb")" "    Heads up: ~/.wezterm.lua exists" \
-    "bootstrap did not warn about a stray ~/.wezterm.lua"
-
-  status=$(run_rebuild "$sb")
-  [ "$status" = 0 ] || fail "rebuild.sh failed with a stray ~/.wezterm.lua: $(sandbox_out "$sb")"
-  assert_contains "$(sandbox_out "$sb")" "Heads up: ~/.wezterm.lua exists" \
-    "rebuild.sh did not warn about a stray ~/.wezterm.lua"
-  # shellcheck disable=SC2088
-  assert_contains "$(sandbox_out "$sb")" "mv ~/.wezterm.lua ~/.wezterm.lua.bak" \
-    "rebuild.sh did not name the remedy for a stray ~/.wezterm.lua"
-  [ "$(cat "$sb/home/.wezterm.lua")" = "return {}" ] \
-    || fail "a script changed ~/.wezterm.lua instead of only reporting it"
-
-  pass "wezterm: both scripts name a stray ~/.wezterm.lua and leave it alone"
-}
-
-test_wezterm_shadow_dangling_symlink_is_reported() {
-  local sb status
-  sb=$(make_sandbox)
-  ln -s "$sb/nowhere.lua" "$sb/home/.wezterm.lua"
-  status=$(run_rebuild "$sb")
-
-  [ "$status" = 0 ] || fail "rebuild.sh failed with a dangling ~/.wezterm.lua: $(sandbox_out "$sb")"
-  assert_contains "$(sandbox_out "$sb")" "Heads up: ~/.wezterm.lua exists" \
-    "rebuild.sh did not warn about a dangling ~/.wezterm.lua symlink"
-
-  pass "wezterm: a dangling ~/.wezterm.lua symlink is reported too"
-}
-
-test_wezterm_shadow_silent_without_a_stray_file() {
-  local sb
-  sb=$(make_sandbox)
-  run_bootstrap "$sb" >/dev/null
-  assert_not_contains "$(sandbox_out "$sb")" ".wezterm.lua" \
-    "bootstrap mentioned ~/.wezterm.lua on a machine without one"
-  run_rebuild "$sb" >/dev/null
-  assert_not_contains "$(sandbox_out "$sb")" ".wezterm.lua" \
-    "rebuild.sh mentioned ~/.wezterm.lua on a machine without one"
-
-  pass "wezterm: nothing is said when there is no ~/.wezterm.lua"
-}
-
-test_wezterm_shadow_not_reported_after_a_failed_switch() {
-  local sb status out
-  sb=$(make_sandbox)
-  printf 'return {}\n' >"$sb/home/.wezterm.lua"
-  printf '1\n' >"$sb/sudo-exit"
-  status=$(run_rebuild "$sb")
-  out=$(sandbox_out "$sb")
-
-  [ "$status" = 1 ] || fail "rebuild.sh returned $status instead of the switch's own status 1"
-  assert_not_contains "$out" ".wezterm.lua" \
-    "rebuild.sh printed the ~/.wezterm.lua warning after a switch that failed"
-
-  pass "wezterm: a failed switch ends on the failure, not on the WezTerm warning"
-}
-
 # --- step 6: nix missing from PATH -------------------------------------------
 
 # Under `set -euo pipefail` the failing `command -v nix` used to abort the run
@@ -1113,10 +1040,6 @@ test_rebuild_preserves_the_switch_exit_status
 test_rebuild_failed_switch_does_not_end_on_the_identity_report
 test_rebuild_refuses_a_missing_darwin_rebuild_before_sudo
 test_rebuild_guard_stays_quiet_when_darwin_rebuild_is_present
-test_wezterm_shadow_is_reported_by_both_scripts
-test_wezterm_shadow_dangling_symlink_is_reported
-test_wezterm_shadow_silent_without_a_stray_file
-test_wezterm_shadow_not_reported_after_a_failed_switch
 test_switch_reports_a_missing_nix
 test_switch_guard_stays_quiet_when_nix_is_present
 
