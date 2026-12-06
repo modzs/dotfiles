@@ -10,7 +10,7 @@
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
-  outputs = { self, nix-darwin, nix-homebrew, home-manager, ... }:
+  outputs = { nix-darwin, nix-homebrew, home-manager, ... }:
     let
       user = "jwiv";
       # Machine name. bootstrap.sh can rewrite this line for you.

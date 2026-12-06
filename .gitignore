@@ -1,11 +1,7 @@
-# herdr runtime artifacts (regenerated at runtime; never commit)
-home/.config/herdr/*.log
-home/.config/herdr/session.json
-home/.config/herdr/*.sock
-home/.config/herdr/*.sock.agent
-home/.config/herdr/session-snapshots/
-home/.config/herdr/release-notes.json
-home/.config/herdr/.plugins.lock
+# ~/.config/herdr links here, so herdr's logs, sockets and session state land
+# in this directory. config.toml is the only file in it that is ours.
+home/.config/herdr/*
+!home/.config/herdr/config.toml
 
 # macOS + nix build noise
 .DS_Store

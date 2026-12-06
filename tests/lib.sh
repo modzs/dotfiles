@@ -111,15 +111,3 @@ assert_not_contains() {
     *) : ;;
   esac
 }
-
-# --- deterministic git fixtures ------------------------------------------------
-
-dotfiles_git_init_commit() {
-  local dir=$1
-  mkdir -p "$dir"
-  git -C "$dir" init -q
-  printf '# %s\n' "$(basename "$dir")" > "$dir/README.md"
-  git -C "$dir" add README.md
-  git -C "$dir" -c user.name=dotfiles-test -c user.email=dotfiles-test@example.invalid \
-    commit -qm "fixture"
-}
