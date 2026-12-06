@@ -181,6 +181,7 @@ test_bat_theme() {
     || fail "bat has no ansi theme, which the generated config selects"
   # bat's default theme draws in 256-color (38;5;N) or truecolor (38;2;R;G;B)
   # escapes; the ansi theme maps every scope to the terminal's own palette.
+  # shellcheck disable=SC2016 # $name is fixture text, not meant to expand
   printf '#!/bin/sh\n# greet\nname="world"\necho "hello $name" | tr a-z A-Z\n' >"$TMP_ROOT/sample.sh"
   out=$(sbzsh "bat --color=always --paging=never --style=plain '$TMP_ROOT/sample.sh'")
   case $out in
