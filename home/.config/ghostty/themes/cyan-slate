@@ -1,0 +1,26 @@
+# Cyan Slate, built from coolnight and the cyan prompt palette. Colors only.
+background = #1E2130
+foreground = #E8E8F0
+
+cursor-color = #47FF9C
+cursor-text = #1E2130
+
+selection-background = #2F3550
+selection-foreground = #F4F4FA
+
+palette = 0=#2B3040
+palette = 1=#FF5F73
+palette = 2=#50FA7B
+palette = 3=#FFE073
+palette = 4=#5AA9FF
+palette = 5=#B4A6F6
+palette = 6=#8BE9FD
+palette = 7=#E8E8F0
+palette = 8=#4A5068
+palette = 9=#FF8095
+palette = 10=#7DFFA0
+palette = 11=#FFF0A8
+palette = 12=#8CC4FF
+palette = 13=#CDBFFF
+palette = 14=#A7F3FF
+palette = 15=#FFFFFF
