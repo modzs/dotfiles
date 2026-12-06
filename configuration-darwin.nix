@@ -97,7 +97,6 @@
       "weechat"  # terminal IRC client
     ];
     casks = [
-      "wezterm"
       "claude-code"
       "ghostty"
       "1password"

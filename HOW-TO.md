@@ -29,8 +29,8 @@ xcode-select --install
 Wait for the Command Line Tools install to finish: until it does, `git clone` in Step 1 only
 opens the same install dialog and fails.
 
-Do not install Homebrew or Nix yourself, and do not launch Claude Code, Ghostty or WezTerm before
-`./bootstrap.sh`: the switch installs and configures all of them.
+Do not install Homebrew or Nix yourself, and do not launch Claude Code or Ghostty before
+`./bootstrap.sh`: the switch installs and configures both of them.
 - A Homebrew you installed by hand makes nix-homebrew refuse to take it over.
 - An app launched early writes its own config file - Claude Code creates
   `~/.claude/settings.json` - where Home Manager wants to put a link, and the switch stops with
@@ -140,9 +140,9 @@ answers as the defaults and skips everything already installed.
 
 - A Dock tile can show a question mark: the switch wrote the Dock before that app finished
   installing. The rebuild redraws it.
-- WezTerm can report `Unable to load a font` because it does not see the font Home Manager just
+- Ghostty can fall back to another font because it does not see the font Home Manager just
   installed yet. The restart clears it; see
-  [WezTerm Says "Unable to Load a Font"](#wezterm-says-unable-to-load-a-font) for why.
+  [Ghostty Does Not Use Hack Nerd Font](#ghostty-does-not-use-hack-nerd-font) for why.
 
 Restart from the Apple menu with **Restart...**.
 
@@ -1154,8 +1154,8 @@ Or find the `casks` section (GUI apps):
 
 ```nix
 casks = [
-  "wezterm"
   "claude-code"
+  "ghostty"
   # ...the rest of the existing casks...
   "my-app"  # <- add new cask here
 ];
@@ -1440,26 +1440,11 @@ from inside herdr. The tracked file already declares `onboarding = false`, which
 would otherwise see there. Anything else that turns up in that file gets the same treatment:
 restore it as above, or declare the key in the tracked file if it is a preference you mean to keep.
 
-### WezTerm Ignores the Config in This Repo
+### Ghostty Does Not Use Hack Nerd Font
 
-WezTerm reads `~/.wezterm.lua` before `~/.config/wezterm/wezterm.lua`, so a leftover
-`~/.wezterm.lua` silently replaces the config this repo links in. `./rebuild.sh` and
-`./bootstrap.sh` both warn about it after a successful switch. Move it aside, copying anything
-you want to keep into `home/.config/wezterm/wezterm.lua` first:
-
-```bash
-mv ~/.wezterm.lua ~/.wezterm.lua.bak
-```
-
-**What it does:**
-- Lets WezTerm fall through to the managed `~/.config/wezterm` config
-- Keeps the old file in case it held settings you still want
-
-### WezTerm Says "Unable to Load a Font"
-
-Right after the first bootstrap, WezTerm can report `Unable to load a font` for Hack Nerd Font
+Right after the first bootstrap, Ghostty can render in a fallback font instead of Hack Nerd Font
 even though the switch installed it. Home Manager puts its fonts in `~/Library/Fonts/HomeManager`,
-and an app that started before macOS registered them does not see them yet. Quit WezTerm and
+and an app that started before macOS registered them does not see them yet. Quit Ghostty and
 open it again; if the error stays, log out and back in.
 
 Check that the font is there:
@@ -1477,7 +1462,7 @@ On macOS 27, `op` can print `No accounts configured for use with 1Password CLI` 
 the 1Password app shares.
 
 1. Open **System Settings > Privacy & Security > Files & Folders**.
-2. Select the terminal app you ran `op` in, such as WezTerm, Ghostty or Terminal.
+2. Select the terminal app you ran `op` in, such as Ghostty or Terminal.
 3. Turn on the item that starts with **Data shared by 1Password**.
 4. Quit and reopen that terminal, then run `op vault list` again.
 

@@ -20,7 +20,7 @@ Running the switch builds:
 - Agent CLIs from npm (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`), pinned and installed into `~/.npm-global`
 - Shell (zsh, aliases, starship prompt)
 - Editor (Neovim config with the rose-pine moon theme)
-- Terminal (WezTerm config with the rose-pine moon theme and dimmed unfocused windows, and a Ghostty config in the same theme and font)
+- Terminal (Ghostty config with the rose-pine moon theme and Hack Nerd Font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
 - SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub, with private hosts kept in an untracked `~/.ssh/config.local`; agent forwarding is off)
 - Git commit signing through 1Password with the per-machine key, only in the repos you list
@@ -309,7 +309,7 @@ One of them, `markdown-preview.nvim`, also builds its own preview server from ve
 Nothing retries a build that failed, which is the one way a plugin here can end up installed but unusable - [Markdown Preview Opens Nothing](HOW-TO.md#markdown-preview-opens-nothing) has the fix.
 `./rebuild.sh` relinks this config, it does not fetch plugins, so a newly declared plugin arrives on the next `nvim` launch rather than at the end of a switch.
 `lazy-lock.json` pins every plugin to an exact revision.
-Neovim, WezTerm and Ghostty all use the rose-pine moon theme.
+Neovim and Ghostty both use the rose-pine moon theme.
 Neovim keeps italics off and uses a transparent background so it matches the terminal setup.
 
 ## License
