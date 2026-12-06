@@ -1445,7 +1445,7 @@ restore it as above, or declare the key in the tracked file if it is a preferenc
 Right after the first bootstrap, Ghostty can render in a fallback font instead of Hack Nerd Font
 even though the switch installed it. Home Manager puts its fonts in `~/Library/Fonts/HomeManager`,
 and an app that started before macOS registered them does not see them yet. Quit Ghostty and
-open it again; if the error stays, log out and back in.
+open it again; if it still uses the fallback font, log out and back in.
 
 Check that the font is there:
 
