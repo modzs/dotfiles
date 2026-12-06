@@ -4,13 +4,8 @@ font-style = Regular
 font-size = 15
 
 # Theme: Ghostty's built-in Rose Pine Moon, the same rose-pine moon palette as
-# Neovim. themes/ holds the alternatives; HOW-TO.md has how to switch.
+# Neovim.
 theme = "Rose Pine Moon"
-
-# The `look` shell command (lib/look.zsh) writes its theme here, untracked.
-# Ghostty loads an included file after this whole file, so its theme wins over
-# the line above; the ? makes a missing file mean the default above.
-config-file = ?"~/.local/state/ghostty/look.conf"
 
 # Window
 window-theme = ghostty
@@ -18,7 +13,7 @@ window-padding-x = 14
 window-padding-y = 14
 confirm-close-surface = false
 resize-overlay = never
-background-opacity = 0.8
+background-opacity = 0.9
 background-blur = true
 
 # Cursor styling
