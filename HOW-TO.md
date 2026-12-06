@@ -117,13 +117,11 @@ keep. [Make it yours](README.md#make-it-yours) in README.md explains why this re
    - This takes 5-15 minutes depending on your internet and machine
 
 The switch asks for your password more than once: the Nix installer, `sudo`, and the casks whose
-installers need admin rights, such as Zoom, Tailscale and Karabiner-Elements. Stay at the
-terminal: a prompt left waiting stalls the run. macOS may also show notices for
-Karabiner-Elements, such as a blocked system extension or a background item added. Leave them for
-now; [Karabiner-Elements](#karabiner-elements) in Step 7 approves them. Homebrew runs before Home
-Manager, so if one cask fails, the switch stops during "Homebrew bundle" before any dotfile is
-linked. Read which item failed and fix that - allow the system extension in
-**System Settings > Privacy & Security**, or retry the download - then run `./bootstrap.sh` again.
+installers need admin rights, such as Zoom and Tailscale. Stay at the terminal: a prompt left
+waiting stalls the run. Homebrew runs before Home Manager, so if one cask fails, the switch stops
+during "Homebrew bundle" before any dotfile is linked. Read which item failed and fix that - allow
+the system extension in **System Settings > Privacy & Security**, or retry the download - then run
+`./bootstrap.sh` again.
 It is safe to re-run: it keeps your answers as the defaults and skips everything already installed.
 
 **Expected output:**
@@ -183,14 +181,13 @@ gh-axi --version
 If `which node` points into `/opt/homebrew`, a leftover Homebrew Node is shadowing the Nix
 one; see "Migrating a machine that already had Homebrew Node" in README.md.
 
-Check that the casks you declared installed, for example the one Step 7 sets up:
+Check that the casks you declared installed, for example Ghostty:
 
 ```bash
-ls /Applications | grep Karabiner
+ls /Applications | grep Ghostty
 ```
 
-**Expected output:** `Karabiner-Elements.app` (and possibly `Karabiner-EventViewer.app`). Do
-not open it yet. If it is missing, run `./rebuild.sh` again and read which cask failed; never
+**Expected output:** `Ghostty.app`. If it is missing, run `./rebuild.sh` again and read which cask failed; never
 `brew install` it, because the next switch removes any Homebrew package the config does not list.
 
 Check the firewall the config turns on: open **System Settings > Network > Firewall**. It
@@ -661,22 +658,6 @@ ssh-keygen -lf ~/.ssh/authorized_keys
 You should see exactly one line per device (two in total), each starting `256 SHA256:` and ending
 `(ECDSA)`. An error or a line you do not recognize means something extra got pasted; find out what
 before editing the file.
-
-#### Karabiner-Elements
-
-Karabiner-Elements remaps the keyboard. It needs macOS approvals the first time it runs, because
-it acts on the keyboard below the app level.
-
-1. Open Karabiner-Elements and allow its background services when it asks. They keep the
-   remapping running.
-2. Approve its driver extension: **System Settings > Privacy & Security** shows that system
-   software was blocked. Click **Allow** and enter your password.
-3. Turn on Input Monitoring for the Karabiner items it lists when it asks.
-4. If **System Settings > General > Login Items & Extensions** lists
-   **Karabiner-Elements Privileged Daemons v3** under background app activity, turn it on.
-   Karabiner-Elements shows green checks once everything is approved.
-5. Grant Accessibility to Karabiner-Elements in
-   **System Settings > Privacy & Security > Accessibility**.
 
 #### Sign In to the Remaining Apps
 

@@ -111,7 +111,6 @@
       "keymapp"
       "tailscale-app"
       "halloy"  # GUI IRC client
-      "karabiner-elements"  # cask, not services.karabiner-elements (broken since Karabiner 15, nix-darwin#1041)
     ];
   };
 }
