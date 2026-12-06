@@ -97,7 +97,7 @@ jobs:
           echo "$neovim/bin" >>"$GITHUB_PATH"
 
       # tests/ghostty.test.sh asks Ghostty itself to load the tracked config and
-      # the coolnight theme, and the runner image does not ship it - --strict
+      # the themes beside it, and the runner image does not ship it - --strict
       # would fail on the skip. It is the same Homebrew cask
       # configuration-darwin.nix installs, so the suite validates against the
       # Ghostty a machine built from this repo actually runs.

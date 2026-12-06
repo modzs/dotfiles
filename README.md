@@ -20,7 +20,7 @@ Running the switch builds:
 - Agent CLIs from npm (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`), pinned and installed into `~/.npm-global`
 - Shell (zsh, aliases, and a one-line powerline starship prompt in two color themes, `cyan` and `rose-pine-moon`, that `prompt-theme` switches between without a rebuild) with fzf key bindings, zoxide, eza, bat and delta: Ctrl-T picks a file, Alt-C jumps into a directory, Ctrl-R searches history, `z` jumps to a directory you use often, `ls` lists through eza, and git pages its diffs through delta (see [Shell Shortcuts](HOW-TO.md#shell-shortcuts))
 - Editor (Neovim config with the rose-pine moon theme)
-- Terminal (Ghostty config with the rose-pine moon theme, a see-through blurred background, and Hack Nerd Font)
+- Terminal (Ghostty config with the rose-pine moon theme, a see-through blurred background, and Hack Nerd Font), plus named looks that `look <name>` switches to, each pairing a Ghostty theme with a prompt theme (see [Switching the Look](HOW-TO.md#switching-the-look))
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
 - SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub, with private hosts kept in an untracked `~/.ssh/config.local`; agent forwarding is off)
 - Git commit signing through 1Password with the per-machine key, only in the repos you list
@@ -206,7 +206,7 @@ and nothing to conflict when you `git pull` shared updates.
 - `home.nix` - user-level config: shell, packages, prompt, symlinks, and the pinned npm agent CLIs.
 - `bootstrap.sh` - one-time setup: installs Nix, symlinks the repo, checks username, sets the machine name and git identity, and runs the first build.
 - `rebuild.sh` - applies changes after the first switch, with `darwin-rebuild switch`.
-- `lib/` - shell helpers shared by the setup scripts and `home.nix` (its activation, and the `prompt-theme` function its zsh sources).
+- `lib/` - shell helpers shared by the setup scripts and `home.nix` (its activation, and the `prompt-theme` and `look` functions its zsh sources).
 - `home/` - the actual config files that get symlinked into place.
 - `tests/` - the behaviour tests. Run them with `./tests/run.sh`, or
   `./tests/run.sh --strict` to fail on any check that had to be skipped.
@@ -310,7 +310,9 @@ Nothing retries a build that failed, which is the one way a plugin here can end 
 `./rebuild.sh` relinks this config, it does not fetch plugins, so a newly declared plugin arrives on the next `nvim` launch rather than at the end of a switch.
 `lazy-lock.json` pins every plugin to an exact revision.
 Neovim and Ghostty both use the rose-pine moon theme, and so does the prompt by default.
-Ghostty also ships a coolnight theme to switch to; Neovim and herdr stay on rose-pine, so it changes only the terminal - see [Switching the Ghostty Theme](HOW-TO.md#switching-the-ghostty-theme).
+Ghostty also ships four themes of its own in `home/.config/ghostty/themes`: Cyan Night, Cyan Slate and Cyan Deep, built from coolnight's colors and the cyan prompt, and coolnight itself.
+A look is a named pair of a Ghostty theme and a prompt theme, `rpm-rpm` (Rose Pine Moon with the rose-pine-moon prompt) by default, and `look <name>` switches both at once without editing the tracked Ghostty config: it writes the theme to an untracked `~/.local/state/ghostty/look.conf` that the config includes.
+Neovim and herdr stay on rose-pine, so a look changes only the terminal and the prompt - see [Switching the Look](HOW-TO.md#switching-the-look) and, for a Ghostty theme no look uses, [Switching the Ghostty Theme](HOW-TO.md#switching-the-ghostty-theme).
 Both prompt themes are generated in `home.nix` from one shared layout plus a palette each, so they cannot drift apart; [Switching the Prompt Theme](HOW-TO.md#switching-the-prompt-theme) covers using and adding them.
 Neovim keeps italics off and uses a transparent background so it matches the terminal setup.
 

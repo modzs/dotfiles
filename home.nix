@@ -192,6 +192,8 @@ in
       _fzf_compgen_dir() { fd --type=d --hidden --exclude .git . "$1"; }
       # prompt-theme: switch the starship theme; see promptThemes in home.nix.
       source ${./lib/prompt-theme.zsh} ${lib.escapeShellArg promptThemeDir} ${defaultPromptTheme}
+      # look: pair a Ghostty theme with a prompt theme by name; needs prompt-theme.
+      source ${./lib/look.zsh}
       # Machine-specific overrides (work laptops); untracked, absent is fine.
       [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
     '';

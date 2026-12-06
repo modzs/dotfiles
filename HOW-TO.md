@@ -1155,13 +1155,55 @@ Then apply:
 - `myalias` would run `my command here` when typed
 - Available in your next shell session
 
+### Switching the Look
+
+A look pairs a Ghostty theme with a prompt theme under one name, `<ghostty theme>-<prompt
+theme>`, where `rpm` is Rose Pine Moon:
+
+| Look | Ghostty theme | Prompt theme |
+| --- | --- | --- |
+| `cyan-night-cyan` | Cyan Night | `cyan` |
+| `cyan-night-rpm` | Cyan Night | `rose-pine-moon` |
+| `cyan-slate-cyan` | Cyan Slate | `cyan` |
+| `cyan-slate-rpm` | Cyan Slate | `rose-pine-moon` |
+| `cyan-deep-cyan` | Cyan Deep | `cyan` |
+| `cyan-deep-rpm` | Cyan Deep | `rose-pine-moon` |
+| `rpm-rpm` (default) | Rose Pine Moon | `rose-pine-moon` |
+
+Switch with:
+
+```bash
+look cyan-slate-rpm
+```
+
+then press `cmd+shift+,` in Ghostty to reload its config; `look` prints that reminder. Run
+`look` with no argument to print the current look and the list. Tab completes the names, and
+an unknown name is rejected with the list.
+
+**What it does:**
+- Runs `prompt-theme <prompt theme>`, so the next prompt is already in the new theme and new
+  shells start in it (see [Switching the Prompt Theme](#switching-the-prompt-theme))
+- Writes `theme = <ghostty theme>` to `~/.local/state/ghostty/look.conf`, an untracked file
+  `home/.config/ghostty/config` includes after its own `theme` line, so it wins over that line
+  and the tracked config never changes
+- With no `look.conf`, Ghostty uses the tracked `theme = "Rose Pine Moon"`, which is `rpm-rpm`
+
+The Ghostty theme applies to every Ghostty window once reloaded; the prompt changes in the shell
+you ran `look` in and in new shells, and other open shells keep theirs until you run `look` or
+`prompt-theme` in them. Neovim and herdr keep their rose-pine colors.
+
+`look` shadows macOS's `/usr/bin/look` dictionary search in zsh; run `command look` for that.
+
+The looks are listed once, at the top of `lib/look.zsh`; Cyan Night, Cyan Slate and Cyan Deep
+are files in `home/.config/ghostty/themes`.
+
 ### Switching the Ghostty Theme
 
-Ghostty uses its built-in Rose Pine Moon theme, the same rose-pine palette as Neovim and herdr.
-The repo also carries coolnight, from
+For a Ghostty theme no look names, set it directly. The repo carries coolnight, from
 [josean-dev/dev-environment-files](https://github.com/josean-dev/dev-environment-files), in
-`home/.config/ghostty/themes/coolnight`. Ghostty loads custom themes from
-`~/.config/ghostty/themes`, which is that directory, so no rebuild is needed.
+`home/.config/ghostty/themes/coolnight`, and any of Ghostty's built-in themes works the same way.
+Ghostty loads custom themes from `~/.config/ghostty/themes`, which is that directory, so no
+rebuild is needed.
 
 Switching changes only Ghostty: Neovim and herdr keep their rose-pine colors.
 
@@ -1171,7 +1213,10 @@ Switching changes only Ghostty: Neovim and herdr keep their rose-pine colors.
    theme = coolnight
    ```
 
-2. Reload Ghostty's config with `cmd+shift+,`.
+2. Delete `~/.local/state/ghostty/look.conf` if it exists: a look chosen with `look` overrides
+   this line.
+
+3. Reload Ghostty's config with `cmd+shift+,`.
 
 To switch back, restore `theme = "Rose Pine Moon"` and reload again.
 
