@@ -124,10 +124,10 @@ ZSHRC=$(nix build --no-link --print-out-paths --no-write-lock-file \
   || fail "could not build the generated .zshrc from the flake"
 HL_OUT=$TMP_ROOT/region_highlight
 {
-  printf 'source %q\nunset HISTFILE\n' "$ZSHRC"
+  printf 'source %q\nHISTFILE=%q\n' "$ZSHRC" "$TMP_ROOT/zsh_history"
   # The $region_highlight below is zsh's, expanded when the widget runs.
   # shellcheck disable=SC2016
-  printf '_dump_highlight() { print -rl -- "${region_highlight[@]}" >%q; }\n' "$HL_OUT"
+  printf '_dump_highlight() { (( $#region_highlight )) && print -rl -- "${region_highlight[@]}" >%q; }\n' "$HL_OUT"
   printf 'zle -N _dump_highlight\nbindkey "^Xh" _dump_highlight\n'
 } >"$SB_HOME/.zshrc"
 
