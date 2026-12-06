@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Behaviour tests for the git config home.nix generates: commit signing per
-# folder, gh's credential helper, and delta as the pager.
+# folder, and gh's credential helper.
 #
 # Nothing here reads home.nix as text. nix builds the real ~/.config/git/config
 # Home Manager would install - include files and all - and real git runs
@@ -17,9 +17,7 @@
 #   a plain clone elsewhere, a folder whose name merely starts with "dotfiles",
 #   and a linked worktree of an unlisted clone (where agents work);
 # - gh's credential helper is declared for github.com and gist.github.com, so
-#   `gh auth login` has nothing to write into the read-only store link;
-# - delta pages git's diffs (diff, show, log, blame and add -p), with
-#   navigate and line numbers on, and real git output renders through it.
+#   `gh auth login` has nothing to write into the read-only store link.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -167,40 +165,6 @@ test_gh_credential_helper_declared() {
   pass "credentials: gh's helper is declared for github.com and gist.github.com"
 }
 
-# Home Manager sets a pager per command rather than core.pager. It is the
-# store path written into the config, so running it also proves the build put
-# delta on disk.
-test_delta_is_the_pager() {
-  local key pager out
-  pager=$(sbgit config --get pager.diff) || fail "no pager is set for git diff"
-  case $pager in
-    /nix/store/*/bin/delta) : ;;
-    *) fail "pager.diff is not delta: $pager" ;;
-  esac
-  for key in pager.show pager.log pager.blame; do
-    [ "$(sbgit config --get "$key")" = "$pager" ] || fail "$key does not page through delta"
-  done
-  [ "$(sbgit config --get interactive.diffFilter)" = "$pager --color-only" ] \
-    || fail "interactive.diffFilter is not delta --color-only, so add -p is not highlighted"
-  [ "$(sbgit config --type=bool --get delta.navigate)" = true ] || fail "delta.navigate is not on"
-  [ "$(sbgit config --type=bool --get delta.line-numbers)" = true ] || fail "delta.line-numbers is not on"
-
-  # git only starts a pager when stdout is a terminal, so feed a real diff to
-  # the configured pager command directly. delta reads its [delta] options from
-  # the same generated config, so the line-number gutter (the dotted column)
-  # proves line-numbers took effect, and the absent `diff --git` line proves
-  # delta rendered the diff instead of passing it through.
-  printf 'changed\n' >>"$SB_HOME/code/project/file"
-  out=$(sbgit -C "$SB_HOME/code/project" diff --no-color \
-    | (cd "$SB_HOME/code/project" && env HOME="$SB_HOME" XDG_CONFIG_HOME="$SB_HOME/.config" \
-        GIT_CONFIG_NOSYSTEM=1 "$pager" --paging=never)) || fail "delta failed on a git diff"
-  assert_contains "$out" "changed" "delta did not show the change: [$out]"
-  assert_contains "$out" "⋮" "delta drew no line numbers, so it did not read delta.line-numbers: [$out]"
-  assert_not_contains "$out" "diff --git" "delta passed the raw diff through: [$out]"
-  sbgit -C "$SB_HOME/code/project" checkout -q -- file || fail "could not reset the fixture file"
-  pass "pager: delta pages git with navigate and line numbers on"
-}
-
 test_listed_folder_signs_with_device_key
 test_listed_folder_signs_annotated_tags
 test_listed_folder_through_dotfiles_symlink
@@ -208,6 +172,5 @@ test_unlisted_clone_does_not_sign
 test_name_prefix_does_not_match
 test_worktree_of_unlisted_clone_does_not_sign
 test_gh_credential_helper_declared
-test_delta_is_the_pager
 
 test_summary

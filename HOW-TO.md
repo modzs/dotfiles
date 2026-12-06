@@ -923,31 +923,6 @@ prints a warning and the switch still succeeds, so any one of them can silently 
 download or build a lot of packages before it finishes - minutes, not seconds. That is expected,
 not a sign anything is wrong.
 
-### Shell Shortcuts
-
-The shell tools are declared in `home.nix` (`programs.fzf`, `programs.zoxide`, `programs.eza`,
-`programs.bat` and `programs.delta`). Open a new terminal after the switch that first installs them.
-
-| Keys or command | What it does |
-|-----------------|--------------|
-| `Ctrl-T` | Fuzzy-pick a file or directory below the current one and insert its path; the preview shows the file through bat or the directory as an eza tree |
-| `Alt-C` | Fuzzy-pick a directory below the current one and `cd` into it, with an eza tree preview |
-| `Ctrl-R` | Fuzzy-search shell history |
-| `vim **<Tab>` | Fuzzy-complete a path in any command; `cd **<Tab>` offers only directories |
-| `z <part of a path>` | Jump to the best-ranked directory you have visited that matches, by how often and how recently; `zi` picks from the matches with fzf |
-| `ls`, `ll`, `la`, `lt`, `lla` | eza with icons and git status: plain, long, all, tree, long with all |
-| `bat <file>` | `cat` with syntax highlighting and line numbers |
-| `git diff`, `show`, `log -p`, `blame` | Paged through delta, with line numbers and word-level highlighting; `n` and `N` jump between files |
-
-Ctrl-T, Alt-C and `**` list files through `fd`, so hidden files are included and anything
-`.gitignore` excludes is left out. `z` only knows directories you have `cd`'d into since zoxide was
-installed, so it gets useful after a day of normal use. `cd` itself is unchanged.
-
-**Alt-C needs Option to act as Alt.** Ghostty does that by default on the U.S. and U.S.
-International keyboard layouts. On any other layout Option-C types a character such as `ç`
-instead, because the Ghostty config here leaves `macos-option-as-alt` unset; press `Esc` and then
-`c`, which zsh reads as Alt-C.
-
 ### Making Changes
 
 Edit your config files directly in the repo. For example:
@@ -1016,6 +991,7 @@ home.packages = with pkgs; [
   # cli i use constantly
   ripgrep
   fd
+  fzf
   jq
   lazygit
   neovim
