@@ -1202,13 +1202,19 @@ the pinned version back, which is the point of pinning. Change `home.nix` instea
 
 ### Using Python
 
-`python3` comes from nixpkgs through `home.packages` in `home.nix`, so its version follows the
+`home.packages` in `home.nix` installs `python3` from nixpkgs, so its version follows the
 pinned nixpkgs in `flake.lock` and moves with the normal flake update and `./rebuild.sh`. Its
-directory, `/etc/profiles/per-user/$USER/bin`, sits ahead of Homebrew, `/usr/local/bin` and Apple's
-`/usr/bin` on `PATH`. Homebrew can have a `python3` of its own, because `weechat` depends on it.
+directory, `/etc/profiles/per-user/$USER/bin`, sits behind Homebrew and ahead of `/usr/local/bin`
+and Apple's `/usr/bin` on `PATH`.
 
-There is no global `pip install`: Nix's Python ships without `pip` and lives in the read-only
-Nix store. Give each project its own virtual environment instead, which brings its own `pip`:
+Homebrew has a `python3` of its own, because `weechat` depends on it, and in a terminal that is the
+one you get. Its version moves with Homebrew, not with `flake.lock`. Plain `python` is still the Nix
+one, because Homebrew does not put a command by that name on `PATH`. To run the Nix Python
+regardless, use `/etc/profiles/per-user/$USER/bin/python3`.
+
+There is no global `pip install`: Homebrew's `pip3` refuses to install into its own Python, and
+Nix's Python ships without `pip` and lives in the read-only Nix store. Give each project its own
+virtual environment instead, which brings its own `pip`:
 
 ```bash
 cd ~/code/myproject
@@ -1224,7 +1230,8 @@ which -a python3
 python3 --version
 ```
 
-**Expected output:** `/etc/profiles/per-user/<you>/bin/python3` listed first.
+**Expected output:** `/opt/homebrew/bin/python3` listed first, then
+`/etc/profiles/per-user/<you>/bin/python3`.
 
 #### One-time: remove a python.org installer Python
 
@@ -1355,9 +1362,8 @@ which node
 node -p "process.config.variables.node_shared_openssl"
 ```
 
-If `which node` is `/opt/homebrew/bin/node`, a leftover Homebrew Node is shadowing the Nix one.
-Open a new terminal and check that `/etc/profiles/per-user/$USER/bin` is ahead of
-`/opt/homebrew/bin` on your `PATH`; the next `./rebuild.sh` removes the Homebrew copy.
+If `which node` is `/opt/homebrew/bin/node`, a leftover Homebrew Node is shadowing the Nix one,
+because Homebrew comes first on `PATH`. The next `./rebuild.sh` removes the Homebrew copy.
 
 `home.nix` sets `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt` for exactly this case,
 so confirm it is exported in your shell:

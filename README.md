@@ -154,7 +154,7 @@ It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./r
 - `home/.claude/settings.json` also sets `"model": "opus"`, so every Claude Code session on this machine starts on Opus.
   That is my deliberate default, not the account one - a fork inherits it, and Opus is the more expensive model.
   Change or drop the `model` key if you'd rather use your account default.
-- `home.nix` puts `~/.npm-global/bin`, `~/.no-mistakes/bin` and the Nix packages ahead of Homebrew on `PATH`, so anything there shadows a same-named Homebrew binary.
+- In a terminal, Homebrew comes first on `PATH`, ahead of `~/.npm-global/bin`, `~/.no-mistakes/bin` and the Nix packages, so a Homebrew binary shadows a same-named one from any of those. Of the packages declared here, that affects only Python; see [Using Python](HOW-TO.md#using-python).
 
 ### Migrating a machine that already had the identity in `home.nix`
 
@@ -285,9 +285,9 @@ whether from a cask, a project toolchain, or a later `brew install node`.
 ### Migrating a machine that already had Homebrew Node
 
 If Node and the npm CLIs were installed through Homebrew before this change, the first
-`./rebuild.sh` zaps Homebrew's `node` and installs everything into `~/.npm-global`. Because
-`home.nix` puts `~/.npm-global/bin` ahead of Homebrew on `PATH`, the new copies win immediately and
-nothing is broken. The old files are simply left behind. Clear them out once:
+`./rebuild.sh` zaps Homebrew's `node` and installs everything into `~/.npm-global`. The old CLI
+files are left behind in `/opt/homebrew`, and because Homebrew comes first on `PATH`, they keep
+shadowing the pinned copies until you remove them. Clear them out once:
 
 ```sh
 rm -rf /opt/homebrew/lib/node_modules/{gh-axi,chrome-devtools-axi,lavish-axi,tasks-axi,quota-axi}
@@ -295,7 +295,7 @@ rm -f /opt/homebrew/bin/{gh-axi,chrome-devtools-axi,lavish-axi,tasks-axi,quota-a
 ```
 
 The last of those is a `no-mistakes` symlink that used to live inside Homebrew's tree.
-`~/.no-mistakes/bin` on `PATH` replaces it.
+`~/.no-mistakes/bin` on `PATH` replaces it once the symlink is gone.
 
 ## Notes
 
