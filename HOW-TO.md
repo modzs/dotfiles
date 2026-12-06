@@ -1175,6 +1175,32 @@ Switching changes only Ghostty: Neovim and herdr keep their rose-pine colors.
 
 To switch back, restore `theme = "Rose Pine Moon"` and reload again.
 
+### Switching the Prompt Theme
+
+The starship prompt comes in two color themes with the same layout: `rose-pine-moon` (the
+default, matching Ghostty and Neovim) and `cyan`. Switch the shell you are in, and every new
+shell after it, with:
+
+```bash
+prompt-theme cyan
+prompt-theme rose-pine-moon
+```
+
+The next prompt is already in the new theme; no rebuild and no new shell needed. Run
+`prompt-theme` with no argument to print the current theme and the installed ones. Tab
+completes the names.
+
+**What it does:**
+- Points `STARSHIP_CONFIG` at `~/.config/starship/<name>.toml` in the running shell
+- Saves the name to `~/.local/state/prompt-theme`, which new shells read at startup
+- Falls back to `rose-pine-moon` when nothing is saved, or the saved theme is no longer installed
+
+Shells already open keep their own theme until you run `prompt-theme` in them too.
+
+To change a theme's colors, or add one, edit `promptThemes` in `home.nix` - each entry is a
+palette, and the shared layout is `starshipLayout` right below it - then run `./rebuild.sh`.
+A new entry becomes a new `prompt-theme` name with no other change.
+
 ### Adding Homebrew Packages
 
 Edit `configuration-darwin.nix`:
