@@ -1131,6 +1131,26 @@ Then apply:
 - `myalias` would run `my command here` when typed
 - Available in your next shell session
 
+### Switching the Ghostty Theme
+
+Ghostty uses its built-in Rose Pine Moon theme, the same rose-pine palette as Neovim and herdr.
+The repo also carries coolnight, from
+[josean-dev/dev-environment-files](https://github.com/josean-dev/dev-environment-files), in
+`home/.config/ghostty/themes/coolnight`. Ghostty loads custom themes from
+`~/.config/ghostty/themes`, which is that directory, so no rebuild is needed.
+
+Switching changes only Ghostty: Neovim and herdr keep their rose-pine colors.
+
+1. In `home/.config/ghostty/config`, change the theme line to:
+
+   ```
+   theme = coolnight
+   ```
+
+2. Reload Ghostty's config with `cmd+shift+,`.
+
+To switch back, restore `theme = "Rose Pine Moon"` and reload again.
+
 ### Adding Homebrew Packages
 
 Edit `configuration-darwin.nix`:

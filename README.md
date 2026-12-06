@@ -310,6 +310,7 @@ Nothing retries a build that failed, which is the one way a plugin here can end 
 `./rebuild.sh` relinks this config, it does not fetch plugins, so a newly declared plugin arrives on the next `nvim` launch rather than at the end of a switch.
 `lazy-lock.json` pins every plugin to an exact revision.
 Neovim and Ghostty both use the rose-pine moon theme.
+Ghostty also ships a coolnight theme to switch to; Neovim and herdr stay on rose-pine, so it changes only the terminal - see [Switching the Ghostty Theme](HOW-TO.md#switching-the-ghostty-theme).
 Neovim keeps italics off and uses a transparent background so it matches the terminal setup.
 
 ## License
