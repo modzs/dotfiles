@@ -58,9 +58,9 @@ git -C "$REPO" -c user.name=t -c user.email=t@example.invalid -c commit.gpgSign=
 HASH=$(git -C "$REPO" rev-parse --short=7 HEAD)
 
 # Colors, as starship writes them: 24-bit SGR from the palette in home.nix.
-SEG='106;95;133'   # path segment
-GIT='146;237;192'  # git segment
-ERR='246;110;147'  # exit-status segment
+SEG='129;162;190'  # path segment
+GIT='185;202;74'   # git segment
+ERR='204;102;102'  # exit-status segment
 ARROW=$(printf '\356\202\260')  # U+E0B0
 
 # prompt <dir> <status> [--right]: the prompt with zsh's %{ %} wrappers

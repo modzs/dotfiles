@@ -3,9 +3,8 @@ font-family = "Hack Nerd Font"
 font-style = Regular
 font-size = 15
 
-# Theme: Rex's Heliotrope Haze, from themes/ beside this file. The starship
+# Theme: none set, so Ghostty uses its built-in default colors. The starship
 # prompt in home.nix uses the same palette.
-theme = "heliotrope-haze"
 
 # Window
 window-theme = ghostty
