@@ -35,6 +35,93 @@ let
   # symlink-resolved path, so a repo reached through ~/.dotfiles still counts
   # as ~/dotfiles.
   signedRepoDirs = [ "~/dotfiles/" ];
+
+  # The starship prompt comes in two color themes that share one layout, and
+  # `prompt-theme <name>` (lib/prompt-theme.zsh) flips between them in a running
+  # shell with no rebuild. Each entry below becomes ~/.config/starship/<name>.toml:
+  # the layout plus a starship palette of that name, so the themes differ only in
+  # these colors and the layout cannot drift between them. Adding an entry here
+  # is all a new theme needs; prompt-theme finds it by its file.
+  promptThemes = {
+    cyan = {
+      os_bg = "#8be9fd";       os_fg = "#1e2130";
+      version_bg = "#a7f3ff";  version_fg = "#1e2130";
+      directory_bg = "#2b3040"; directory_fg = "#e8e8f0";
+      git_bg = "#50fa7b";      git_fg = "#1e2130";
+      date_fg = "#b4a6f6";
+    };
+    rose-pine-moon = {
+      os_bg = "#9ccfd8";       os_fg = "#232136";
+      version_bg = "#c5e4ea";  version_fg = "#232136";
+      directory_bg = "#393552"; directory_fg = "#e0def4";
+      git_bg = "#c4a7e7";      git_fg = "#232136";
+      date_fg = "#c4a7e7";
+    };
+  };
+  # What a shell uses until `prompt-theme` has recorded a choice.
+  defaultPromptTheme = "rose-pine-moon";
+  promptThemeDir = "${config.xdg.configHome}/starship";
+
+  # One line of powerline blocks - Apple logo, language versions, directory,
+  # git - with the clock on the right. Colors are palette names, never values.
+  #
+  # Starship cannot say "if this block is empty, use that separator instead", so
+  # the separators are placed to keep the common cases exact:
+  # - The directory block never closes itself. Inside a repo the git branch
+  #   module opens with the arrow from the directory into git, and the git
+  #   group, conditional, ends on git's own arrow. Outside a repo the
+  #   `outside_repo` custom module draws the directory's closing arrow instead;
+  #   starship has no built-in "not in a repo" condition, so it asks git.
+  # - The language group is conditional too. With no language detected the OS
+  #   arrow runs straight into the directory; with one, the group ends on a thin
+  #   OS-colored chevron before that same arrow - close enough in both themes,
+  #   where the two blocks are neighbouring shades.
+  # Nerd Font glyphs (Hack Nerd Font, above): the solid powerline arrow U+E0B0
+  # and the Apple logo U+F179.
+  arrow = "";
+  apple = "";
+  starshipLayout = {
+    add_newline = false;
+    format = lib.concatStrings [
+      "$os"
+      "([${arrow}](fg:os_bg bg:version_bg)$nodejs$python$rust$golang[${arrow}](fg:version_bg bg:os_bg))"
+      "[${arrow}](fg:os_bg bg:directory_bg)"
+      "$directory"
+      "($git_branch$git_status[${arrow}](fg:git_bg))"
+      "\${custom.outside_repo}"
+      " "
+    ];
+    right_format = "$time";
+    os = {
+      disabled = false;
+      format = "[ $symbol ](bg:os_bg fg:os_fg)";
+      symbols.Macos = apple;
+    };
+    nodejs.format = "[ $symbol($version) ](bg:version_bg fg:version_fg)";
+    python.format = "[ $symbol($version) ](bg:version_bg fg:version_fg)";
+    rust.format = "[ $symbol($version) ](bg:version_bg fg:version_fg)";
+    golang.format = "[ $symbol($version) ](bg:version_bg fg:version_fg)";
+    directory = {
+      truncation_length = 3;
+      # Show ~/.dotfiles, not just the repo name, inside a repo too.
+      truncate_to_repo = false;
+      style = "bg:directory_bg fg:directory_fg";
+      format = "[ $path$read_only ]($style)";
+    };
+    git_branch.format = "[${arrow}](fg:directory_bg bg:git_bg)[ ± $branch ](bg:git_bg fg:git_fg)";
+    git_status.format = "([$all_status$ahead_behind ](bg:git_bg fg:git_fg))";
+    time = {
+      disabled = false;
+      time_format = "%a %b %e %H:%M:%S %Y";
+      format = "[$time](fg:date_fg)";
+    };
+    custom.outside_repo = {
+      when = "! git rev-parse --git-dir >/dev/null 2>&1";
+      shell = [ "sh" ];
+      format = "[${arrow}](fg:directory_bg)";
+    };
+  };
+  starshipToml = pkgs.formats.toml { };
 in
 
 {
@@ -103,6 +190,8 @@ in
       # makes it match Ctrl-T and Alt-C: hidden files in, .gitignore respected.
       _fzf_compgen_path() { fd --hidden --exclude .git . "$1"; }
       _fzf_compgen_dir() { fd --type=d --hidden --exclude .git . "$1"; }
+      # prompt-theme: switch the starship theme; see promptThemes in home.nix.
+      source ${./lib/prompt-theme.zsh} ${lib.escapeShellArg promptThemeDir} ${defaultPromptTheme}
       # Machine-specific overrides (work laptops); untracked, absent is fine.
       [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
     '';
@@ -166,19 +255,22 @@ in
     };
   };
 
+  # Shell init only. The prompt itself lives in the theme files below, and no
+  # ~/.config/starship.toml is generated. configPath points STARSHIP_CONFIG at
+  # the default theme for any shell that does not run prompt-theme; zsh then
+  # replaces it with the remembered choice.
   programs.starship = {
     enable = true;
-    settings = {
-      add_newline = false;
-      format = "$directory$git_branch$git_status$cmd_duration$line_break$character";
-      character = {
-        success_symbol = "[❯](purple)";
-        error_symbol = "[❯](red)";
-      };
-      cmd_duration.format = "[$duration]($style) ";
-    };
+    configPath = "${promptThemeDir}/${defaultPromptTheme}.toml";
   };
-  
+  xdg.configFile = lib.mapAttrs' (name: palette:
+    lib.nameValuePair "starship/${name}.toml" {
+      source = starshipToml.generate "starship-${name}.toml" (starshipLayout // {
+        palette = name;
+        palettes.${name} = palette;
+      });
+    }) promptThemes;
+
   programs.git = {
     enable = true;
     # No name or email here on purpose: an identity in this tracked file would
