@@ -131,11 +131,11 @@ in
     };
   };
 
-  # A one-line powerline prompt in Rex's Heliotrope Haze colors: a path
-  # segment, a git segment with the short commit hash, an exit-status segment
-  # after a failed command, and the date and time on the right. The palette is
-  # hex, so the prompt keeps these colors under any Ghostty theme; the matching
-  # Ghostty theme is home/.config/ghostty/themes/heliotrope-haze.
+  # A one-line powerline prompt in Ghostty's default colors: a path segment, a
+  # git segment with the short commit hash, an exit-status segment after a
+  # failed command, and the date and time on the right. The palette is hex
+  # copied from `ghostty +show-config --default`, so the prompt keeps these
+  # colors under any Ghostty theme; home/.config/ghostty/config sets no theme.
   # Each segment opens with an arrow drawn in the previous segment's background
   # (`prev_bg`), and the format ends on one more, so the closing arrow always
   # takes the color of whichever segment came last.
@@ -147,14 +147,13 @@ in
       add_newline = false;
       format = "$directory$git_commit$status[${arrow}](fg:prev_bg) ";
       right_format = "$time";
-      palette = "heliotrope_haze";
-      palettes.heliotrope_haze = {
-        bg = "#14101f";        # terminal background
-        seg = "#6a5f85";       # ansi 8, bright black
-        seg_text = "#f0eaf9";  # ansi 15, bright white
-        git = "#92edc0";       # ansi 10, bright green
-        err = "#f66e93";       # ansi 1, red
-        clock = "#da9ff6";     # ansi 13, bright magenta
+      palette = "ghostty_default";
+      palettes.ghostty_default = {
+        text = "#000000";   # palette 16, black: readable on all three segments
+        seg = "#81a2be";    # palette 4, blue
+        git = "#b9ca4a";    # palette 10, bright green
+        err = "#cc6666";    # palette 1, red
+        clock = "#7aa6da";  # palette 12, bright blue
       };
       directory = {
         # ~/Developer/superlogical/rex-docs shows as ~/D/s/rex-docs.
@@ -162,23 +161,23 @@ in
         fish_style_pwd_dir_length = 1;
         # Keep the full path inside a repo too, not just the repo name.
         truncate_to_repo = false;
-        style = "bold fg:seg_text bg:seg";
+        style = "bold fg:text bg:seg";
         format = "[ $path ]($style)[$read_only]($read_only_style)";
         read_only = " ";
-        read_only_style = "fg:seg_text bg:seg";
+        read_only_style = "fg:text bg:seg";
       };
       git_commit = {
         # The hash on every branch, not only on a detached HEAD.
         only_detached = false;
         tag_disabled = true;
         commit_hash_length = 7;
-        style = "fg:bg bg:git";
+        style = "fg:text bg:git";
         format = "([${arrow}](fg:prev_bg bg:git)[ ➦ $hash ]($style))";
       };
       status = {
         disabled = false;
         symbol = "";
-        style = "bold fg:bg bg:err";
+        style = "bold fg:text bg:err";
         format = "[${arrow}](fg:prev_bg bg:err)[ $symbol $status ]($style)";
       };
       time = {
