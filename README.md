@@ -18,7 +18,7 @@ Running the switch builds:
 
 - Nix user packages (ripgrep, fd, fzf, jq, lazygit, Neovim, Node, Python, Hack Nerd Font)
 - Agent CLIs from npm (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`), pinned and installed into `~/.npm-global`
-- Shell (zsh, aliases, starship prompt) with fzf key bindings, zoxide, eza, bat and delta: Ctrl-T picks a file, Alt-C jumps into a directory, Ctrl-R searches history, `z` jumps to a directory you use often, `ls` lists through eza, and git pages its diffs through delta (see [Shell Shortcuts](HOW-TO.md#shell-shortcuts))
+- Shell (zsh, aliases, starship prompt)
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (Ghostty config with the rose-pine moon theme and Hack Nerd Font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)

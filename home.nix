@@ -44,7 +44,8 @@ in
   home.packages = with pkgs; [
     # cli i use constantly
     ripgrep   # fast search
-    fd        # fast find; also the file source for fzf below
+    fd        # fast find
+    fzf       # fuzzy finder
     jq        # json on the command line
     lazygit
     neovim
@@ -99,10 +100,6 @@ in
     syntaxHighlighting.enable = true;  # commands turn green when valid
     initContent = ''
       bindkey '^f' autosuggest-accept
-      # fzf's `**<Tab>` completion lists paths through these two hooks; fd
-      # makes it match Ctrl-T and Alt-C: hidden files in, .gitignore respected.
-      _fzf_compgen_path() { fd --hidden --exclude .git . "$1"; }
-      _fzf_compgen_dir() { fd --type=d --hidden --exclude .git . "$1"; }
       # Machine-specific overrides (work laptops); untracked, absent is fine.
       [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
     '';
@@ -114,55 +111,6 @@ in
       "m" = "git switch main";
       "cc" = "claude --dangerously-skip-permissions";
       "co" = "codex --full-auto";
-    };
-  };
-
-  # fzf's zsh widgets: Ctrl-T inserts a file path, Alt-C cds into a directory,
-  # Ctrl-R searches history. fd feeds the lists, so hidden files show up and
-  # .gitignore is respected. No colors set, so fzf follows the terminal palette.
-  programs.fzf = {
-    enable = true;
-    enableZshIntegration = true;
-    defaultCommand = "fd --hidden --strip-cwd-prefix --exclude .git";
-    fileWidgetCommand = "fd --hidden --strip-cwd-prefix --exclude .git";
-    fileWidgetOptions = [
-      "--preview 'if [ -d {} ]; then eza --tree --color=always {} | head -200; else bat -n --color=always --line-range :500 {}; fi'"
-    ];
-    changeDirWidgetCommand = "fd --type=d --hidden --strip-cwd-prefix --exclude .git";
-    changeDirWidgetOptions = [ "--preview 'eza --tree --color=always {} | head -200'" ];
-  };
-
-  # cat with syntax highlighting; also renders the Ctrl-T preview. The ansi
-  # theme draws with the terminal's own 16 colors.
-  programs.bat = {
-    enable = true;
-    config.theme = "ansi";
-  };
-
-  # ls with icons and git status. The zsh integration aliases ls, ll, la, lt
-  # and lla to eza; `command ls` still reaches the system ls.
-  programs.eza = {
-    enable = true;
-    enableZshIntegration = true;
-    icons = "auto";
-    git = true;
-  };
-
-  # `z <part of a path>` jumps to a directory you have visited before, ranked
-  # by how often and how recently. Plain `cd` is left alone on purpose.
-  programs.zoxide = {
-    enable = true;
-    enableZshIntegration = true;
-  };
-
-  # delta as git's pager: syntax highlighting and word-level diffs for diff,
-  # show, log -p, blame and add -p. n and N jump between files.
-  programs.delta = {
-    enable = true;
-    enableGitIntegration = true;
-    options = {
-      navigate = true;
-      line-numbers = true;
     };
   };
 
