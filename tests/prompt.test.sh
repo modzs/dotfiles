@@ -18,7 +18,8 @@
 # - the right prompt is the date and time;
 # - in an interactive zsh, the command word is left plain while its arguments
 #   (existing paths included) and options are cyan;
-# - in that same zsh, the npm and Nix directories come before Homebrew's on PATH.
+# - in that same zsh, Homebrew's directories stay ahead of the npm and Nix ones on
+#   PATH, where `brew shellenv` in /etc/zshrc puts them.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -212,10 +213,10 @@ else
 fi
 
 ours=$(grep -xF -e "$NPM_BIN" -e "$NIX_BIN" -e /opt/homebrew/bin -e /opt/homebrew/sbin "$PATH_OUT")
-if [ "$ours" = "$(printf '%s\n' "$NPM_BIN" "$NIX_BIN" /opt/homebrew/bin /opt/homebrew/sbin)" ]; then
-  pass "zsh: npm and Nix directories come before Homebrew on PATH"
+if [ "$ours" = "$(printf '%s\n' /opt/homebrew/bin /opt/homebrew/sbin "$NPM_BIN" "$NIX_BIN")" ]; then
+  pass "zsh: Homebrew comes before the npm and Nix directories on PATH"
 else
-  fail "zsh: Homebrew is not right behind the npm and Nix directories on PATH: $(tr '\n' ':' <"$PATH_OUT")"
+  fail "zsh: Homebrew is not ahead of the npm and Nix directories on PATH: $(tr '\n' ':' <"$PATH_OUT")"
 fi
 
 test_summary

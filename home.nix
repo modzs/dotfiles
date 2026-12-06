@@ -52,8 +52,9 @@ in
     # Node itself, so it is declared and pinned by flake.lock rather than left
     # to Homebrew, where `cleanup = "zap"` would delete it on the next switch.
     nodejs_26
-    # Python the same way: pinned by flake.lock, ahead of Homebrew's,
-    # /usr/local/bin and Apple's /usr/bin on PATH (see programs.zsh.initContent).
+    # Python the same way: pinned by flake.lock, ahead of /usr/local/bin and
+    # Apple's /usr/bin on PATH. Homebrew comes first there, so the python3
+    # weechat depends on wins over this one in a terminal.
     # No packages bundled - use `python3 -m venv`.
     python3
     # the font everything renders in
@@ -117,14 +118,6 @@ in
       };
     };
     initContent = ''
-      # /etc/zshrc runs `brew shellenv`, which puts Homebrew first on PATH, so
-      # the python3 weechat depends on would shadow the one Nix pins. Move
-      # Homebrew to just behind the Nix profile; nothing else changes order.
-      () {
-        local -a brew=(''${(M)path:#/opt/homebrew/*})
-        path=(''${path:#/opt/homebrew/*})
-        path[''${path[(Ie)${config.home.profileDirectory}/bin]}+1,0]=($brew)
-      }
       bindkey '^f' autosuggest-accept
       # Machine-specific overrides (work laptops); untracked, absent is fine.
       [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
