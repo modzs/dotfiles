@@ -311,7 +311,7 @@ Nothing retries a build that failed, which is the one way a plugin here can end 
 `lazy-lock.json` pins every plugin to an exact revision.
 Neovim and Ghostty both use the rose-pine moon theme, and so does the prompt by default.
 Ghostty also ships four themes of its own in `home/.config/ghostty/themes`: Cyan Night, Cyan Slate and Cyan Deep, built from coolnight's colors and the cyan prompt, and coolnight itself.
-A look is a named pair of a Ghostty theme and a prompt theme - `cyan-night-cyan`, `cyan-night-rpm`, `cyan-slate-cyan`, `cyan-slate-rpm`, `cyan-deep-cyan`, `cyan-deep-rpm` and the default `rpm-rpm`, where `rpm` is Rose Pine Moon - and `look <name>` switches both at once without editing the tracked Ghostty config: it writes the theme to an untracked `~/.local/state/ghostty/look.conf` that the config includes.
+A look is a named pair of a Ghostty theme and a prompt theme, `rpm-rpm` (Rose Pine Moon with the rose-pine-moon prompt) by default, and `look <name>` switches both at once without editing the tracked Ghostty config: it writes the theme to an untracked `~/.local/state/ghostty/look.conf` that the config includes.
 Neovim and herdr stay on rose-pine, so a look changes only the terminal and the prompt - see [Switching the Look](HOW-TO.md#switching-the-look) and, for a Ghostty theme no look uses, [Switching the Ghostty Theme](HOW-TO.md#switching-the-ghostty-theme).
 Both prompt themes are generated in `home.nix` from one shared layout plus a palette each, so they cannot drift apart; [Switching the Prompt Theme](HOW-TO.md#switching-the-prompt-theme) covers using and adding them.
 Neovim keeps italics off and uses a transparent background so it matches the terminal setup.
