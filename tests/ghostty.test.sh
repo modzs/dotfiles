@@ -77,6 +77,15 @@ xdg_root() {
   ln -s "$THEMES" "$1/ghostty/themes" || fail "could not link the themes directory"
 }
 
+# ghostty_at <dir> <action...>: runs Ghostty as if <dir> were the home directory, so it reads
+# <dir>/ghostty from XDG_CONFIG_HOME and, on macOS, the per-user default file under <dir>/Library
+# instead of the real ~/Library/Application Support/com.mitchellh.ghostty.
+ghostty_at() {
+  local dir=$1
+  shift
+  XDG_CONFIG_HOME="$dir" CFFIXED_USER_HOME="$dir" "$ghostty" "$@"
+}
+
 test_coolnight_switch_resolves_the_upstream_colors() {
   local ghostty tmp out baseline resolved line missing extra
   if ! ghostty=$(ghostty_bin); then
@@ -95,11 +104,11 @@ test_coolnight_switch_resolves_the_upstream_colors() {
   xdg_root "$tmp/empty"
   : >"$tmp/empty/ghostty/config"
 
-  out=$(XDG_CONFIG_HOME="$tmp/switched" "$ghostty" +validate-config 2>&1) \
+  out=$(ghostty_at "$tmp/switched" +validate-config 2>&1) \
     || fail "Ghostty rejected the config switched to theme = coolnight:
 $out"
 
-  resolved=$(XDG_CONFIG_HOME="$tmp/switched" "$ghostty" +show-config --no-pager 2>&1) \
+  resolved=$(ghostty_at "$tmp/switched" +show-config --no-pager 2>&1) \
     || fail "ghostty +show-config failed for the coolnight config:
 $resolved"
   resolved=$(printf '%s\n' "$resolved" | tr '[:upper:]' '[:lower:]')
@@ -111,10 +120,10 @@ $resolved"
   done <<<"$UPSTREAM_COOLNIGHT"
   [ -z "$missing" ] || fail "Ghostty did not resolve these upstream coolnight colors:$missing"
 
-  out=$(XDG_CONFIG_HOME="$tmp/alone" "$ghostty" +show-config --no-pager 2>&1) \
+  out=$(ghostty_at "$tmp/alone" +show-config --no-pager 2>&1) \
     || fail "ghostty +show-config failed for a config holding only theme = coolnight:
 $out"
-  baseline=$(XDG_CONFIG_HOME="$tmp/empty" "$ghostty" +show-config --no-pager 2>&1) \
+  baseline=$(ghostty_at "$tmp/empty" +show-config --no-pager 2>&1) \
     || fail "ghostty +show-config failed for an empty config:
 $baseline"
   extra=""
