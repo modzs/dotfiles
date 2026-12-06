@@ -170,7 +170,7 @@ test_starship_renders_each_theme() {
       assert_not_contains "$left" "$(arrow_in "$name" directory_bg)" \
         "$name in ${dir#"$STARSHIP_HOME"/}: a directory arrow sits on the terminal background"
       case $left in
-        *"$(arrow_in "$name" git_bg)$ESC[0m ") : ;;
+        *"$(arrow_in "$name" git_bg)${ESC}[0m ") : ;;
         *) fail "$name in ${dir#"$STARSHIP_HOME"/}: the prompt does not end on the git arrow: $left" ;;
       esac
     done
@@ -179,7 +179,7 @@ test_starship_renders_each_theme() {
     assert_not_contains "$left" "$(sgr_color 48 "$(palette_color "$name" git_bg)")" \
       "$name outside a repo: the prompt has a block in its git color"
     case $left in
-      *"$(arrow_in "$name" directory_bg)$ESC[0m ") : ;;
+      *"$(arrow_in "$name" directory_bg)${ESC}[0m ") : ;;
       *) fail "$name outside a repo: the prompt does not end on the directory arrow: $left" ;;
     esac
     [ ! -s "$RENDER_ERR" ] || fail "starship warned while rendering $name: $(cat "$RENDER_ERR")"
