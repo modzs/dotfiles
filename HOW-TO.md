@@ -120,12 +120,11 @@ The switch asks for your password more than once: the Nix installer, `sudo`, and
 installers need admin rights, such as Zoom, Tailscale and Karabiner-Elements. Stay at the
 terminal: a prompt left waiting stalls the run. macOS may also show notices for
 Karabiner-Elements, such as a blocked system extension or a background item added. Leave them for
-now; [Karabiner-Elements](#karabiner-elements) in Step 7 approves
-them. Homebrew runs before Home Manager, so if one cask
-fails, the switch stops during "Homebrew bundle" before any dotfile is linked. Read which item
-failed and fix that - allow the system extension in **System Settings > Privacy & Security**, or
-retry the download - then run `./bootstrap.sh` again. It is safe to re-run: it keeps your
-answers as the defaults and skips everything already installed.
+now; [Karabiner-Elements](#karabiner-elements) in Step 7 approves them. Homebrew runs before Home
+Manager, so if one cask fails, the switch stops during "Homebrew bundle" before any dotfile is
+linked. Read which item failed and fix that - allow the system extension in
+**System Settings > Privacy & Security**, or retry the download - then run `./bootstrap.sh` again.
+It is safe to re-run: it keeps your answers as the defaults and skips everything already installed.
 
 **Expected output:**
 - You'll see lots of download/build progress text
@@ -191,8 +190,8 @@ ls /Applications | grep Karabiner
 ```
 
 **Expected output:** `Karabiner-Elements.app` (and possibly `Karabiner-EventViewer.app`). Do
-not open it yet. If it is missing, run `./rebuild.sh` again and read which cask failed; never `brew install` it, because the next switch removes any
-Homebrew package the config does not list.
+not open it yet. If it is missing, run `./rebuild.sh` again and read which cask failed; never
+`brew install` it, because the next switch removes any Homebrew package the config does not list.
 
 Check the firewall the config turns on: open **System Settings > Network > Firewall**. It
 should be on. Click **Options...**: **Enable stealth mode** should be selected, which makes the
