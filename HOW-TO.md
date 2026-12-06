@@ -121,8 +121,8 @@ installers need admin rights, such as Zoom and Tailscale. Stay at the terminal: 
 waiting stalls the run. Homebrew runs before Home Manager, so if one cask fails, the switch stops
 during "Homebrew bundle" before any dotfile is linked. Read which item failed and fix that - allow
 the system extension in **System Settings > Privacy & Security**, or retry the download - then run
-`./bootstrap.sh` again.
-It is safe to re-run: it keeps your answers as the defaults and skips everything already installed.
+`./bootstrap.sh` again. It is safe to re-run: it keeps your answers as the defaults and skips
+everything already installed.
 
 **Expected output:**
 - You'll see lots of download/build progress text
@@ -187,8 +187,9 @@ Check that the casks you declared installed, for example Ghostty:
 ls /Applications | grep Ghostty
 ```
 
-**Expected output:** `Ghostty.app`. If it is missing, run `./rebuild.sh` again and read which cask failed; never
-`brew install` it, because the next switch removes any Homebrew package the config does not list.
+**Expected output:** `Ghostty.app`. If it is missing, run `./rebuild.sh` again and read which cask
+failed; never `brew install` it, because the next switch removes any Homebrew package the config
+does not list.
 
 Check the firewall the config turns on: open **System Settings > Network > Firewall**. It
 should be on. Click **Options...**: **Enable stealth mode** should be selected, which makes the
