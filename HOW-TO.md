@@ -117,15 +117,12 @@ keep. [Make it yours](README.md#make-it-yours) in README.md explains why this re
    - This takes 5-15 minutes depending on your internet and machine
 
 The switch asks for your password more than once: the Nix installer, `sudo`, and the casks whose
-installers need admin rights, such as Zoom, Tailscale and Karabiner-Elements. Stay at the
-terminal: a prompt left waiting stalls the run. macOS may also show notices for
-Karabiner-Elements, such as a blocked system extension or a background item added. Leave them for
-now; [Karabiner-Elements and AeroSpace](#karabiner-elements-and-aerospace) in Step 7 approves
-them. Homebrew runs before Home Manager, so if one cask
-fails, the switch stops during "Homebrew bundle" before any dotfile is linked. Read which item
-failed and fix that - allow the system extension in **System Settings > Privacy & Security**, or
-retry the download - then run `./bootstrap.sh` again. It is safe to re-run: it keeps your
-answers as the defaults and skips everything already installed.
+installers need admin rights, such as Zoom and Tailscale. Stay at the terminal: a prompt left
+waiting stalls the run. Homebrew runs before Home Manager, so if one cask fails, the switch stops
+during "Homebrew bundle" before any dotfile is linked. Read which item failed and fix that - allow
+the system extension in **System Settings > Privacy & Security**, or retry the download - then run
+`./bootstrap.sh` again. It is safe to re-run: it keeps your answers as the defaults and skips
+everything already installed.
 
 **Expected output:**
 - You'll see lots of download/build progress text
@@ -184,15 +181,15 @@ gh-axi --version
 If `which node` points into `/opt/homebrew`, a leftover Homebrew Node is shadowing the Nix
 one; see "Migrating a machine that already had Homebrew Node" in README.md.
 
-Check that the casks you declared installed, for example the two Step 7 sets up:
+Check that the casks you declared installed, for example Ghostty:
 
 ```bash
-ls /Applications | grep -E "AeroSpace|Karabiner"
+ls /Applications | grep Ghostty
 ```
 
-**Expected output:** both names. Do not open them yet. If one is missing, run `./rebuild.sh`
-again and read which cask failed; never `brew install` it, because the next switch removes any
-Homebrew package the config does not list.
+**Expected output:** `Ghostty.app`. If it is missing, run `./rebuild.sh` again and read which cask
+failed; never `brew install` it, because the next switch removes any Homebrew package the config
+does not list.
 
 Check the firewall the config turns on: open **System Settings > Network > Firewall**. It
 should be on. Click **Options...**: **Enable stealth mode** should be selected, which makes the
@@ -662,35 +659,6 @@ ssh-keygen -lf ~/.ssh/authorized_keys
 You should see exactly one line per device (two in total), each starting `256 SHA256:` and ending
 `(ECDSA)`. An error or a line you do not recognize means something extra got pasted; find out what
 before editing the file.
-
-#### Karabiner-Elements and AeroSpace
-
-AeroSpace is a tiling window manager, and Karabiner-Elements remaps the keyboard. Both need macOS
-approvals the first time they run, because they act on other apps' windows and on the keyboard
-below the app level.
-
-First, set the macOS window settings AeroSpace expects, in **System Settings > Desktop & Dock**:
-
-1. Under **Mission Control**, turn off **Displays have separate Spaces**. AeroSpace manages its
-   own workspaces, and per-display Spaces confuse it. This takes effect after you log out and
-   back in.
-2. Under **Mission Control**, turn on **Group windows by application**.
-3. Under **Windows**, turn off **Drag windows to screen edges to tile** and
-   **Drag windows to menu bar to fill screen**, so macOS's own tiling does not fight AeroSpace.
-
-Then open the apps:
-
-1. Open Karabiner-Elements and allow its background services when it asks. They keep the
-   remapping running.
-2. Approve its driver extension: **System Settings > Privacy & Security** shows that system
-   software was blocked. Click **Allow** and enter your password.
-3. Turn on Input Monitoring for the Karabiner items it lists when it asks.
-4. If **System Settings > General > Login Items & Extensions** lists
-   **Karabiner-Elements Privileged Daemons v3** under background app activity, turn it on.
-   Karabiner-Elements shows green checks once everything is approved.
-5. Open AeroSpace. Grant Accessibility to both AeroSpace and Karabiner-Elements in
-   **System Settings > Privacy & Security > Accessibility**. AeroSpace needs it to move other
-   apps' windows.
 
 #### Sign In to the Remaining Apps
 
@@ -1277,7 +1245,7 @@ casks = [
 ```
 
 A cask from a third-party tap goes in fully qualified (`owner/tap/name`, like
-`nikitabobko/tap/aerospace`), and its tap goes in the `taps` array - an undeclared tap is
+`owner/tap/my-app`), and its tap goes in the `taps` array - an undeclared tap is
 removed by the same cleanup.
 
 Then apply:
