@@ -968,9 +968,10 @@ nix build .#darwinConfigurations.mac.system --dry-run
 ```
 
 **What it does:**
-- Builds your config without applying it
-- Shows you what will be changed
-- Useful for spotting mistakes before committing
+- Evaluates your config and lists what a rebuild would build or download, without doing either
+- Prints nothing to build when the result is already in the Nix store
+- Useful for spotting mistakes before committing; leave out `--dry-run` to really build it, still
+  without applying it
 
 ---
 
@@ -988,16 +989,10 @@ Find the `home.packages` attribute and add your package:
 
 ```nix
 home.packages = with pkgs; [
-  # cli i use constantly
   ripgrep
   fd
-  fzf
-  jq
-  lazygit
-  neovim
-  nerd-fonts.hack
-  git        # <- add new package here
-  htop       # <- and here
+  # ...the rest of the existing packages...
+  htop       # <- add new package here
 ];
 ```
 
@@ -1209,8 +1204,8 @@ the pinned version back, which is the point of pinning. Change `home.nix` instea
 
 `python3` comes from nixpkgs through `home.packages` in `home.nix`, so its version follows the
 pinned nixpkgs in `flake.lock` and moves with the normal flake update and `./rebuild.sh`. Its
-directory, `/etc/profiles/per-user/$USER/bin`, sits ahead of `/usr/local/bin` and Apple's
-`/usr/bin` on `PATH`.
+directory, `/etc/profiles/per-user/$USER/bin`, sits ahead of Homebrew, `/usr/local/bin` and Apple's
+`/usr/bin` on `PATH`. Homebrew can have a `python3` of its own, because `weechat` depends on it.
 
 There is no global `pip install`: Nix's Python ships without `pip` and lives in the read-only
 Nix store. Give each project its own virtual environment instead, which brings its own `pip`:
@@ -1255,8 +1250,7 @@ done
 for p in $(pkgutil --pkgs | grep -i '^org\.python\.'); do sudo pkgutil --forget "$p"; done
 ```
 
-Then `exec zsh` and run `which -a python3` again: only the Nix path and `/usr/bin/python3`
-should remain.
+Then `exec zsh` and run `which -a python3` again: nothing in `/usr/local/bin` should remain.
 
 ### Adding Work-Specific Configuration (Machines You Administer)
 
@@ -1318,8 +1312,8 @@ nix flake check --no-build
 ```
 
 **What it does:**
-- Checks your flake files for syntax errors
-- Doesn't download or build anything
+- Evaluates the flake, which catches syntax errors and misspelled options
+- Doesn't build or install any package
 - Good for catching typos before committing
 
 ### Need to See Detailed Build Errors?
@@ -1327,7 +1321,7 @@ nix flake check --no-build
 Add `--show-trace` for more details:
 
 ```bash
-darwin-rebuild switch --flake ~/.dotfiles#mac --show-trace
+sudo "$(command -v darwin-rebuild)" switch --flake ~/.dotfiles#mac --show-trace
 ```
 
 **What it does:**
@@ -1362,7 +1356,8 @@ node -p "process.config.variables.node_shared_openssl"
 ```
 
 If `which node` is `/opt/homebrew/bin/node`, a leftover Homebrew Node is shadowing the Nix one.
-Remove it, or check that `~/.npm-global/bin` is ahead of `/opt/homebrew/bin` on your `PATH`.
+Open a new terminal and check that `/etc/profiles/per-user/$USER/bin` is ahead of
+`/opt/homebrew/bin` on your `PATH`; the next `./rebuild.sh` removes the Homebrew copy.
 
 `home.nix` sets `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt` for exactly this case,
 so confirm it is exported in your shell:

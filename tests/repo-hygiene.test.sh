@@ -58,10 +58,19 @@ test_herdr_runtime_artifacts_never_dirty_the_repo() {
   : >"$sb/home/.config/herdr/herdr.sock.agent"
   mkdir -p "$sb/home/.config/herdr/session-snapshots"
   printf '{"snapshot":"test"}' >"$sb/home/.config/herdr/session-snapshots/snapshot-1.json"
+  # `herdr --session <name>` keeps the same set one level down.
+  mkdir -p "$sb/home/.config/herdr/sessions/work"
+  printf '{"session":"test"}' >"$sb/home/.config/herdr/sessions/work/session.json"
+  printf 'runtime log line\n' >"$sb/home/.config/herdr/sessions/work/herdr-server.log"
 
   dirty=$(git -C "$sb" status --porcelain)
   [ -z "$dirty" ] \
     || fail "a herdr run dirties the repository: $(printf '%s' "$dirty" | tr '\n' ' ')"
+
+  # The ignore rules must not swallow the one authored file along with the rest.
+  printf '# edited\n' >>"$sb/home/.config/herdr/config.toml"
+  [ "$(git -C "$sb" status --porcelain)" = " M home/.config/herdr/config.toml" ] \
+    || fail "an edit to the tracked herdr config.toml does not show up in git status"
 
   pass "herdr: a full set of runtime artifacts leaves the working tree clean"
 }

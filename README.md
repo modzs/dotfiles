@@ -86,8 +86,8 @@ have no credentials.
 
 ### Validate without applying
 
-Once Nix is installed, you can check that the config builds without applying it. It is worth doing
-after edits, because a switch that fails halfway is more work to reason about than a build that
+Once Nix is installed, you can check that the config evaluates without applying it. It is worth
+doing after edits, because a switch that fails halfway is more work to reason about than one that
 never ran. [Checking What Will Change](HOW-TO.md#checking-what-will-change) and
 [Want to Check What Will Be Installed First?](HOW-TO.md#want-to-check-what-will-be-installed-first)
 have the two commands.
@@ -154,7 +154,7 @@ It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./r
 - `home/.claude/settings.json` also sets `"model": "opus"`, so every Claude Code session on this machine starts on Opus.
   That is my deliberate default, not the account one - a fork inherits it, and Opus is the more expensive model.
   Change or drop the `model` key if you'd rather use your account default.
-- Home Manager prepends `~/.npm-global/bin` and `~/.no-mistakes/bin` to `PATH`, so anything you install there shadows a same-named Homebrew binary.
+- `home.nix` puts `~/.npm-global/bin`, `~/.no-mistakes/bin` and the Nix packages ahead of Homebrew on `PATH`, so anything there shadows a same-named Homebrew binary.
 
 ### Migrating a machine that already had the identity in `home.nix`
 
@@ -219,10 +219,9 @@ You only run `./rebuild.sh` when you change something that isn't just a symlinke
 
 ## Agent toolchain
 
-Ten command-line agent tools live on this machine: Node plus eight npm CLIs (`gh-axi`,
-`chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`),
-`treehouse`, and `no-mistakes`.
-All of them are declared here, because `homebrew.onActivation.cleanup = "zap"` deletes any
+The agent toolchain is Node, eight npm CLIs (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`,
+`tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`), `treehouse`, and `no-mistakes`.
+All but `no-mistakes` are declared here, because `homebrew.onActivation.cleanup = "zap"` deletes any
 Homebrew package this repo doesn't list, and Node installed through Homebrew would take the
 npm globals underneath it down with it.
 
@@ -264,8 +263,8 @@ installer's binary lives, so once installed it survives every rebuild untouched.
 once per machine:
 
 ```sh
-NO_MISTAKES_LINK_DIR="$HOME/.no-mistakes/bin" \
-  curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh \
+  | NO_MISTAKES_LINK_DIR="$HOME/.no-mistakes/bin" sh
 ```
 
 Setting `NO_MISTAKES_LINK_DIR` to the install directory makes the installer skip its symlink
@@ -287,7 +286,7 @@ whether from a cask, a project toolchain, or a later `brew install node`.
 
 If Node and the npm CLIs were installed through Homebrew before this change, the first
 `./rebuild.sh` zaps Homebrew's `node` and installs everything into `~/.npm-global`. Because
-Home Manager prepends `~/.npm-global/bin` to `PATH`, the new copies win immediately and
+`home.nix` puts `~/.npm-global/bin` ahead of Homebrew on `PATH`, the new copies win immediately and
 nothing is broken. The old files are simply left behind. Clear them out once:
 
 ```sh

@@ -17,7 +17,8 @@
 #   takes its color;
 # - the right prompt is the date and time;
 # - in an interactive zsh, the command word is left plain while its arguments
-#   (existing paths included) and options are cyan.
+#   (existing paths included) and options are cyan;
+# - in that same zsh, the npm and Nix directories come before Homebrew's on PATH.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -123,32 +124,57 @@ ZSHRC=$(nix build --no-link --print-out-paths --no-write-lock-file \
   "$HM.home.file.\"./.zshrc\".source" 2>/dev/null) \
   || fail "could not build the generated .zshrc from the flake"
 HL_OUT=$TMP_ROOT/region_highlight
-{
-  printf 'source %q\nHISTFILE=%q\n' "$ZSHRC" "$TMP_ROOT/zsh_history"
-  # The $region_highlight below is zsh's, expanded when the widget runs.
-  # shellcheck disable=SC2016
-  printf '_dump_highlight() { (( $#region_highlight )) && print -rl -- "${region_highlight[@]}" >%q; }\n' "$HL_OUT"
-  printf 'zle -N _dump_highlight\nbindkey "^Xh" _dump_highlight\n'
-} >"$SB_HOME/.zshrc"
-
+PATH_OUT=$TMP_ROOT/path
+READY=$TMP_ROOT/ready
+NPM_BIN=/Users/$FLAKE_USER/.npm-global/bin
+NIX_BIN=/etc/profiles/per-user/$FLAKE_USER/bin
 # shellcheck disable=SC2088
 LINE='echo alpha -b --json ~/Downloads beta'
-python3 -I - "$SB_HOME" "$HL_OUT" "$LINE" <<'PY' || fail "could not drive an interactive zsh"
+# The $path, $BUFFER and $region_highlight below are zsh's, expanded there.
+# shellcheck disable=SC2016
+{
+  # PATH as it stands when ~/.zshrc starts on the real machine: the session
+  # variables, then `brew shellenv` in /etc/zshrc putting Homebrew in front.
+  printf 'path=(/opt/homebrew/bin /opt/homebrew/sbin %q %q $path)\n' "$NPM_BIN" "$NIX_BIN"
+  printf 'source %q\nHISTFILE=%q\n' "$ZSHRC" "$TMP_ROOT/zsh_history"
+  printf 'print -rl -- $path >%q\n' "$PATH_OUT"
+  # Nothing is written unless zsh holds exactly the line that was typed.
+  printf '_dump_highlight() { [[ $BUFFER == %q ]] && (( $#region_highlight )) && print -rl -- "${region_highlight[@]}" >%q; }\n' "$LINE" "$HL_OUT"
+  printf 'zle -N _dump_highlight\nbindkey "^Xh" _dump_highlight\n'
+  # The first precmd runs once every startup file is done.
+  printf '_ready() { : >%q; }\nprecmd_functions+=(_ready)\n' "$READY"
+} >"$SB_HOME/.zshrc"
+
+python3 -I - "$SB_HOME" "$HL_OUT" "$LINE" "$READY" <<'PY' || fail "could not drive an interactive zsh"
 import os, pty, select, sys, time
-home, out, line = sys.argv[1:4]
+home, out, line, ready = sys.argv[1:5]
 pid, fd = pty.fork()
 if pid == 0:
     os.environ.update(HOME=home, ZDOTDIR=home, TERM="xterm-256color", PATH=os.environ["PATH"])
     os.execvp("zsh", ["zsh", "-i"])
+# Where a completion directory belongs to another user - Homebrew's, on a Mac
+# with more than one account - each compinit stops to ask whether to go on, and
+# takes the next key typed as the answer. Answer it as a person would, and type
+# the line only once startup is over.
+QUESTION = b"or abort compinit [n]? "
+seen = b""
 def drain(seconds):
+    global seen
     end = time.time() + seconds
     while time.time() < end:
         if select.select([fd], [], [], 0.1)[0]:
             try:
-                os.read(fd, 65536)
+                seen += os.read(fd, 65536)
             except OSError:
                 return
-drain(3)
+            if QUESTION in seen:
+                seen = seen.split(QUESTION, 1)[1]
+                os.write(fd, b"y")
+deadline = time.time() + 30
+while not os.path.exists(ready):
+    if time.time() > deadline:
+        sys.exit("zsh did not finish starting: %r" % seen[-500:])
+    drain(0.2)
 os.write(fd, line.encode())
 drain(1)
 deadline = time.time() + 15
@@ -157,7 +183,8 @@ while time.time() < deadline and not os.path.exists(out):
     drain(1)
 os.write(fd, b"\x15exit\r")
 drain(1)
-sys.exit(0 if os.path.exists(out) else 1)
+if not os.path.exists(out):
+    sys.exit("zsh never held the typed line, highlighted: %r" % seen[-500:])
 PY
 
 # region_highlight entries are "<start> <end> <style>[ memo=...]", offsets into
@@ -182,6 +209,13 @@ if [ "$ok" = 1 ]; then
   pass "zsh: arguments and options are cyan"
 else
   fail "zsh: arguments and options are not all cyan: $(cat "$HL_OUT")"
+fi
+
+ours=$(grep -xF -e "$NPM_BIN" -e "$NIX_BIN" -e /opt/homebrew/bin -e /opt/homebrew/sbin "$PATH_OUT")
+if [ "$ours" = "$(printf '%s\n' "$NPM_BIN" "$NIX_BIN" /opt/homebrew/bin /opt/homebrew/sbin)" ]; then
+  pass "zsh: npm and Nix directories come before Homebrew on PATH"
+else
+  fail "zsh: Homebrew is not right behind the npm and Nix directories on PATH: $(tr '\n' ':' <"$PATH_OUT")"
 fi
 
 test_summary

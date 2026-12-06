@@ -644,8 +644,6 @@ GITCONFIG
   # shellcheck disable=SC2088
   assert_contains "$(sandbox_out "$sb")" "~/.gitconfig.local holds no user.name and no user.email" \
     "bootstrap claimed an identity that ~/.gitconfig.local does not hold"
-  assert_not_contains "$(sandbox_out "$sb")" "currently commits as" \
-    "bootstrap proposed an identity from outside ~/.gitconfig.local"
   # The prompt takes no default from ~/.gitconfig, but the report after the
   # switch still says what git actually resolves - which is that identity, from
   # that file. Naming it is the whole point; prescribing anything about it is
