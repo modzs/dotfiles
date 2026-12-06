@@ -11,13 +11,13 @@
 #   (~/Developer/superlogical/rex-docs -> ~/D/s/rex-docs), an arrow into the
 #   git segment holding the 7-character commit hash on a branch, and a closing
 #   arrow in the git segment's color;
-# - outside a repo there is no git segment and the closing arrow takes the path
-#   segment's color;
+# - outside a repo, and in a repo with no commits yet, there is no git segment
+#   and the closing arrow takes the path segment's color;
 # - after a failed command an exit-status segment appears, and the closing arrow
 #   takes its color;
 # - the right prompt is the date and time;
 # - in an interactive zsh, the command word is left plain while its arguments
-#   and options are cyan.
+#   (existing paths included) and options are cyan.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -48,8 +48,10 @@ TMP_ROOT=$(dotfiles_test_tmproot dotfiles-prompt)
 TMP_ROOT=$(cd -P "$TMP_ROOT" && pwd) || fail "could not resolve the temp root"
 SB_HOME=$TMP_ROOT/home
 REPO=$SB_HOME/Developer/superlogical/rex-docs
+EMPTY_REPO=$SB_HOME/empty
 PLAIN=$SB_HOME/Downloads
-mkdir -p "$REPO" "$PLAIN"
+mkdir -p "$REPO" "$EMPTY_REPO" "$PLAIN"
+git -C "$EMPTY_REPO" init -q -b main || fail "git init failed"
 git -C "$REPO" init -q -b main || fail "git init failed"
 git -C "$REPO" -c user.name=t -c user.email=t@example.invalid -c commit.gpgSign=false \
   commit -q --allow-empty -m init || fail "git commit failed"
@@ -87,6 +89,13 @@ case $outside in
   *) fail "outside a repo, unexpected prompt: $outside" ;;
 esac
 
+empty=$(prompt "$EMPTY_REPO" 0)
+case $empty in
+  *"${GIT}"*) fail "in a repo with no commits, the prompt still has a git segment: $empty" ;;
+  *" ~/empty "*"E[38;2;${SEG}m${ARROW}"*) pass "in a repo with no commits: no git segment, closing arrow in the path segment's color" ;;
+  *) fail "in a repo with no commits, unexpected prompt: $empty" ;;
+esac
+
 failed=$(prompt "$REPO" 1)
 case $failed in
   *"E[48;2;${ERR};38;2;${GIT}m${ARROW}"*" 1 "*"E[38;2;${ERR}m${ARROW}"*)
@@ -115,14 +124,15 @@ ZSHRC=$(nix build --no-link --print-out-paths --no-write-lock-file \
   || fail "could not build the generated .zshrc from the flake"
 HL_OUT=$TMP_ROOT/region_highlight
 {
-  printf 'source %q\n' "$ZSHRC"
+  printf 'source %q\nunset HISTFILE\n' "$ZSHRC"
   # The $region_highlight below is zsh's, expanded when the widget runs.
   # shellcheck disable=SC2016
   printf '_dump_highlight() { print -rl -- "${region_highlight[@]}" >%q; }\n' "$HL_OUT"
   printf 'zle -N _dump_highlight\nbindkey "^Xh" _dump_highlight\n'
 } >"$SB_HOME/.zshrc"
 
-LINE='echo alpha -b --json beta'
+# shellcheck disable=SC2088
+LINE='echo alpha -b --json ~/Downloads beta'
 python3 -I - "$SB_HOME" "$HL_OUT" "$LINE" <<'PY' || fail "could not drive an interactive zsh"
 import os, pty, select, sys, time
 home, out, line = sys.argv[1:4]
@@ -161,9 +171,12 @@ case $cmd_style in
   *) fail "zsh: the command word is styled '$cmd_style': $(cat "$HL_OUT")" ;;
 esac
 ok=1
-for span in '5 10' '11 13' '14 20' '21 25'; do
+for span in '5 10' '11 13' '14 20' '21 32' '33 37'; do
   # shellcheck disable=SC2086
-  [ "$(style_of $span)" = fg=cyan ] || ok=0
+  case ",$(style_of $span)," in
+    *,fg=cyan,*) ;;
+    *) ok=0 ;;
+  esac
 done
 if [ "$ok" = 1 ]; then
   pass "zsh: arguments and options are cyan"

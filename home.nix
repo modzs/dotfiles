@@ -101,9 +101,11 @@ in
       enable = true;
       # Arguments and options in cyan and the command word plain, the way fish
       # highlights a command line. zsh-syntax-highlighting styles plain
-      # arguments as `default` and options by their own names.
+      # arguments as `default`, existing paths as `path`, and options by their
+      # own names.
       styles = {
         default = "fg=cyan";
+        path = "fg=cyan,underline";
         single-hyphen-option = "fg=cyan";
         double-hyphen-option = "fg=cyan";
         command = "none";
@@ -161,10 +163,7 @@ in
         # Keep the full path inside a repo too, not just the repo name.
         truncate_to_repo = false;
         style = "bold fg:seg_text bg:seg";
-        repo_root_style = "bold fg:seg_text bg:seg";
-        before_repo_root_style = "bold fg:seg_text bg:seg";
         format = "[ $path ]($style)[$read_only]($read_only_style)";
-        repo_root_format = "[ $before_root_path$repo_root$path ]($style)[$read_only]($read_only_style)";
         read_only = " ";
         read_only_style = "fg:seg_text bg:seg";
       };
@@ -174,7 +173,7 @@ in
         tag_disabled = true;
         commit_hash_length = 7;
         style = "fg:bg bg:git";
-        format = "[${arrow}](fg:prev_bg bg:git)[ ➦ $hash ]($style)";
+        format = "([${arrow}](fg:prev_bg bg:git)[ ➦ $hash ]($style))";
       };
       status = {
         disabled = false;
