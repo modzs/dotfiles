@@ -2,15 +2,14 @@
 # Behaviour tests for home/.config/ghostty - the directory home.nix links to ~/.config/ghostty.
 #
 # Ghostty itself decides what the files mean: `ghostty +validate-config` loads a config, follows
-# its `theme` line and reports any unknown key or invalid value in either file. Nothing is
-# launched and no window opens.
+# its `theme` line and reports any unknown key or invalid value in either file, and
+# `ghostty +show-config` prints the settings it resolved. Nothing is launched and no window opens.
 #
 # Coverage:
-# - the coolnight theme sets all 16 palette entries, each exactly once, plus the background,
-#   foreground, cursor and selection colors, and nothing but colors;
 # - Ghostty loads the tracked config as it is;
-# - Ghostty loads the tracked config switched to coolnight the way HOW-TO.md describes, which
-#   proves the theme file parses, since a theme that fails to load fails validation.
+# - switched to `theme = coolnight` the way HOW-TO.md describes, Ghostty finds the theme by its
+#   bare name in ~/.config/ghostty/themes and resolves exactly the upstream coolnight colors, and
+#   the theme changes nothing but colors.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -19,39 +18,34 @@ set -u
 dotfiles_test_parse_args "$@"
 
 CONFIG="$ROOT/home/.config/ghostty/config"
-THEME="$ROOT/home/.config/ghostty/themes/coolnight"
+THEMES="$ROOT/home/.config/ghostty/themes"
 
-COLOR_KEYS="background foreground cursor-color cursor-text selection-background selection-foreground"
+# The oracle: coolnight as published in josean-dev/dev-environment-files at commit 472e083,
+# ghostty/.config/ghostty/config.ghostty, lowercased the way +show-config prints colors.
+UPSTREAM_COOLNIGHT='background = #00111e
+foreground = #cbe0f0
+cursor-color = #47ff9c
+cursor-text = #011423
+selection-background = #033259
+selection-foreground = #cbe0f0
+palette = 0=#214969
+palette = 1=#e52e2e
+palette = 2=#44ffb1
+palette = 3=#ffe073
+palette = 4=#0fc5ed
+palette = 5=#a277ff
+palette = 6=#24eaf7
+palette = 7=#24eaf7
+palette = 8=#214969
+palette = 9=#e52e2e
+palette = 10=#44ffb1
+palette = 11=#ffe073
+palette = 12=#a277ff
+palette = 13=#a277ff
+palette = 14=#24eaf7
+palette = 15=#24eaf7'
 
-# Keys the theme sets, one per line, from its `key = value` lines.
-theme_keys() {
-  awk -F= '/^[[:space:]]*#/ || NF < 2 { next } { gsub(/[[:space:]]/, "", $1); print $1 }' "$THEME"
-}
-
-test_coolnight_sets_every_color_and_only_colors() {
-  local key index count
-  [ -f "$THEME" ] || fail "home/.config/ghostty/themes/coolnight is missing"
-
-  for key in $COLOR_KEYS; do
-    count=$(theme_keys | grep -cxF "$key")
-    [ "$count" = 1 ] || fail "coolnight sets $key $count times, want exactly once"
-  done
-
-  index=0
-  while [ "$index" -le 15 ]; do
-    count=$(grep -cE "^palette[[:space:]]*=[[:space:]]*$index=#[0-9A-Fa-f]{6}[[:space:]]*\$" "$THEME")
-    [ "$count" = 1 ] || fail "coolnight sets palette $index $count times, want exactly once"
-    index=$((index + 1))
-  done
-
-  for key in $(theme_keys | sort -u); do
-    case " $COLOR_KEYS palette " in
-      *" $key "*) : ;;
-      *) fail "coolnight sets '$key', but a theme here carries colors only" ;;
-    esac
-  done
-  pass "coolnight sets all 16 palette entries and the six base colors, and only colors"
-}
+COLOR_KEYS="background foreground cursor-color cursor-text selection-background selection-foreground palette"
 
 # Homebrew's cask (configuration-darwin.nix) installs the app without putting the CLI on PATH.
 ghostty_bin() {
@@ -64,33 +58,81 @@ ghostty_bin() {
   fi
 }
 
-test_ghostty_loads_the_config_and_the_coolnight_switch() {
-  local ghostty tmp switched out
+test_ghostty_loads_the_tracked_config() {
+  local ghostty out
   if ! ghostty=$(ghostty_bin); then
-    skip "Ghostty config and coolnight validation (ghostty not installed)"
+    skip "Ghostty loads the tracked config (ghostty not installed)"
     return 0
   fi
-
   out=$("$ghostty" +validate-config --config-file="$CONFIG" 2>&1) \
     || fail "Ghostty rejected home/.config/ghostty/config:
 $out"
-
-  # Ghostty resolves a bare theme name against ~/.config/ghostty/themes, which is this machine's
-  # linked checkout rather than the tree under test, so the copy names the theme by path.
-  tmp=$(dotfiles_test_tmproot dotfiles-ghostty)
-  switched="$tmp/config"
-  sed -E "s|^theme = .*|theme = $THEME|" "$CONFIG" >"$switched" \
-    || fail "could not copy $CONFIG into the temp root"
-  grep -qxF "theme = $THEME" "$switched" \
-    || fail "home/.config/ghostty/config has no 'theme = ...' line to switch"
-
-  out=$("$ghostty" +validate-config --config-file="$switched" 2>&1) \
-    || fail "Ghostty rejected the config switched to coolnight:
-$out"
-  pass "Ghostty loads the tracked config and the config switched to coolnight"
+  pass "Ghostty loads the tracked config"
 }
 
-test_coolnight_sets_every_color_and_only_colors
-test_ghostty_loads_the_config_and_the_coolnight_switch
+# xdg_root <dir>: lays out <dir>/ghostty as ~/.config/ghostty would be, with themes/ linked to
+# the tree under test. The caller writes <dir>/ghostty/config.
+xdg_root() {
+  mkdir -p "$1/ghostty" || fail "could not create $1/ghostty"
+  ln -s "$THEMES" "$1/ghostty/themes" || fail "could not link the themes directory"
+}
+
+test_coolnight_switch_resolves_the_upstream_colors() {
+  local ghostty tmp out baseline resolved line missing extra
+  if ! ghostty=$(ghostty_bin); then
+    skip "coolnight switch resolves the upstream colors (ghostty not installed)"
+    return 0
+  fi
+
+  tmp=$(dotfiles_test_tmproot dotfiles-ghostty)
+  xdg_root "$tmp/switched"
+  sed -E 's|^theme = .*|theme = coolnight|' "$CONFIG" >"$tmp/switched/ghostty/config"
+  grep -qxF 'theme = coolnight' "$tmp/switched/ghostty/config" \
+    || fail "home/.config/ghostty/config has no 'theme = ...' line to switch"
+  # Alone, so no setting in the tracked config can mask one the theme sets.
+  xdg_root "$tmp/alone"
+  printf 'theme = coolnight\n' >"$tmp/alone/ghostty/config"
+  xdg_root "$tmp/empty"
+  : >"$tmp/empty/ghostty/config"
+
+  out=$(XDG_CONFIG_HOME="$tmp/switched" "$ghostty" +validate-config 2>&1) \
+    || fail "Ghostty rejected the config switched to theme = coolnight:
+$out"
+
+  resolved=$(XDG_CONFIG_HOME="$tmp/switched" "$ghostty" +show-config --no-pager 2>&1) \
+    || fail "ghostty +show-config failed for the coolnight config:
+$resolved"
+  resolved=$(printf '%s\n' "$resolved" | tr '[:upper:]' '[:lower:]')
+
+  missing=""
+  while IFS= read -r line; do
+    printf '%s\n' "$resolved" | grep -qxF "$line" || missing="$missing
+  $line"
+  done <<<"$UPSTREAM_COOLNIGHT"
+  [ -z "$missing" ] || fail "Ghostty did not resolve these upstream coolnight colors:$missing"
+
+  out=$(XDG_CONFIG_HOME="$tmp/alone" "$ghostty" +show-config --no-pager 2>&1) \
+    || fail "ghostty +show-config failed for a config holding only theme = coolnight:
+$out"
+  baseline=$(XDG_CONFIG_HOME="$tmp/empty" "$ghostty" +show-config --no-pager 2>&1) \
+    || fail "ghostty +show-config failed for an empty config:
+$baseline"
+  extra=""
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    printf '%s\n' "$baseline" | grep -qxF "$line" && continue
+    case " $COLOR_KEYS theme " in
+      *" ${line%% =*} "*) : ;;
+      *) extra="$extra
+  $line" ;;
+    esac
+  done <<<"$out"
+  [ -z "$extra" ] || fail "coolnight changes settings other than colors:$extra"
+
+  pass "theme = coolnight resolves the upstream coolnight colors and changes nothing else"
+}
+
+test_ghostty_loads_the_tracked_config
+test_coolnight_switch_resolves_the_upstream_colors
 
 test_summary
