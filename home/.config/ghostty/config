@@ -3,9 +3,9 @@ font-family = "Hack Nerd Font"
 font-style = Regular
 font-size = 15
 
-# Theme: Ghostty's built-in Rose Pine Moon, the same rose-pine moon palette as
-# Neovim.
-theme = "Rose Pine Moon"
+# Theme: Rex's Heliotrope Haze, from themes/ beside this file. The starship
+# prompt in home.nix uses the same palette.
+theme = "heliotrope-haze"
 
 # Window
 window-theme = ghostty
