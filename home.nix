@@ -97,7 +97,22 @@ in
   programs.zsh = {
     enable = true;
     autosuggestion.enable = true;      # ghost text from history
-    syntaxHighlighting.enable = true;  # commands turn green when valid
+    syntaxHighlighting = {
+      enable = true;
+      # Arguments and options in cyan and the command word plain, the way fish
+      # highlights a command line. zsh-syntax-highlighting styles plain
+      # arguments as `default` and options by their own names.
+      styles = {
+        default = "fg=cyan";
+        single-hyphen-option = "fg=cyan";
+        double-hyphen-option = "fg=cyan";
+        command = "none";
+        builtin = "none";
+        alias = "none";
+        function = "none";
+        precommand = "none";
+      };
+    };
     initContent = ''
       bindkey '^f' autosuggest-accept
       # Machine-specific overrides (work laptops); untracked, absent is fine.
@@ -114,19 +129,68 @@ in
     };
   };
 
+  # A one-line powerline prompt in Rex's Heliotrope Haze colors: a path
+  # segment, a git segment with the short commit hash, an exit-status segment
+  # after a failed command, and the date and time on the right. The palette is
+  # hex, so the prompt keeps these colors under any Ghostty theme; the matching
+  # Ghostty theme is home/.config/ghostty/themes/heliotrope-haze.
+  # Each segment opens with an arrow drawn in the previous segment's background
+  # (`prev_bg`), and the format ends on one more, so the closing arrow always
+  # takes the color of whichever segment came last.
+  # Nerd Font glyphs (Hack Nerd Font, above): the solid powerline arrow U+E0B0,
+  # the lock U+F023 and the close mark U+F00D.
   programs.starship = {
     enable = true;
-    settings = {
+    settings = let arrow = ""; in {
       add_newline = false;
-      format = "$directory$git_branch$git_status$cmd_duration$line_break$character";
-      character = {
-        success_symbol = "[❯](purple)";
-        error_symbol = "[❯](red)";
+      format = "$directory$git_commit$status[${arrow}](fg:prev_bg) ";
+      right_format = "$time";
+      palette = "heliotrope_haze";
+      palettes.heliotrope_haze = {
+        bg = "#14101f";        # terminal background
+        seg = "#6a5f85";       # ansi 8, bright black
+        seg_text = "#f0eaf9";  # ansi 15, bright white
+        git = "#92edc0";       # ansi 10, bright green
+        err = "#f66e93";       # ansi 1, red
+        clock = "#da9ff6";     # ansi 13, bright magenta
       };
-      cmd_duration.format = "[$duration]($style) ";
+      directory = {
+        # ~/Developer/superlogical/rex-docs shows as ~/D/s/rex-docs.
+        truncation_length = 1;
+        fish_style_pwd_dir_length = 1;
+        # Keep the full path inside a repo too, not just the repo name.
+        truncate_to_repo = false;
+        style = "bold fg:seg_text bg:seg";
+        repo_root_style = "bold fg:seg_text bg:seg";
+        before_repo_root_style = "bold fg:seg_text bg:seg";
+        format = "[ $path ]($style)[$read_only]($read_only_style)";
+        repo_root_format = "[ $before_root_path$repo_root$path ]($style)[$read_only]($read_only_style)";
+        read_only = " ";
+        read_only_style = "fg:seg_text bg:seg";
+      };
+      git_commit = {
+        # The hash on every branch, not only on a detached HEAD.
+        only_detached = false;
+        tag_disabled = true;
+        commit_hash_length = 7;
+        style = "fg:bg bg:git";
+        format = "[${arrow}](fg:prev_bg bg:git)[ ➦ $hash ]($style)";
+      };
+      status = {
+        disabled = false;
+        symbol = "";
+        style = "bold fg:bg bg:err";
+        format = "[${arrow}](fg:prev_bg bg:err)[ $symbol $status ]($style)";
+      };
+      time = {
+        disabled = false;
+        time_format = "%a %b %d %H:%M:%S %Y";
+        style = "fg:clock";
+        format = "[$time]($style)";
+      };
     };
   };
-  
+
   programs.git = {
     enable = true;
     # No name or email here on purpose: an identity in this tracked file would

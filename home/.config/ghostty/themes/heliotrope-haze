@@ -1,0 +1,28 @@
+# Heliotrope Haze, from the Rex terminal app's theme of the same name
+# (themes.json, id heliotrope-haze). Colors only. The starship prompt in
+# home.nix uses the same palette.
+background = #14101f
+foreground = #dcd2ee
+
+cursor-color = #ff7edb
+cursor-text = #14101f
+
+selection-background = #3a2b5c
+selection-foreground = #f0eaf9
+
+palette = 0=#211a33
+palette = 1=#f66e93
+palette = 2=#72e0aa
+palette = 3=#fdca6a
+palette = 4=#7a9bf5
+palette = 5=#c980f2
+palette = 6=#5fd0e5
+palette = 7=#b6abd0
+palette = 8=#6a5f85
+palette = 9=#fa8cab
+palette = 10=#92edc0
+palette = 11=#fed98c
+palette = 12=#97b2f8
+palette = 13=#da9ff6
+palette = 14=#82e0ef
+palette = 15=#f0eaf9

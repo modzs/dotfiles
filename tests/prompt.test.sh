@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# Behaviour tests for the shell's look: the starship prompt and the zsh syntax
+# highlighting home.nix configures.
+#
+# Nothing here reads home.nix as text. nix builds the real ~/.config/starship.toml
+# and ~/.zshrc Home Manager would install, plus the starship that config runs
+# with, so the checks see exactly what a terminal on the machine would.
+#
+# Coverage:
+# - inside a git repo the prompt is one line: the path shortened fish-style
+#   (~/Developer/superlogical/rex-docs -> ~/D/s/rex-docs), an arrow into the
+#   git segment holding the 7-character commit hash on a branch, and a closing
+#   arrow in the git segment's color;
+# - outside a repo there is no git segment and the closing arrow takes the path
+#   segment's color;
+# - after a failed command an exit-status segment appears, and the closing arrow
+#   takes its color;
+# - the right prompt is the date and time;
+# - in an interactive zsh, the command word is left plain while its arguments
+#   and options are cyan.
+set -u
+
+# shellcheck source=tests/lib.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+dotfiles_test_parse_args "$@"
+
+if ! command -v nix >/dev/null 2>&1; then
+  skip "starship prompt and zsh highlighting (nix not found)"
+  test_summary
+  exit 0
+fi
+
+FLAKE_USER=$(sed -nE 's/^[[:space:]]*user = "([^"]+)";.*/\1/p' "$ROOT/flake.nix" | head -n1)
+[ -n "$FLAKE_USER" ] || fail "could not read the user from flake.nix"
+HM="$ROOT#darwinConfigurations.mac.config.home-manager.users.$FLAKE_USER"
+
+STARSHIP_TOML=$(nix build --no-link --print-out-paths --no-write-lock-file \
+  "$HM.home.file.\"/Users/$FLAKE_USER/.config/starship.toml\".source" 2>/dev/null) \
+  || fail "could not build the generated starship.toml from the flake"
+STARSHIP_PKG=$(nix build --no-link --print-out-paths --no-write-lock-file \
+  "$HM.programs.starship.package" 2>/dev/null) \
+  || fail "could not build the starship package the config uses"
+STARSHIP=$STARSHIP_PKG/bin/starship
+[ -x "$STARSHIP" ] || fail "no starship binary at $STARSHIP"
+
+TMP_ROOT=$(dotfiles_test_tmproot dotfiles-prompt)
+TMP_ROOT=$(cd -P "$TMP_ROOT" && pwd) || fail "could not resolve the temp root"
+SB_HOME=$TMP_ROOT/home
+REPO=$SB_HOME/Developer/superlogical/rex-docs
+PLAIN=$SB_HOME/Downloads
+mkdir -p "$REPO" "$PLAIN"
+git -C "$REPO" init -q -b main || fail "git init failed"
+git -C "$REPO" -c user.name=t -c user.email=t@example.invalid -c commit.gpgSign=false \
+  commit -q --allow-empty -m init || fail "git commit failed"
+HASH=$(git -C "$REPO" rev-parse --short=7 HEAD)
+
+# Colors, as starship writes them: 24-bit SGR from the palette in home.nix.
+SEG='106;95;133'   # path segment
+GIT='146;237;192'  # git segment
+ERR='246;110;147'  # exit-status segment
+ARROW=$(printf '\356\202\260')  # U+E0B0
+
+# prompt <dir> <status> [--right]: the prompt with zsh's %{ %} wrappers
+# removed and ESC shown as "E", so it can be matched as plain text.
+prompt() {
+  (cd "$1" && env -u STARSHIP_SESSION_KEY HOME="$SB_HOME" STARSHIP_CONFIG="$STARSHIP_TOML" \
+    STARSHIP_CACHE="$TMP_ROOT/cache" "$STARSHIP" prompt --status="$2" ${3:+"$3"}) \
+    | sed -e 's/%{//g' -e 's/%}//g' | tr '\033' 'E'
+}
+
+in_repo=$(prompt "$REPO" 0)
+case $in_repo in
+  *"E[1;48;2;${SEG};38;2;"*" ~/D/s/rex-docs "*"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $HASH "*"E[38;2;${GIT}m${ARROW}"*)
+    pass "in a repo: shortened path, arrow into the git segment with the commit hash, closing arrow in green" ;;
+  *) fail "in a repo, unexpected prompt: $in_repo" ;;
+esac
+case $in_repo in
+  *$'\n'*) fail "the prompt spans more than one line: $in_repo" ;;
+  *) pass "the prompt is a single line" ;;
+esac
+
+outside=$(prompt "$PLAIN" 0)
+case $outside in
+  *"$HASH"*|*"${GIT}"*) fail "outside a repo, the prompt still has a git segment: $outside" ;;
+  *" ~/Downloads "*"E[38;2;${SEG}m${ARROW}"*) pass "outside a repo: no git segment, closing arrow in the path segment's color" ;;
+  *) fail "outside a repo, unexpected prompt: $outside" ;;
+esac
+
+failed=$(prompt "$REPO" 1)
+case $failed in
+  *"E[48;2;${ERR};38;2;${GIT}m${ARROW}"*" 1 "*"E[38;2;${ERR}m${ARROW}"*)
+    pass "after a failed command: an exit-status segment, closing arrow in red" ;;
+  *) fail "after a failed command, unexpected prompt: $failed" ;;
+esac
+
+right=$(prompt "$REPO" 0 --right)
+if printf '%s' "$right" | grep -Eq '[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} [0-9]{4}'; then
+  pass "the right prompt is the date and time"
+else
+  fail "the right prompt is not a date and time: $right"
+fi
+
+# zsh highlighting, read from zsh itself: an interactive zsh runs the built
+# .zshrc, a line is typed into it, and a key bound to a small widget writes
+# zsh-syntax-highlighting's $region_highlight to a file.
+if ! command -v zsh >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+  skip "zsh highlighting of commands and arguments (zsh or python3 not found)"
+  test_summary
+  exit 0
+fi
+
+ZSHRC=$(nix build --no-link --print-out-paths --no-write-lock-file \
+  "$HM.home.file.\"./.zshrc\".source" 2>/dev/null) \
+  || fail "could not build the generated .zshrc from the flake"
+HL_OUT=$TMP_ROOT/region_highlight
+{
+  printf 'source %q\n' "$ZSHRC"
+  # The $region_highlight below is zsh's, expanded when the widget runs.
+  # shellcheck disable=SC2016
+  printf '_dump_highlight() { print -rl -- "${region_highlight[@]}" >%q; }\n' "$HL_OUT"
+  printf 'zle -N _dump_highlight\nbindkey "^Xh" _dump_highlight\n'
+} >"$SB_HOME/.zshrc"
+
+LINE='echo alpha -b --json beta'
+python3 -I - "$SB_HOME" "$HL_OUT" "$LINE" <<'PY' || fail "could not drive an interactive zsh"
+import os, pty, select, sys, time
+home, out, line = sys.argv[1:4]
+pid, fd = pty.fork()
+if pid == 0:
+    os.environ.update(HOME=home, ZDOTDIR=home, TERM="xterm-256color", PATH=os.environ["PATH"])
+    os.execvp("zsh", ["zsh", "-i"])
+def drain(seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        if select.select([fd], [], [], 0.1)[0]:
+            try:
+                os.read(fd, 65536)
+            except OSError:
+                return
+drain(3)
+os.write(fd, line.encode())
+drain(1)
+deadline = time.time() + 15
+while time.time() < deadline and not os.path.exists(out):
+    os.write(fd, b"\x18h")
+    drain(1)
+os.write(fd, b"\x15exit\r")
+drain(1)
+sys.exit(0 if os.path.exists(out) else 1)
+PY
+
+# region_highlight entries are "<start> <end> <style>[ memo=...]", offsets into
+# the typed line.
+style_of() {
+  sed -nE "s/^$1 $2 ([^ ]+).*/\\1/p" "$HL_OUT" | tail -n1
+}
+cmd_style=$(style_of 0 4)
+case $cmd_style in
+  ''|none) pass "zsh: the command word is left plain" ;;
+  *) fail "zsh: the command word is styled '$cmd_style': $(cat "$HL_OUT")" ;;
+esac
+ok=1
+for span in '5 10' '11 13' '14 20' '21 25'; do
+  # shellcheck disable=SC2086
+  [ "$(style_of $span)" = fg=cyan ] || ok=0
+done
+if [ "$ok" = 1 ]; then
+  pass "zsh: arguments and options are cyan"
+else
+  fail "zsh: arguments and options are not all cyan: $(cat "$HL_OUT")"
+fi
+
+test_summary
