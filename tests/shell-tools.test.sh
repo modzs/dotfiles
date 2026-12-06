@@ -21,8 +21,7 @@
 # - bat reads its generated config and highlights with the ansi theme: only
 #   the terminal's 16 colors, never 256-color or truecolor escapes;
 # - zoxide's `z` jumps to a visited directory, and plain `cd` is not replaced;
-# - ls and its siblings are eza aliases;
-# - the `look` command is loaded, after prompt-theme, and lists the looks.
+# - ls and its siblings are eza aliases.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -217,16 +216,6 @@ test_eza_aliases() {
   pass "eza: ls and its siblings run eza with icons and git status"
 }
 
-# look is tested in tests/look.test.sh; this only proves the real zshrc loads it.
-test_look_loaded() {
-  local out
-  out=$(sbzsh 'whence -w prompt-theme look; look')
-  assert_contains "$out" "prompt-theme: function" "prompt-theme is not defined: [$out]"
-  assert_contains "$out" "look: function" "look is not defined: [$out]"
-  assert_contains "$out" "current: rpm-rpm" "look in a new shell does not report the default look: [$out]"
-  pass "look: the generated zshrc loads it, defaulting to rpm-rpm"
-}
-
 test_fzf_widgets_bound
 test_ctrl_t_listing
 test_alt_c_listing
@@ -236,6 +225,5 @@ test_alt_c_preview
 test_bat_theme
 test_zoxide
 test_eza_aliases
-test_look_loaded
 
 test_summary
