@@ -12,6 +12,8 @@
 #   share one layout: the files differ only in their palette;
 # - every color a style names is defined in each theme's palette, and the pinned
 #   starship renders both themes in their own colors without a warning;
+# - the separators are exact at a repo root, deeper in a repo than the
+#   directory truncation length, and outside any repo;
 # - shells that never run prompt-theme still get the default theme;
 # - prompt-theme switches the running shell, remembers the choice for new
 #   shells, prints the current theme and the options with no argument, and
@@ -104,34 +106,85 @@ palette_color() {
   sed -nE "s/^$2 = \"(#[0-9a-f]{6})\"$/\\1/p" "$THEME_DIR/$1.toml"
 }
 
+# The powerline arrow U+E0B0 the layout separates blocks with.
+ARROW=$(printf '\356\202\260')
+ESC=$(printf '\033')
+
+# The SGR starship emits for an arrow in one theme's fg color: on another of
+# its colors when a bg is given, else on the terminal background (after a reset).
+arrow_in() {
+  local fg
+  fg=$(sgr_color 38 "$(palette_color "$1" "$2")")
+  if [ -n "${3:-}" ]; then
+    printf '%s[%s;%sm%s' "$ESC" "$(sgr_color 48 "$(palette_color "$1" "$3")")" "$fg" "$ARROW"
+  else
+    printf '%s[0m%s[%sm%s' "$ESC" "$ESC" "$fg" "$ARROW"
+  fi
+}
+
+# Renders the left (or, with --right, right) prompt for one theme in one
+# directory, with zsh's %{ %} wrappers stripped so only the SGR codes remain.
+render() {
+  local name=$1 dir=$2 out
+  shift 2
+  out=$(cd "$dir" && HOME=$STARSHIP_HOME STARSHIP_CONFIG=$THEME_DIR/$name.toml \
+    STARSHIP_CACHE=$TMP_ROOT/starship-cache "$STARSHIP" prompt "$@" 2>>"$RENDER_ERR") \
+    || fail "starship failed to render $name in $dir: $(cat "$RENDER_ERR")"
+  out=${out//%\{/}
+  printf '%s' "${out//%\}/}"
+}
+
+# Inside a repo, at the root and deeper than directory.truncation_length, the
+# directory hands over to git with one arrow on git's background, and the
+# prompt closes on git's arrow; outside a repo there is no git block and the
+# directory closes itself. No directory arrow may sit on the terminal
+# background next to a git block.
 test_starship_renders_each_theme() {
-  local name home repo branch left right err color
-  home=$TMP_ROOT/starship-home
-  repo=$home/project
-  mkdir -p "$repo"
+  local name repo deep outside branch left right color dir
+  STARSHIP_HOME=$TMP_ROOT/starship-home
+  repo=$STARSHIP_HOME/project
+  deep=$repo/a/b/c/d
+  outside=$STARSHIP_HOME/elsewhere
+  mkdir -p "$deep" "$outside"
   dotfiles_git_init_commit "$repo" >/dev/null
   printf '{}\n' >"$repo/package.json"
   branch=$(git -C "$repo" symbolic-ref --short HEAD) || fail "fixture repo has no branch"
   for name in $THEMES; do
-    err=$TMP_ROOT/starship-$name.err
-    left=$(cd "$repo" && HOME=$home STARSHIP_CONFIG=$THEME_DIR/$name.toml \
-      STARSHIP_CACHE=$TMP_ROOT/starship-cache "$STARSHIP" prompt --status 0 2>"$err") \
-      || fail "starship failed to render $name: $(cat "$err")"
-    right=$(cd "$repo" && HOME=$home STARSHIP_CONFIG=$THEME_DIR/$name.toml \
-      STARSHIP_CACHE=$TMP_ROOT/starship-cache "$STARSHIP" prompt --right 2>>"$err") \
-      || fail "starship failed to render $name's right prompt: $(cat "$err")"
-    [ ! -s "$err" ] || fail "starship warned while rendering $name: $(cat "$err")"
+    RENDER_ERR=$TMP_ROOT/starship-$name.err
+    : >"$RENDER_ERR"
+    left=$(render "$name" "$repo" --status 0)
+    right=$(render "$name" "$repo" --right)
     for color in os_bg version_bg directory_bg git_bg; do
       assert_contains "$left" "$(sgr_color 48 "$(palette_color "$name" "$color")")" \
         "$name: the prompt has no block in its $color color"
     done
-    assert_contains "$left" "± $branch" "$name: the prompt shows no git branch"
     # shellcheck disable=SC2088 # starship's own "~", not a path to expand
     assert_contains "$left" "~/project" "$name: the prompt shows no directory"
     assert_contains "$right" "$(sgr_color 38 "$(palette_color "$name" date_fg)")" \
       "$name: the right prompt is not in its date color"
+    for dir in "$repo" "$deep"; do
+      [ "$dir" = "$repo" ] || left=$(render "$name" "$dir" --status 0)
+      assert_contains "$left" "$(arrow_in "$name" directory_bg git_bg)" \
+        "$name in ${dir#"$STARSHIP_HOME"/}: no arrow from the directory into the git block"
+      assert_contains "$left" "± $branch" "$name in ${dir#"$STARSHIP_HOME"/}: the prompt shows no git branch"
+      assert_not_contains "$left" "$(arrow_in "$name" directory_bg)" \
+        "$name in ${dir#"$STARSHIP_HOME"/}: a directory arrow sits on the terminal background"
+      case $left in
+        *"$(arrow_in "$name" git_bg)$ESC[0m ") : ;;
+        *) fail "$name in ${dir#"$STARSHIP_HOME"/}: the prompt does not end on the git arrow: $left" ;;
+      esac
+    done
+    left=$(render "$name" "$outside" --status 0)
+    assert_not_contains "$left" "±" "$name outside a repo: the prompt shows a git block"
+    assert_not_contains "$left" "$(sgr_color 48 "$(palette_color "$name" git_bg)")" \
+      "$name outside a repo: the prompt has a block in its git color"
+    case $left in
+      *"$(arrow_in "$name" directory_bg)$ESC[0m ") : ;;
+      *) fail "$name outside a repo: the prompt does not end on the directory arrow: $left" ;;
+    esac
+    [ ! -s "$RENDER_ERR" ] || fail "starship warned while rendering $name: $(cat "$RENDER_ERR")"
   done
-  pass "starship: the flake's starship renders every theme in its own colors, warning-free"
+  pass "starship: every theme renders in its own colors, warning-free, with exact separators in, deep in and outside a repo"
 }
 
 test_default_theme_without_prompt_theme() {

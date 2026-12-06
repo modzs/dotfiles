@@ -67,9 +67,11 @@ let
   #
   # Starship cannot say "if this block is empty, use that separator instead", so
   # the separators are placed to keep the common cases exact:
-  # - The git block is wrapped in a conditional group, and the directory block
-  #   closes itself: `format` outside a repo, `repo_root_format` inside one (the
-  #   same git detection the git modules use) ending in the arrow into git.
+  # - The directory block never closes itself. Inside a repo the git branch
+  #   module opens with the arrow from the directory into git, and the git
+  #   group, conditional, ends on git's own arrow. Outside a repo the
+  #   `outside_repo` custom module draws the directory's closing arrow instead;
+  #   starship has no built-in "not in a repo" condition, so it asks git.
   # - The language group is conditional too. With no language detected the OS
   #   arrow runs straight into the directory; with one, the group ends on a thin
   #   OS-colored chevron before that same arrow - close enough in both themes,
@@ -86,6 +88,7 @@ let
       "[${arrow}](fg:os_bg bg:directory_bg)"
       "$directory"
       "($git_branch$git_status[${arrow}](fg:git_bg))"
+      "\${custom.outside_repo}"
       " "
     ];
     right_format = "$time";
@@ -103,17 +106,19 @@ let
       # Show ~/.dotfiles, not just the repo name, inside a repo too.
       truncate_to_repo = false;
       style = "bg:directory_bg fg:directory_fg";
-      format = "[ $path$read_only ]($style)[${arrow}](fg:directory_bg)";
-      # Setting repo_root_style is what makes starship use repo_root_format.
-      repo_root_style = "bg:directory_bg fg:directory_fg";
-      repo_root_format = "[ $before_root_path$repo_root$path$read_only ]($style)[${arrow}](fg:directory_bg bg:git_bg)";
+      format = "[ $path$read_only ]($style)";
     };
-    git_branch.format = "[ ± $branch ](bg:git_bg fg:git_fg)";
+    git_branch.format = "[${arrow}](fg:directory_bg bg:git_bg)[ ± $branch ](bg:git_bg fg:git_fg)";
     git_status.format = "([$all_status$ahead_behind ](bg:git_bg fg:git_fg))";
     time = {
       disabled = false;
       time_format = "%a %b %e %H:%M:%S %Y";
       format = "[$time](fg:date_fg)";
+    };
+    custom.outside_repo = {
+      when = "! git rev-parse --git-dir >/dev/null 2>&1";
+      shell = [ "sh" ];
+      format = "[${arrow}](fg:directory_bg)";
     };
   };
   starshipToml = pkgs.formats.toml { };
