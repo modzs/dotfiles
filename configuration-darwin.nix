@@ -24,7 +24,7 @@
       AppleInterfaceStyle = "Dark";
       KeyRepeat = 2;          # fast key repeat
       InitialKeyRepeat = 15;  # short delay before repeat
-      _HIHideMenuBar = true;  # auto-hide the menu bar
+      _HIHideMenuBar = false;  # keep the menu bar visible on the desktop
       AppleShowAllExtensions = false;  # Finder hides known filename extensions
     };
     dock.autohide = true;
