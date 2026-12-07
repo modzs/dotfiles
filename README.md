@@ -28,7 +28,6 @@ Running the switch builds:
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
 - Homebrew apps (casks and CLI tools), including:
   - Halloy, an open-source GUI IRC client (cask `halloy`)
-  - WeeChat, a terminal IRC client (formula `weechat`)
 - The Dock app and folder lists (`dock.persistent-apps` and `dock.persistent-others` in `configuration-darwin.nix`): the switch replaces the whole Dock with them, so a hand-made Dock change is reset on the next rebuild - add or remove apps and folders in those lists instead. On the first rebuild that installs a new Dock app (and on a fresh bootstrap), its Dock tile may show a question mark until the next `./rebuild.sh`
 
 ## Prerequisites
@@ -154,7 +153,7 @@ It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./r
 - `home/.claude/settings.json` also sets `"model": "opus"`, so every Claude Code session on this machine starts on Opus.
   That is my deliberate default, not the account one - a fork inherits it, and Opus is the more expensive model.
   Change or drop the `model` key if you'd rather use your account default.
-- In a terminal, Homebrew comes first on `PATH`, ahead of `~/.npm-global/bin`, `~/.no-mistakes/bin` and the Nix packages, so a Homebrew binary shadows a same-named one from any of those. Of the packages declared here, that affects only Python; see [Using Python](HOW-TO.md#using-python).
+- In a terminal, Homebrew comes first on `PATH`, ahead of `~/.npm-global/bin`, `~/.no-mistakes/bin` and the Nix packages, so a Homebrew binary shadows a same-named one from any of those. None of the packages declared here overlap that way today. A Homebrew package that brings its own Python would; see [Using Python](HOW-TO.md#using-python).
 
 ### Migrating a machine that already had the identity in `home.nix`
 

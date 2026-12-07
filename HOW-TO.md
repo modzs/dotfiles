@@ -1207,14 +1207,13 @@ pinned nixpkgs in `flake.lock` and moves with the normal flake update and `./reb
 directory, `/etc/profiles/per-user/$USER/bin`, sits behind Homebrew and ahead of `/usr/local/bin`
 and Apple's `/usr/bin` on `PATH`.
 
-Homebrew has a `python3` of its own, because `weechat` depends on it, and in a terminal that is the
-one you get. Its version moves with Homebrew, not with `flake.lock`. Plain `python` is still the Nix
-one, because Homebrew does not put a command by that name on `PATH`. To run the Nix Python
-regardless, use `/etc/profiles/per-user/$USER/bin/python3`.
+No Homebrew package declared in `configuration-darwin.nix` brings a `python3`, so in a terminal both
+`python3` and `python` are the Nix one. If you add a package that depends on Homebrew's Python, its
+`python3` comes first instead, and its version moves with Homebrew, not with `flake.lock`. To run the
+Nix Python regardless, use `/etc/profiles/per-user/$USER/bin/python3`.
 
-There is no global `pip install`: Homebrew's `pip3` refuses to install into its own Python, and
-Nix's Python ships without `pip` and lives in the read-only Nix store. Give each project its own
-virtual environment instead, which brings its own `pip`:
+There is no global `pip install`: Nix's Python ships without `pip` and lives in the read-only Nix
+store. Give each project its own virtual environment instead, which brings its own `pip`:
 
 ```bash
 cd ~/code/myproject
@@ -1230,8 +1229,8 @@ which -a python3
 python3 --version
 ```
 
-**Expected output:** `/opt/homebrew/bin/python3` listed first, then
-`/etc/profiles/per-user/<you>/bin/python3`.
+**Expected output:** `/etc/profiles/per-user/<you>/bin/python3` listed first, then Apple's
+`/usr/bin/python3`, and nothing in `/opt/homebrew/bin`. The version is the Nix one.
 
 #### One-time: remove a python.org installer Python
 
