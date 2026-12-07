@@ -14,6 +14,8 @@
 #   Mac lacking that file still falls back to the agent's keys;
 # - winserv-fm reaches winserv as user fm with the same keepalives, no pinned key, strict
 #   host-key checking, and no agent forwarding;
+# - win-pc resolves to user jw, its own MagicDNS name, the 1Password agent, only the per-device key
+#   (IdentitiesOnly), and the same keepalives;
 # - no host forwards the SSH agent;
 # - no resolved HostName is a Tailscale (100.64.0.0/10) address - this is a public repo;
 # - ssh resolves cleanly when ~/.ssh/config.local is absent, and when present its hosts take
@@ -124,9 +126,28 @@ test_winserv_fm() {
   pass "winserv-fm reaches fm@winserv with strict host-key checking"
 }
 
+test_win_pc() {
+  local out
+  out=$(resolve win-pc) || fail "ssh -G rejected home/.ssh/config for win-pc"
+  [ "$(option "$out" hostname)" = win-pc ] \
+    || fail "win-pc: HostName is '$(option "$out" hostname)', want its MagicDNS name 'win-pc'"
+  [ "$(option "$out" user)" = jw ] || fail "win-pc: User is '$(option "$out" user)', want jw"
+  [ "$(option "$out" identityagent)" = \
+    "$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ] \
+    || fail "win-pc: IdentityAgent is '$(option "$out" identityagent)', want the 1Password agent"
+  # shellcheck disable=SC2088
+  [ "$(identity_files "$out")" = 'identityfile ~/.ssh/device_ed25519.pub' ] \
+    || fail "win-pc: does not pin exactly ~/.ssh/device_ed25519.pub:
+$(identity_files "$out")"
+  [ "$(option "$out" identitiesonly)" = yes ] || fail "win-pc: IdentitiesOnly is not yes"
+  [ "$(option "$out" serveraliveinterval)" = 30 ] || fail "win-pc: ServerAliveInterval is not 30"
+  [ "$(option "$out" serveralivecountmax)" = 3 ] || fail "win-pc: ServerAliveCountMax is not 3"
+  pass "win-pc resolves to jw@win-pc with only the per-device key"
+}
+
 test_no_agent_forwarding() {
   local host
-  for host in $HOSTS winserv-fm github.com some-unlisted-host; do
+  for host in $HOSTS winserv-fm win-pc github.com some-unlisted-host; do
     [ "$(option "$(resolve "$host")" forwardagent)" = no ] \
       || fail "$host: ForwardAgent is not no"
   done
@@ -135,7 +156,7 @@ test_no_agent_forwarding() {
 
 test_no_tailnet_address() {
   local host name
-  for host in $HOSTS winserv-fm; do
+  for host in $HOSTS winserv-fm win-pc; do
     name=$(option "$(resolve "$host")" hostname)
     case $name in
       100.*)
@@ -200,6 +221,7 @@ test_hosts_resolve_like_winserv
 test_hosts_do_not_drift
 test_github_device_key
 test_winserv_fm
+test_win_pc
 test_no_agent_forwarding
 test_no_tailnet_address
 test_missing_local_is_skipped

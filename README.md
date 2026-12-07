@@ -22,7 +22,7 @@ Running the switch builds:
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (Ghostty config with the built-in Ghostty Default Style Dark theme and Ghostty's default font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks; Claude and Codex also get the Rex one)
-- SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub, with private hosts kept in an untracked `~/.ssh/config.local`; agent forwarding is off)
+- SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub and `win-pc`, with private hosts kept in an untracked `~/.ssh/config.local`; agent forwarding is off)
 - Git commit signing through 1Password with the per-machine key, only in the repos you list
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
@@ -64,10 +64,11 @@ After that, the config is applied and you're on the normal workflow below.
 Each Mac has its own 1Password SSH key, titled after the machine, rather than one key shared by
 every machine; losing or retiring a Mac then means revoking one key. `home/.ssh/config` names
 that key by a path that is the same on every Mac, `~/.ssh/device_ed25519.pub`, so the tracked
-file never changes per machine. It deliberately does not set `IdentitiesOnly` for those hosts:
+file never changes per machine. It deliberately does not set `IdentitiesOnly` for `github.com`:
 a Mac that has no `device_ed25519.pub` yet falls back to whatever keys the 1Password agent
-offers instead of failing. The home servers pin no key at all because Tailscale SSH
-authenticates them, and `ForwardAgent no` keeps the agent from ever being exposed to a remote host.
+offers instead of failing. `win-pc` does set it, so it needs that file. The home servers
+pin no key at all because Tailscale SSH authenticates them, and `ForwardAgent no` keeps the agent from
+ever being exposed to a remote host.
 
 Git's SSH signing is wired to 1Password in `home.nix`, with the same `~/.ssh/device_ed25519.pub`
 as the signing key, but it is off by default. Only the folders listed in `signedRepoDirs` in
@@ -120,7 +121,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 - **Commit signing**: `signedRepoDirs` in `home.nix` lists the folders whose commits are signed with
   1Password. Set it to your own folders, or to `[ ]` if you do not sign commits.
 
-- **SSH hosts**: `home/.ssh/config` names my servers (`winserv` and `win-core-infra`, user `john`) and `github.com`, plus `winserv-fm` (user `fm` on `winserv`, for a remote agent supervisor).
+- **SSH hosts**: `home/.ssh/config` names my servers (`winserv` and `win-core-infra`, user `john`) and `github.com`, plus `winserv-fm` (user `fm` on `winserv`, for a remote agent supervisor) and `win-pc` (user `jw`, my Windows gaming PC, which logs in with the per-machine key).
   Replace the hosts with your own; the `Host *` block works for any 1Password user.
   Hosts that should not appear in a public repo go in `~/.ssh/config.local` instead, which the config includes last and ssh skips when it is absent.
   That file is untracked and per machine: nothing in this repo or its activation creates, changes or deletes it. Its master copy is a 1Password Secure Note, which a new Mac restores in [HOW-TO.md, Step 6](HOW-TO.md#step-6-set-up-this-macs-ssh-key).
