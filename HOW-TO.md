@@ -819,8 +819,9 @@ The point of looking is to tell two cases apart, because they have opposite reme
 
 **A tool on your machine wrote it - safe to throw away.** `home/.claude/settings.json` and
 `home/.config/herdr/config.toml` are tracked *and* linked into your home directory, so tools write
-to them where you actually use them. Every such write is expected on your machine and wrong for
-everyone else, so none of them is ever committed.
+to them where you actually use them. Apart from the axi and Rex hooks, which are already
+committed, every such write is expected on your machine and wrong for everyone else, so none of
+them is ever committed.
 [`git status` Shows Changes You Never Made](#git-status-shows-changes-you-never-made) lists the
 writes you are likely to see and has the command that restores the file. Restore it, then run
 `git pull` again.
