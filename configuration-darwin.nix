@@ -110,6 +110,7 @@
       "keymapp"
       "tailscale-app"
       "halloy"  # GUI IRC client
+      "rex-app"  # Superlogical's Rex terminal; the formula named `rex` is an unrelated Perl tool
     ];
   };
 }

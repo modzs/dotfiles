@@ -27,6 +27,7 @@ Running the switch builds:
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
 - The application firewall, on in stealth mode, with signed software allowed to accept connections
 - Homebrew apps (casks and CLI tools), including:
+  - Rex, Superlogical's terminal app with persistent sessions (cask `rex-app`)
   - Halloy, an open-source GUI IRC client (cask `halloy`)
 - The Dock app and folder lists (`dock.persistent-apps` and `dock.persistent-others` in `configuration-darwin.nix`): the switch replaces the whole Dock with them, so a hand-made Dock change is reset on the next rebuild - add or remove apps and folders in those lists instead. On the first rebuild that installs a new Dock app (and on a fresh bootstrap), its Dock tile may show a question mark until the next `./rebuild.sh`
 
