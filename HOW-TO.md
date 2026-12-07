@@ -205,9 +205,9 @@ If the origin is some other file, that file is what you actually commit as. `~/.
 
 ### Step 6: Set Up This Mac's SSH Key
 
-Every Mac has its own SSH key, kept in 1Password and named after the machine, for GitHub and any
-private hosts. There is no shared key to copy over from the old Mac. The home servers (`winserv`,
-`win-core-infra`) need none of this: Tailscale SSH lets any of your tailnet devices in once the
+Every Mac has its own SSH key, kept in 1Password and named after the machine, for GitHub, `win-pc`
+and any private hosts. There is no shared key to copy over from the old Mac. The home servers
+(`winserv`, `win-core-infra`) need none of this: Tailscale SSH lets any of your tailnet devices in once the
 Tailscale app is signed in, so no key of yours is copied to them. Sign in first: click the
 Tailscale icon in the menu bar, choose **Log in**, and sign in with the same account as your
 other devices. What you do need is their host
@@ -301,6 +301,7 @@ it in [Retire the Old Mac](#retire-the-old-mac).
 | GitHub, as a Signing Key | the same public key, again | Paste into the same form a second time |
 | Private hosts in `~/.ssh/config.local` | this Mac's public key | One command each appends it; nothing to paste |
 | `winserv`, `win-core-infra` | nothing | Tailscale handles the login; you only accept their host keys (above) |
+| `win-pc` | this Mac's public key | Not covered here: it logs in by key, so the PC must already accept this one |
 
 12. Copy the public key to the clipboard, and look at it:
 
@@ -380,7 +381,7 @@ it in [Retire the Old Mac](#retire-the-old-mac).
     line in that file is now redundant too, since `home.nix` sets it.
 
 **What it does:**
-- `home/.ssh/config` offers `~/.ssh/device_ed25519.pub` for `github.com`, and your
+- `home/.ssh/config` offers `~/.ssh/device_ed25519.pub` for `github.com` and `win-pc`, and your
   `~/.ssh/config.local` for the private hosts it names, so the 1Password agent signs with exactly
   this Mac's key
 - `home.nix` points git's SSH signing at 1Password's `op-ssh-sign` and at the same key file. A
