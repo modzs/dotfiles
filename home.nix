@@ -57,7 +57,7 @@ in
     # in configuration-darwin.nix brings a Homebrew python3, so this one wins.
     # No packages bundled - use `python3 -m venv`.
     python3
-    # the font everything renders in
+    # a Nerd Font for apps that use an installed font; Ghostty bundles its own
     nerd-fonts.hack
   ];
   fonts.fontconfig.enable = true;
@@ -141,7 +141,7 @@ in
   # Each segment after the first opens with an arrow drawn in the previous
   # segment's background (`prev_bg`), and the format ends on one more, so the
   # closing arrow always takes the color of whichever segment came last.
-  # Nerd Font glyphs (Hack Nerd Font, above): the solid powerline arrow U+E0B0,
+  # Nerd Font glyphs (Ghostty has them built in): the solid powerline arrow U+E0B0,
   # the branch U+E0A0, the Apple logo U+F179, the Ubuntu logo U+F31B, the lock
   # U+F023 and the close mark U+F00D.
   programs.starship = {

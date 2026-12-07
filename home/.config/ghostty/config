@@ -1,10 +1,9 @@
-# Font: Hack Nerd Font is the one home.nix installs (nerd-fonts.hack).
-font-family = "Hack Nerd Font"
-font-style = Regular
-font-size = 15
+# Font: none set, so Ghostty uses its defaults: its bundled JetBrains Mono at
+# 13 pt, with its bundled Nerd Font symbols for the starship prompt's glyphs.
 
-# Theme: none set, so Ghostty uses its built-in default colors. The starship
-# prompt in home.nix follows the terminal's theme, so it uses them too.
+# Theme: one of Ghostty's built-in themes. The starship prompt in home.nix
+# follows the terminal's theme, so it uses these colors too.
+theme = "Ghostty Default Style Dark"
 
 # Window
 window-theme = ghostty
