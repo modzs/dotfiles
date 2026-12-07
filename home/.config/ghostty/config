@@ -4,7 +4,7 @@ font-style = Regular
 font-size = 15
 
 # Theme: none set, so Ghostty uses its built-in default colors. The starship
-# prompt in home.nix uses the same palette.
+# prompt in home.nix follows the terminal's theme, so it uses them too.
 
 # Window
 window-theme = ghostty

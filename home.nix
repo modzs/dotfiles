@@ -133,12 +133,11 @@ in
     };
   };
 
-  # A one-line powerline prompt in Ghostty's default colors: the OS logo, a path
+  # A one-line powerline prompt in the terminal's own colors: the OS logo, a path
   # segment, a git segment with the branch name (the short commit hash on a
   # detached HEAD), an exit-status segment after a failed command, and the date
-  # and time on the right. The palette is hex copied from
-  # `ghostty +show-config --default`, so the prompt keeps these colors under any
-  # Ghostty theme; home/.config/ghostty/config sets no theme.
+  # and time on the right. The palette is ANSI color names, never hex, so each
+  # terminal (Ghostty, Rex) draws the prompt in whatever theme it has selected.
   # Each segment after the first opens with an arrow drawn in the previous
   # segment's background (`prev_bg`), and the format ends on one more, so the
   # closing arrow always takes the color of whichever segment came last.
@@ -155,15 +154,15 @@ in
       add_newline = false;
       format = "$os$directory$git_branch$git_commit$status[${arrow}](fg:prev_bg) ";
       right_format = "$time";
-      palette = "ghostty_default";
-      palettes.ghostty_default = {
-        text = "#000000";   # palette 16, black: readable on the path, git and status segments
-        os = "#585858";     # palette 240, dark gray
-        logo = "#eaeaea";   # palette 15, bright white
-        seg = "#81a2be";    # palette 4, blue
-        git = "#b9ca4a";    # palette 10, bright green
-        err = "#cc6666";    # palette 1, red
-        clock = "#7aa6da";  # palette 12, bright blue
+      palette = "terminal";
+      palettes.terminal = {
+        text = "black";         # color 0, on the path, git and status segments
+        os = "bright-black";    # color 8
+        logo = "bright-white";  # color 15
+        seg = "blue";           # color 4
+        git = "bright-green";   # color 10
+        err = "red";            # color 1
+        clock = "bright-blue";  # color 12
       };
       os = {
         disabled = false;

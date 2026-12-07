@@ -18,7 +18,7 @@ Running the switch builds:
 
 - Nix user packages (ripgrep, fd, fzf, jq, lazygit, Neovim, Node, Python, Hack Nerd Font)
 - Agent CLIs from npm (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`), pinned and installed into `~/.npm-global`
-- Shell (zsh, aliases, and a one-line powerline starship prompt in Ghostty's default colors, with command arguments highlighted in cyan)
+- Shell (zsh, aliases, and a one-line powerline starship prompt in the terminal theme's colors, with command arguments highlighted in cyan)
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (Ghostty config with the default color scheme and Hack Nerd Font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
@@ -306,7 +306,8 @@ Nothing retries a build that failed, which is the one way a plugin here can end 
 `./rebuild.sh` relinks this config, it does not fetch plugins, so a newly declared plugin arrives on the next `nvim` launch rather than at the end of a switch.
 `lazy-lock.json` pins every plugin to an exact revision.
 Neovim uses the rose-pine moon theme.
-Ghostty and the starship prompt use Ghostty's default color scheme: `home/.config/ghostty/config` sets no theme, and the prompt in `home.nix` carries the same colors as hex values, so it keeps them under any Ghostty theme.
+Ghostty uses its default color scheme: `home/.config/ghostty/config` sets no theme.
+The starship prompt in `home.nix` names ANSI colors instead of fixed values, so it follows the theme of whichever terminal shows it.
 Neovim keeps italics off and uses a transparent background so it matches the terminal setup.
 
 ## License
