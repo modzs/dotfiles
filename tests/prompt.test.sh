@@ -7,12 +7,18 @@
 # with, so the checks see exactly what a terminal on the machine would.
 #
 # Coverage:
+# - the prompt opens with a segment holding only the OS logo (Apple here), and
+#   an arrow in its color leads into the path segment;
 # - inside a git repo the prompt is one line: the path shortened fish-style
 #   (~/Developer/superlogical/rex-docs -> ~/D/s/rex-docs), an arrow into the
-#   git segment holding the 7-character commit hash on a branch, and a closing
-#   arrow in the git segment's color;
-# - outside a repo, and in a repo with no commits yet, there is no git segment
-#   and the closing arrow takes the path segment's color;
+#   git segment holding the branch glyph and name, and a closing arrow in the
+#   git segment's color;
+# - the branch name is shown whole, slashes included, without its upstream's
+#   name and without the commit hash;
+# - on a detached HEAD the git segment holds the 7-character commit hash instead;
+# - in a repo with no commits yet the git segment holds the branch name;
+# - outside a repo there is no git segment and the closing arrow takes the path
+#   segment's color;
 # - after a failed command an exit-status segment appears, and the closing arrow
 #   takes its color;
 # - the right prompt is the date and time;
@@ -58,12 +64,24 @@ git -C "$REPO" init -q -b main || fail "git init failed"
 git -C "$REPO" -c user.name=t -c user.email=t@example.invalid -c commit.gpgSign=false \
   commit -q --allow-empty -m init || fail "git commit failed"
 HASH=$(git -C "$REPO" rev-parse --short=7 HEAD)
+# A long branch name with a slash, tracking an upstream of another name.
+SLASH_REPO=$SB_HOME/slash
+SLASH_BRANCH=feature/a-long-branch-name-that-must-not-be-shortened-in-the-prompt
+git clone -q "$REPO" "$SLASH_REPO" 2>/dev/null || fail "git clone failed"
+git -C "$SLASH_REPO" checkout -q -b "$SLASH_BRANCH" --track origin/main || fail "git checkout failed"
+DETACHED_REPO=$SB_HOME/detached
+git clone -q "$REPO" "$DETACHED_REPO" 2>/dev/null || fail "git clone failed"
+git -C "$DETACHED_REPO" checkout -q --detach || fail "git checkout --detach failed"
 
 # Colors, as starship writes them: 24-bit SGR from the palette in home.nix.
+OS='88;88;88'      # OS segment
+LOGO='234;234;234' # OS logo
 SEG='129;162;190'  # path segment
 GIT='185;202;74'   # git segment
 ERR='204;102;102'  # exit-status segment
 ARROW=$(printf '\356\202\260')  # U+E0B0
+BRANCH=$(printf '\356\202\240')  # U+E0A0
+APPLE=$(printf '\357\205\271')   # U+F179
 
 # prompt <dir> <status> [--right]: the prompt with zsh's %{ %} wrappers
 # removed and ESC shown as "E", so it can be matched as plain text.
@@ -75,13 +93,35 @@ prompt() {
 
 in_repo=$(prompt "$REPO" 0)
 case $in_repo in
-  *"E[1;48;2;${SEG};38;2;"*" ~/D/s/rex-docs "*"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $HASH "*"E[38;2;${GIT}m${ARROW}"*)
-    pass "in a repo: shortened path, arrow into the git segment with the commit hash, closing arrow in green" ;;
+  "E[48;2;${OS};38;2;${LOGO}m $APPLE E[48;2;${SEG};38;2;${OS}m${ARROW}"*" ~/D/s/rex-docs "*)
+    pass "the Apple logo comes first, with an arrow in its segment's color into the path" ;;
+  *) fail "unexpected start of the prompt: $in_repo" ;;
+esac
+case $in_repo in
+  *"$HASH"*) fail "on a branch, the prompt still shows the commit hash: $in_repo" ;;
+  *" ~/D/s/rex-docs "*"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $BRANCH main "*"E[38;2;${GIT}m${ARROW}"*)
+    pass "on a branch: shortened path, arrow into the git segment with the branch name, closing arrow in green" ;;
   *) fail "in a repo, unexpected prompt: $in_repo" ;;
 esac
 case $in_repo in
   *$'\n'*) fail "the prompt spans more than one line: $in_repo" ;;
   *) pass "the prompt is a single line" ;;
+esac
+
+slash=$(prompt "$SLASH_REPO" 0)
+case $slash in
+  *"$HASH"*|*main*) fail "on a branch with a slash, the prompt shows the commit hash or the upstream: $slash" ;;
+  *"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $BRANCH $SLASH_BRANCH "*"E[38;2;${GIT}m${ARROW}"*)
+    pass "on a branch with a slash: the whole name, without the upstream's" ;;
+  *) fail "on a branch with a slash, unexpected prompt: $slash" ;;
+esac
+
+detached=$(prompt "$DETACHED_REPO" 0)
+case $detached in
+  *"$BRANCH"*|*HEAD*|*main*) fail "on a detached HEAD, the prompt has a branch segment: $detached" ;;
+  *"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $HASH "*"E[38;2;${GIT}m${ARROW}"*)
+    pass "on a detached HEAD: the commit hash and no branch segment" ;;
+  *) fail "on a detached HEAD, unexpected prompt: $detached" ;;
 esac
 
 outside=$(prompt "$PLAIN" 0)
@@ -93,8 +133,8 @@ esac
 
 empty=$(prompt "$EMPTY_REPO" 0)
 case $empty in
-  *"${GIT}"*) fail "in a repo with no commits, the prompt still has a git segment: $empty" ;;
-  *" ~/empty "*"E[38;2;${SEG}m${ARROW}"*) pass "in a repo with no commits: no git segment, closing arrow in the path segment's color" ;;
+  *" ~/empty "*"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $BRANCH main "*"E[38;2;${GIT}m${ARROW}"*)
+    pass "in a repo with no commits: the branch name, closing arrow in green" ;;
   *) fail "in a repo with no commits, unexpected prompt: $empty" ;;
 esac
 

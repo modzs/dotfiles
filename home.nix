@@ -133,29 +133,47 @@ in
     };
   };
 
-  # A one-line powerline prompt in Ghostty's default colors: a path segment, a
-  # git segment with the short commit hash, an exit-status segment after a
-  # failed command, and the date and time on the right. The palette is hex
-  # copied from `ghostty +show-config --default`, so the prompt keeps these
-  # colors under any Ghostty theme; home/.config/ghostty/config sets no theme.
-  # Each segment opens with an arrow drawn in the previous segment's background
-  # (`prev_bg`), and the format ends on one more, so the closing arrow always
-  # takes the color of whichever segment came last.
+  # A one-line powerline prompt in Ghostty's default colors: the OS logo, a path
+  # segment, a git segment with the branch name (the short commit hash on a
+  # detached HEAD), an exit-status segment after a failed command, and the date
+  # and time on the right. The palette is hex copied from
+  # `ghostty +show-config --default`, so the prompt keeps these colors under any
+  # Ghostty theme; home/.config/ghostty/config sets no theme.
+  # Each segment after the first opens with an arrow drawn in the previous
+  # segment's background (`prev_bg`), and the format ends on one more, so the
+  # closing arrow always takes the color of whichever segment came last.
   # Nerd Font glyphs (Hack Nerd Font, above): the solid powerline arrow U+E0B0,
-  # the lock U+F023 and the close mark U+F00D.
+  # the branch U+E0A0, the Apple logo U+F179, the Ubuntu logo U+F31B, the lock
+  # U+F023 and the close mark U+F00D.
   programs.starship = {
     enable = true;
-    settings = let arrow = ""; in {
+    settings = let
+      arrow = "";
+      # Nix strings have no \u escape; JSON does, and an editor cannot drop it.
+      glyph = code: builtins.fromJSON ''"\u${code}"'';
+    in {
       add_newline = false;
-      format = "$directory$git_commit$status[${arrow}](fg:prev_bg) ";
+      format = "$os$directory$git_branch$git_commit$status[${arrow}](fg:prev_bg) ";
       right_format = "$time";
       palette = "ghostty_default";
       palettes.ghostty_default = {
-        text = "#000000";   # palette 16, black: readable on all three segments
+        text = "#000000";   # palette 16, black: readable on the path, git and status segments
+        os = "#585858";     # palette 240, dark gray
+        logo = "#eaeaea";   # palette 15, bright white
         seg = "#81a2be";    # palette 4, blue
         git = "#b9ca4a";    # palette 10, bright green
         err = "#cc6666";    # palette 1, red
         clock = "#7aa6da";  # palette 12, bright blue
+      };
+      os = {
+        disabled = false;
+        # Only these two are set; other systems keep starship's default symbol.
+        symbols = {
+          Macos = glyph "f179";
+          Ubuntu = glyph "f31b";
+        };
+        style = "fg:logo bg:os";
+        format = "[ $symbol ]($style)";
       };
       directory = {
         # ~/Developer/superlogical/rex-docs shows as ~/D/s/rex-docs.
@@ -164,13 +182,20 @@ in
         # Keep the full path inside a repo too, not just the repo name.
         truncate_to_repo = false;
         style = "bold fg:text bg:seg";
-        format = "[ $path ]($style)[$read_only]($read_only_style)";
+        format = "[${arrow}](fg:prev_bg bg:seg)[ $path ]($style)[$read_only]($read_only_style)";
         read_only = " ";
         read_only_style = "fg:text bg:seg";
       };
+      # Exactly one of the next two shows: the branch name, or the commit hash
+      # on a detached HEAD, where there is no branch.
+      git_branch = {
+        only_attached = true;
+        symbol = glyph "e0a0";
+        style = "fg:text bg:git";
+        format = "([${arrow}](fg:prev_bg bg:git)[ $symbol $branch ]($style))";
+      };
       git_commit = {
-        # The hash on every branch, not only on a detached HEAD.
-        only_detached = false;
+        only_detached = true;
         tag_disabled = true;
         commit_hash_length = 7;
         style = "fg:text bg:git";
