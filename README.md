@@ -20,7 +20,7 @@ Running the switch builds:
 - Agent CLIs from npm (`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `tasks-axi`, `quota-axi`, `gnhf`, `backpass`, `acpx`), pinned and installed into `~/.npm-global`
 - Shell (zsh, aliases, and a one-line powerline starship prompt in the terminal theme's colors, with command arguments highlighted in cyan)
 - Editor (Neovim config with the rose-pine moon theme)
-- Terminal (Ghostty config with the default color scheme and Hack Nerd Font)
+- Terminal (Ghostty config with the built-in Ghostty Default Style Dark theme and Ghostty's default font)
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
 - SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub, with private hosts kept in an untracked `~/.ssh/config.local`; agent forwarding is off)
 - Git commit signing through 1Password with the per-machine key, only in the repos you list
@@ -306,7 +306,7 @@ Nothing retries a build that failed, which is the one way a plugin here can end 
 `./rebuild.sh` relinks this config, it does not fetch plugins, so a newly declared plugin arrives on the next `nvim` launch rather than at the end of a switch.
 `lazy-lock.json` pins every plugin to an exact revision.
 Neovim uses the rose-pine moon theme.
-Ghostty uses its default color scheme: `home/.config/ghostty/config` sets no theme.
+Ghostty uses its built-in Ghostty Default Style Dark theme and its default font, JetBrains Mono at 13 pt, which it bundles along with the Nerd Font symbols the prompt needs.
 The starship prompt in `home.nix` names ANSI colors instead of fixed values, so it follows the theme of whichever terminal shows it.
 Neovim keeps italics off and uses a transparent background so it matches the terminal setup.
 

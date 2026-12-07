@@ -129,19 +129,12 @@ everything already installed.
 - At the end: "==> Done. Use ./rebuild.sh for future changes." Only this line means the whole
   configuration was applied
 
-**Then rebuild once and restart the Mac.** Two first-run quirks clear up this way:
+**Then rebuild once.** A Dock tile can show a question mark because the switch wrote the Dock before
+that app finished installing. The rebuild redraws it:
 
 ```bash
 ./rebuild.sh
 ```
-
-- A Dock tile can show a question mark: the switch wrote the Dock before that app finished
-  installing. The rebuild redraws it.
-- Ghostty can fall back to another font because it does not see the font Home Manager just
-  installed yet. The restart clears it; see
-  [Ghostty Does Not Use Hack Nerd Font](#ghostty-does-not-use-hack-nerd-font) for why.
-
-Restart from the Apple menu with **Restart...**.
 
 ### Step 4: Verify the Setup
 
@@ -1407,21 +1400,6 @@ herdr also appends settings of its own to `home/.config/herdr/config.toml` when 
 from inside herdr. The tracked file already declares `onboarding = false`, which is the write you
 would otherwise see there. Anything else that turns up in that file gets the same treatment:
 restore it as above, or declare the key in the tracked file if it is a preference you mean to keep.
-
-### Ghostty Does Not Use Hack Nerd Font
-
-Right after the first bootstrap, Ghostty can render in a fallback font instead of Hack Nerd Font
-even though the switch installed it. Home Manager puts its fonts in `~/Library/Fonts/HomeManager`,
-and an app that started before macOS registered them does not see them yet. Quit Ghostty and
-open it again; if it still uses the fallback font, log out and back in.
-
-Check that the font is there:
-
-```bash
-ls -R ~/Library/Fonts/HomeManager | grep -i hack
-```
-
-**Expected output:** a list of `HackNerdFont` font files.
 
 ### `op` Says "No Accounts Configured"
 
