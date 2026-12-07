@@ -1072,7 +1072,7 @@ shellAliases = {
   "pull" = "git pull";
   "m" = "git switch main";
   "cc" = "claude --dangerously-skip-permissions";
-  "co" = "codex --full-auto";
+  "co" = "codex --sandbox workspace-write --ask-for-approval on-request";
   "myalias" = "my command here";  # <- add new alias here
 };
 ```

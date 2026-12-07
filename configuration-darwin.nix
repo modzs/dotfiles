@@ -12,7 +12,7 @@
   networking.computerName = hostName;
 
   nixpkgs.config.allowUnfree = true;
-  nixpkgs.hostPlatform = "aarch64-darwin"; # use x86_64-darwin for Intel CPU
+  nixpkgs.hostPlatform = "aarch64-darwin";
 
   system.primaryUser = user;
   users.users.${user} = {
