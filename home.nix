@@ -53,8 +53,8 @@ in
     # to Homebrew, where `cleanup = "zap"` would delete it on the next switch.
     nodejs_26
     # Python the same way: pinned by flake.lock, ahead of /usr/local/bin and
-    # Apple's /usr/bin on PATH. Homebrew comes first there, so the python3
-    # weechat depends on wins over this one in a terminal.
+    # Apple's /usr/bin on PATH. Homebrew comes first there, but nothing declared
+    # in configuration-darwin.nix brings a Homebrew python3, so this one wins.
     # No packages bundled - use `python3 -m venv`.
     python3
     # the font everything renders in

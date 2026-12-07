@@ -92,7 +92,6 @@
       "herdr"
       "gh"
       "treehouse"  # git worktree pools the agent supervisor checks task worktrees out of
-      "weechat"  # terminal IRC client
     ];
     casks = [
       "claude-code"
