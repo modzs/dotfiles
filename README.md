@@ -21,7 +21,7 @@ Running the switch builds:
 - Shell (zsh, aliases, and a one-line powerline starship prompt in the terminal theme's colors, with command arguments highlighted in cyan)
 - Editor (Neovim config with the rose-pine moon theme)
 - Terminal (Ghostty config with the built-in Ghostty Default Style Dark theme and Ghostty's default font)
-- Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks)
+- Agent configs (Claude, Codex, opencode all share one AGENTS.md, and each gets the axi `SessionStart` hooks; Claude and Codex also get the Rex one)
 - SSH client config (the 1Password SSH agent, the Tailscale SSH hosts by MagicDNS name, and a per-machine key for GitHub, with private hosts kept in an untracked `~/.ssh/config.local`; agent forwarding is off)
 - Git commit signing through 1Password with the per-machine key, only in the repos you list
 - macOS system settings (dark mode, key repeat, dock, Finder, trackpad, and no automatic macOS upgrades)
@@ -146,9 +146,10 @@ It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./r
 - The `cc` and `co` shell aliases in `home.nix` are high-agency shortcuts: `claude --dangerously-skip-permissions` and `codex --full-auto`.
   They're convenient for me, but know what they do before you use them.
 - `home/.claude/settings.json` registers `SessionStart` hooks that run `gh-axi`, `chrome-devtools-axi`, and `lavish-axi` on every Claude Code session.
-  Those three tools generate that block themselves via `<tool> setup hooks`; it is committed here so a fresh machine gets it without running anything.
+  Those three tools generate their entries themselves via `<tool> setup hooks`; they are committed here so a fresh machine gets them without running anything.
+  A fourth entry, which the Rex app writes itself, gives the session context about the Rex terminal it runs in, and does nothing where `rex` is not installed.
   Delete the `hooks` key if you don't want them.
-  The same hooks are committed for Codex (`home/.codex/hooks.json`) and opencode (the three `axi-*.js` files in `home/.config/opencode/plugins/`).
+  The same four hooks are committed for Codex (`home/.codex/hooks.json`), and the axi ones for opencode (the three `axi-*.js` files in `home/.config/opencode/plugins/`).
   Each hook file is linked on its own, so any other opencode plugin you install stays local instead of landing in the repo.
   Codex only runs them with `[features] hooks = true` in `~/.codex/config.toml`, which stays untracked because Codex writes machine-specific project entries into it.
 - `home/.claude/settings.json` also sets `"model": "opus"`, so every Claude Code session on this machine starts on Opus.

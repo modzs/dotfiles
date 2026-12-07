@@ -285,8 +285,10 @@ in
   # The axi SessionStart hooks for Codex and opencode, committed for the same
   # reason as the ones in home/.claude/settings.json: each tool generates them
   # with `<tool> setup hooks`, and a fresh machine should get them without
-  # running anything. Only the hook files are linked, one by one, so anything
-  # else written into ~/.codex or ~/.config/opencode/plugins stays local.
+  # running anything. The Codex file also carries the hook the Rex app writes,
+  # as home/.claude/settings.json does. Only the hook files are linked, one by
+  # one, so anything else written into ~/.codex or ~/.config/opencode/plugins
+  # stays local.
   # ~/.codex/config.toml, where Codex's `[features] hooks = true` lives, is one
   # of those: Codex writes project trust entries with absolute paths into it.
   home.file.".codex/hooks.json".source =
