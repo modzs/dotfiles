@@ -22,6 +22,8 @@
 # - after a failed command an exit-status segment appears, and the closing arrow
 #   takes its color;
 # - the right prompt is the date and time;
+# - every color is one of the terminal theme's 16, never a fixed 24-bit or
+#   256-color code, so the prompt follows the theme of the terminal showing it;
 # - in an interactive zsh, the command word is left plain while its arguments
 #   (existing paths included) and options are cyan;
 # - in that same zsh, Homebrew's directories stay ahead of the npm and Nix ones on
@@ -73,12 +75,16 @@ DETACHED_REPO=$SB_HOME/detached
 git clone -q "$REPO" "$DETACHED_REPO" 2>/dev/null || fail "git clone failed"
 git -C "$DETACHED_REPO" checkout -q --detach || fail "git checkout --detach failed"
 
-# Colors, as starship writes them: 24-bit SGR from the palette in home.nix.
-OS='88;88;88'      # OS segment
-LOGO='234;234;234' # OS logo
-SEG='129;162;190'  # path segment
-GIT='185;202;74'   # git segment
-ERR='204;102;102'  # exit-status segment
+# Colors, as starship writes them: the SGR codes of the ANSI colors named in the
+# palette in home.nix. A segment's color is a background in the segment itself
+# and a foreground in the arrow that leaves it.
+TEXT_FG=30             # black
+OS_BG=100 OS_FG=90     # OS segment, bright black
+LOGO_FG=97             # OS logo, bright white
+SEG_BG=44 SEG_FG=34    # path segment, blue
+GIT_BG=102 GIT_FG=92   # git segment, bright green
+ERR_BG=41 ERR_FG=31    # exit-status segment, red
+CLOCK_FG=94            # date and time, bright blue
 ARROW=$(printf '\356\202\260')  # U+E0B0
 BRANCH=$(printf '\356\202\240')  # U+E0A0
 APPLE=$(printf '\357\205\271')   # U+F179
@@ -93,13 +99,13 @@ prompt() {
 
 in_repo=$(prompt "$REPO" 0)
 case $in_repo in
-  "E[48;2;${OS};38;2;${LOGO}m $APPLE E[48;2;${SEG};38;2;${OS}m${ARROW}"*" ~/D/s/rex-docs "*)
+  "E[${OS_BG};${LOGO_FG}m $APPLE E[${SEG_BG};${OS_FG}m${ARROW}"*"E[1;${TEXT_FG}m ~/D/s/rex-docs "*)
     pass "the Apple logo comes first, with an arrow in its segment's color into the path" ;;
   *) fail "unexpected start of the prompt: $in_repo" ;;
 esac
 case $in_repo in
   *"$HASH"*) fail "on a branch, the prompt still shows the commit hash: $in_repo" ;;
-  *" ~/D/s/rex-docs "*"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $BRANCH main "*"E[38;2;${GIT}m${ARROW}"*)
+  *" ~/D/s/rex-docs "*"E[${GIT_BG};${SEG_FG}m${ARROW}E[${TEXT_FG}m $BRANCH main "*"E[${GIT_FG}m${ARROW}"*)
     pass "on a branch: shortened path, arrow into the git segment with the branch name, closing arrow in green" ;;
   *) fail "in a repo, unexpected prompt: $in_repo" ;;
 esac
@@ -111,7 +117,7 @@ esac
 slash=$(prompt "$SLASH_REPO" 0)
 case $slash in
   *"$HASH"*|*main*) fail "on a branch with a slash, the prompt shows the commit hash or the upstream: $slash" ;;
-  *"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $BRANCH $SLASH_BRANCH "*"E[38;2;${GIT}m${ARROW}"*)
+  *"E[${GIT_BG};${SEG_FG}m${ARROW}E[${TEXT_FG}m $BRANCH $SLASH_BRANCH "*"E[${GIT_FG}m${ARROW}"*)
     pass "on a branch with a slash: the whole name, without the upstream's" ;;
   *) fail "on a branch with a slash, unexpected prompt: $slash" ;;
 esac
@@ -119,37 +125,47 @@ esac
 detached=$(prompt "$DETACHED_REPO" 0)
 case $detached in
   *"$BRANCH"*|*HEAD*|*main*) fail "on a detached HEAD, the prompt has a branch segment: $detached" ;;
-  *"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $HASH "*"E[38;2;${GIT}m${ARROW}"*)
+  *"E[${GIT_BG};${SEG_FG}m${ARROW}E[${TEXT_FG}m "*" $HASH "*"E[${GIT_FG}m${ARROW}"*)
     pass "on a detached HEAD: the commit hash and no branch segment" ;;
   *) fail "on a detached HEAD, unexpected prompt: $detached" ;;
 esac
 
 outside=$(prompt "$PLAIN" 0)
 case $outside in
-  *"$HASH"*|*"${GIT}"*) fail "outside a repo, the prompt still has a git segment: $outside" ;;
-  *" ~/Downloads "*"E[38;2;${SEG}m${ARROW}"*) pass "outside a repo: no git segment, closing arrow in the path segment's color" ;;
+  *"$HASH"*|*"E[${GIT_BG};"*) fail "outside a repo, the prompt still has a git segment: $outside" ;;
+  *" ~/Downloads "*"E[${SEG_FG}m${ARROW}"*) pass "outside a repo: no git segment, closing arrow in the path segment's color" ;;
   *) fail "outside a repo, unexpected prompt: $outside" ;;
 esac
 
 empty=$(prompt "$EMPTY_REPO" 0)
 case $empty in
-  *" ~/empty "*"E[48;2;${GIT};38;2;${SEG}m${ARROW}"*" $BRANCH main "*"E[38;2;${GIT}m${ARROW}"*)
+  *" ~/empty "*"E[${GIT_BG};${SEG_FG}m${ARROW}E[${TEXT_FG}m $BRANCH main "*"E[${GIT_FG}m${ARROW}"*)
     pass "in a repo with no commits: the branch name, closing arrow in green" ;;
   *) fail "in a repo with no commits, unexpected prompt: $empty" ;;
 esac
 
 failed=$(prompt "$REPO" 1)
 case $failed in
-  *"E[48;2;${ERR};38;2;${GIT}m${ARROW}"*" 1 "*"E[38;2;${ERR}m${ARROW}"*)
+  *"E[${ERR_BG};${GIT_FG}m${ARROW}E[1;${TEXT_FG}m "*" 1 "*"E[${ERR_FG}m${ARROW}"*)
     pass "after a failed command: an exit-status segment, closing arrow in red" ;;
   *) fail "after a failed command, unexpected prompt: $failed" ;;
 esac
 
 right=$(prompt "$REPO" 0 --right)
-if printf '%s' "$right" | grep -Eq '[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} [0-9]{4}'; then
-  pass "the right prompt is the date and time"
+if printf '%s' "$right" | grep -Eq "E\[${CLOCK_FG}m"'[A-Z][a-z]{2} [A-Z][a-z]{2} [0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} [0-9]{4}'; then
+  pass "the right prompt is the date and time, in bright blue"
 else
-  fail "the right prompt is not a date and time: $right"
+  fail "the right prompt is not a date and time in bright blue: $right"
+fi
+
+# A fixed color is 38 or 48 (foreground or background) followed by 2 (24-bit)
+# or 5 (256-color).
+fixed=$(printf '%s\n' "$in_repo" "$slash" "$detached" "$outside" "$empty" "$failed" "$right" \
+  | grep -E 'E\[([0-9]+[;:])*[34]8[;:][25][;:]')
+if [ -z "$fixed" ]; then
+  pass "every color comes from the terminal's theme: no 24-bit or 256-color code"
+else
+  fail "the prompt has fixed colors, which ignore the terminal's theme: $fixed"
 fi
 
 # zsh highlighting, read from zsh itself: an interactive zsh runs the built
