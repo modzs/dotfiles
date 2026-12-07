@@ -129,7 +129,7 @@ in
       "pull" = "git pull";
       "m" = "git switch main";
       "cc" = "claude --dangerously-skip-permissions";
-      "co" = "codex --full-auto";
+      "co" = "codex --sandbox workspace-write --ask-for-approval on-request";
     };
   };
 
@@ -289,8 +289,8 @@ in
   # as home/.claude/settings.json does. Only the hook files are linked, one by
   # one, so anything else written into ~/.codex or ~/.config/opencode/plugins
   # stays local.
-  # ~/.codex/config.toml, where Codex's `[features] hooks = true` lives, is one
-  # of those: Codex writes project trust entries with absolute paths into it.
+  # ~/.codex/config.toml is one of those: Codex writes project trust entries with
+  # absolute paths into it.
   home.file.".codex/hooks.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.codex/hooks.json";
   home.file.".config/opencode/plugins/axi-gh-axi.js".source =

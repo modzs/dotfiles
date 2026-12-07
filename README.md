@@ -34,8 +34,7 @@ Running the switch builds:
 ## Prerequisites
 
 - macOS. This repo is macOS-only; it has no Linux or WSL configuration.
-- Apple Silicon Mac, by default.
-- Intel Mac: change one line in `configuration-darwin.nix`, set `nixpkgs.hostPlatform = "x86_64-darwin";`
+- Apple Silicon Mac. Intel Macs are not supported: the Determinate Nix installer that `bootstrap.sh` uses no longer supports them.
 - Network access on the first switch, and on any switch that changes a pinned npm CLI version. See "Agent toolchain" below.
 - `no-mistakes` is the one tool this repo does not install for you. It is a one-time manual step, documented under "Agent toolchain".
 
@@ -131,9 +130,6 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
   - `system.defaults` for macOS settings (dark mode, key repeat, etc.)
   - If you have existing Homebrew packages not in the list, they will be removed on first switch (see Homebrew cleanup warning below)
 
-- **CPU architecture:** If you're on Intel Mac, change one line in `configuration-darwin.nix`:
-  `nixpkgs.hostPlatform = "x86_64-darwin";`
-
 **Homebrew cleanup warning:** `configuration-darwin.nix` sets `homebrew.onActivation.cleanup = "zap"`.
 This means every switch removes any Homebrew package, cask or tap not listed in the `brews`, `casks` and `taps` arrays.
 Read through these arrays before running `bootstrap.sh` for the first time, and add anything you want to keep.
@@ -143,7 +139,7 @@ It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./r
 
 - `home/AGENTS.md` is my personal agent policy, and `home.nix` installs it for Claude, Codex, and opencode.
   If you clone this repo, you'd silently inherit my agent instructions - edit or delete `home/AGENTS.md` if you don't want that.
-- The `cc` and `co` shell aliases in `home.nix` are high-agency shortcuts: `claude --dangerously-skip-permissions` and `codex --full-auto`.
+- The `cc` and `co` shell aliases in `home.nix` are high-agency shortcuts: `claude --dangerously-skip-permissions` and `codex --sandbox workspace-write --ask-for-approval on-request`.
   They're convenient for me, but know what they do before you use them.
 - `home/.claude/settings.json` registers `SessionStart` hooks that run `gh-axi`, `chrome-devtools-axi`, and `lavish-axi` on every Claude Code session.
   Those three tools generate their entries themselves via `<tool> setup hooks`; they are committed here so a fresh machine gets them without running anything.
@@ -151,7 +147,8 @@ It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./r
   Delete the `hooks` key if you don't want them.
   The same four hooks are committed for Codex (`home/.codex/hooks.json`), and the axi ones for opencode (the three `axi-*.js` files in `home/.config/opencode/plugins/`).
   Each hook file is linked on its own, so any other opencode plugin you install stays local instead of landing in the repo.
-  Codex only runs them with `[features] hooks = true` in `~/.codex/config.toml`, which stays untracked because Codex writes machine-specific project entries into it.
+  Current Codex has hooks on by default, but asks you to review and trust new or changed ones before it runs them.
+  `~/.codex/config.toml` stays untracked because Codex writes machine-specific project entries into it.
 - `home/.claude/settings.json` also sets `"model": "opus"`, so every Claude Code session on this machine starts on Opus.
   That is my deliberate default, not the account one - a fork inherits it, and Opus is the more expensive model.
   Change or drop the `model` key if you'd rather use your account default.
@@ -173,7 +170,6 @@ that rebuild: [Setting the Git Identity](HOW-TO.md#setting-the-git-identity) has
 
 **If your machine is managed by MDM or your employer's IT department**, this repo is not appropriate.
 This configuration unconditionally renames your machine and removes any Homebrew package not listed here - including security tools your IT department installed.
-Use [github.com/modzs/dotfiles-work](https://github.com/modzs/dotfiles-work) instead, which configures only your home directory.
 
 For machines you administer:
 
