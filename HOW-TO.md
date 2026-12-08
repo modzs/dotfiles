@@ -794,7 +794,9 @@ Work through the three parts in order: the last part ends your access to the old
 1. Check that browser sync is on, and that bookmarks and settings arrive on the new Mac. In
    Firefox, the menu button shows your account name and **Syncing**. In Brave,
    **Settings > Sync** lists both Macs. Anything not synced is lost when you erase.
-2. Run one last Time Machine backup: connect the backup drive, then click the Time Machine icon in
+2. Save Thunderbird's local data, which can include PGP keys that exist nowhere else: do step 1 of
+   [Before You Remove or Switch Thunderbird](#before-you-remove-or-switch-thunderbird).
+3. Run one last Time Machine backup: connect the backup drive, then click the Time Machine icon in
    the menu bar and choose **Back Up Now**, or use **System Settings > General > Time Machine**.
    Wait for it to finish. It is the safety net if something turns out to be missing. Keep the
    drive's encryption password in 1Password.
@@ -1490,6 +1492,9 @@ nano ~/.dotfiles/configuration-darwin.nix
 ```bash
 ./rebuild.sh
 ```
+
+If Thunderbird was one of them, do not empty the Trash: your local mail is in it. Put that
+`Thunderbird` folder back in `~/Library` before you open the app.
 
 ### Markdown Preview Opens Nothing
 
