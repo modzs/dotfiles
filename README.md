@@ -29,6 +29,7 @@ Running the switch builds:
 - Homebrew apps (casks and CLI tools), including:
   - Rex, Superlogical's terminal app with persistent sessions (cask `rex-app`)
   - Halloy, an open-source GUI IRC client (cask `halloy`)
+  - Thunderbird ESR, the long-term support version of the mail app (cask `thunderbird@esr`), with its privacy settings in place before the first start
 - The Dock app and folder lists (`dock.persistent-apps` and `dock.persistent-others` in `configuration-darwin.nix`): the switch replaces the whole Dock with them, so a hand-made Dock change is reset on the next rebuild - add or remove apps and folders in those lists instead. On the first rebuild that installs a new Dock app (and on a fresh bootstrap), its Dock tile may show a question mark until the next `./rebuild.sh`
 
 ## Prerequisites
@@ -134,7 +135,8 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 **Homebrew cleanup warning:** `configuration-darwin.nix` sets `homebrew.onActivation.cleanup = "zap"`.
 This means every switch removes any Homebrew package, cask or tap not listed in the `brews`, `casks` and `taps` arrays.
 Read through these arrays before running `bootstrap.sh` for the first time, and add anything you want to keep.
-It also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./rebuild.sh` updates Homebrew and upgrades the Homebrew packages already installed (for example `treehouse`, `herdr`, `gh`) to their latest versions, rather than leaving them at the version first installed.
+Removing a cask can also move its data to the Trash. For Thunderbird that is all local mail, so copy `~/Library/Thunderbird` first; see [Thunderbird](#thunderbird).
+`configuration-darwin.nix` also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./rebuild.sh` updates Homebrew and upgrades the Homebrew packages already installed (for example `treehouse`, `herdr`, `gh`) to their latest versions, rather than leaving them at the version first installed.
 
 **Heads-up:**
 
@@ -294,6 +296,35 @@ rm -f /opt/homebrew/bin/{gh-axi,chrome-devtools-axi,lavish-axi,tasks-axi,quota-a
 
 The last of those is a `no-mistakes` symlink that used to live inside Homebrew's tree.
 `~/.no-mistakes/bin` on `PATH` replaces it once the symlink is gone.
+
+## Thunderbird
+
+With its default settings, Thunderbird sends usage reports on its first start, and its built-in
+Thundermail add-on contacts Sentry, an outside error-tracking company. The settings that stop this
+therefore have to exist before the app is opened.
+
+`configuration-darwin.nix` sets them as Thunderbird policies in the user's own macOS preferences
+(`org.mozilla.thunderbird`). nix-darwin writes those before Homebrew installs the app, they apply to
+every profile, and no file in the profile is managed here: everything in `~/Library/Thunderbird`
+belongs to Thunderbird.
+
+- **Off:** usage and health reports, donation and news notices, the online start page, the country
+  lookup, add-on metadata and recommendations, sending the full address to the mail domain's servers
+  during account setup, chat, and cloud file links.
+- **Blocked:** remote images. You can still allow them for one message or one sender.
+- **Left alone:** app updates and the blocklist of bad add-ons.
+
+The settings are locked, so change them in `configuration-darwin.nix` and rebuild, not in Thunderbird.
+
+**One known gap:** no policy can set `datareporting.usage.uploadEnabled`, so it stays on. Nothing in
+Thunderbird 153.8 acts on it, but a later version could.
+
+**The cleanup rule and your mail:** while `"thunderbird@esr"` is in `casks`, a rebuild leaves
+`~/Library/Thunderbird` alone, also when it upgrades the app or the app has updated itself. Once the
+line is gone, the next rebuild moves that folder to the Trash, with the local mail, settings, sign-in
+and PGP keys in it.
+[Before You Remove or Switch Thunderbird](HOW-TO.md#before-you-remove-or-switch-thunderbird) has the
+safe order, and [Set Up Thunderbird](HOW-TO.md#set-up-thunderbird) the first start.
 
 ## Notes
 

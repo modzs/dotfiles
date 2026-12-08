@@ -1,4 +1,4 @@
-{ user, hostName, ... }:
+{ lib, user, hostName, ... }:
 
 {
   # Determinate already manages the Nix daemon, so nix-darwin shouldn't.
@@ -59,6 +59,34 @@
     CustomUserPreferences."com.apple.finder" = {
       ShowRecentTags = false;  # no Recent Tags section in the sidebar
     };
+    # Thunderbird's privacy settings, as enterprise policies in the user's own
+    # preferences. They are written before Homebrew installs the app, so they
+    # hold from its first start, in every profile, and no profile file is
+    # managed here. Locked: change them here, not in Thunderbird.
+    # App updates and the add-on blocklist are deliberately left alone.
+    # Known gap: no policy can set datareporting.usage.uploadEnabled, so it
+    # stays on. Nothing in Thunderbird 153.8 acts on it; a later version could.
+    CustomUserPreferences."org.mozilla.thunderbird" = {
+      EnterprisePoliciesEnabled = true;  # without this, Thunderbird ignores the rest
+      # Usage and health reports, and with them the built-in Thundermail
+      # add-on's contact with Sentry. Sets datareporting.healthreport.uploadEnabled,
+      # datareporting.policy.dataSubmissionEnabled and toolkit.telemetry.archive.enabled.
+      DisableTelemetry = true;
+      Preferences = lib.mapAttrs (_: Value: { inherit Value; Status = "locked"; }) {
+        "mail.inappnotifications.enabled" = false;  # donation and news notices
+        "mailnews.start_page.enabled" = false;      # online start page
+        "browser.region.update.enabled" = false;    # country lookup...
+        "browser.region.network.url" = "";          # ...and its address
+        "extensions.getAddons.cache.enabled" = false;  # add-on metadata
+        "extensions.htmlaboutaddons.recommendations.enabled" = false;
+        # Account setup must not send the full address to the mail domain's servers.
+        "mailnews.auto_config.fetchFromISP.sendEmailAddress" = false;
+        "mailnews.auto_config.fetchFromExchange.enabled" = false;
+        "mail.chat.enabled" = false;
+        "mail.cloud_files.enabled" = false;
+        "mailnews.message_display.disable_remote_image" = true;  # block remote images
+      };
+    };
     trackpad.Clicking = true;              # tap to click
     # Full macOS upgrades wait for me. The pinned nix-darwin has no option for
     # Background Security Responses / critical updates, so those keep their
@@ -110,6 +138,10 @@
       "keymapp"
       "tailscale-app"
       "halloy"  # GUI IRC client
+      # Removing this line makes the zap cleanup move ~/Library/Thunderbird -
+      # local mail, settings, sign-in and PGP keys - to the Trash. Copy that
+      # folder first, also before switching to `thunderbird`. See HOW-TO.md.
+      "thunderbird@esr"
       "rex-app"  # Superlogical's Rex terminal; the formula named `rex` is an unrelated Perl tool
     ];
   };
