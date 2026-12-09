@@ -6,6 +6,8 @@ One repo, one command, and a fresh Mac ends up configured the same way every tim
 This README covers the architecture and the reasoning behind it. For step-by-step commands -
 setup, updating a machine, customising, troubleshooting - see [HOW-TO.md](HOW-TO.md).
 
+What this repo accepts and resists: [VISION.md](VISION.md).
+
 ## Contributing / Using This Repo
 
 These are my personal dotfiles, shared publicly so people can read them, learn from them, and fork them freely.
