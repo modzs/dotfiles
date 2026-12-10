@@ -1437,6 +1437,10 @@ error remains, check that 1Password is open and unlocked and that
 
 ### Homebrew Packages Were Deleted
 
+If `~/Library/Thunderbird` went to the Trash after the rebuild that removed Thunderbird, do not
+empty the Trash: copy the folder back out first. See the Thunderbird warning under
+[Adding Homebrew Packages](#adding-homebrew-packages).
+
 The config has `cleanup = "zap"` enabled, which removes packages not in the list. If packages disappeared:
 
 1. Check what's in `configuration-darwin.nix`:
