@@ -15,7 +15,7 @@ What cannot be declared cleanly is a documented manual step with the exact comma
 An app sold only in the App Store is a manual step by default; it is declared through `masApps` only when the owner considers it essential and a switch with it has been seen to work.
 An app whose settings the repo does not manage yet, such as Rex, stays unmanaged until the owner decides to take that step.
 Removing something is a change to the config too, and the docs warn first when a removal takes data with it.
-Evidence: [#2](https://github.com/modzs/dotfiles/pull/2), [#19](https://github.com/modzs/dotfiles/pull/19), [#21](https://github.com/modzs/dotfiles/pull/21), [#22](https://github.com/modzs/dotfiles/pull/22), [#23](https://github.com/modzs/dotfiles/pull/23), [#24](https://github.com/modzs/dotfiles/pull/24), [#26](https://github.com/modzs/dotfiles/pull/26), [#41](https://github.com/modzs/dotfiles/pull/41), [#44](https://github.com/modzs/dotfiles/pull/44), [#59](https://github.com/modzs/dotfiles/pull/59), [#61](https://github.com/modzs/dotfiles/pull/61), [#67](https://github.com/modzs/dotfiles/pull/67).
+Evidence: [#2](https://github.com/jwiniv/dotfiles/pull/2), [#19](https://github.com/jwiniv/dotfiles/pull/19), [#21](https://github.com/jwiniv/dotfiles/pull/21), [#22](https://github.com/jwiniv/dotfiles/pull/22), [#23](https://github.com/jwiniv/dotfiles/pull/23), [#24](https://github.com/jwiniv/dotfiles/pull/24), [#26](https://github.com/jwiniv/dotfiles/pull/26), [#41](https://github.com/jwiniv/dotfiles/pull/41), [#44](https://github.com/jwiniv/dotfiles/pull/44), [#59](https://github.com/jwiniv/dotfiles/pull/59), [#61](https://github.com/jwiniv/dotfiles/pull/61), [#67](https://github.com/jwiniv/dotfiles/pull/67).
 
 ## Versions move only by commit
 
@@ -26,7 +26,7 @@ Pins are refreshed on purpose and together, for example before a migration, not 
 nixpkgs tracks the Darwin channel, so a rebuild downloads from the binary cache instead of compiling.
 Anything the repo cannot pin, such as parsers compiled at runtime, is left out rather than added unpinned.
 The one deliberate exception is Homebrew packages: they upgrade on every rebuild, because the owner chose current apps over frozen ones, and the command-line tools Homebrew installs stay there rather than moving to nixpkgs.
-Evidence: [#2](https://github.com/modzs/dotfiles/pull/2), [#5](https://github.com/modzs/dotfiles/pull/5), [#7](https://github.com/modzs/dotfiles/pull/7), [#16](https://github.com/modzs/dotfiles/pull/16), [#17](https://github.com/modzs/dotfiles/pull/17), [#21](https://github.com/modzs/dotfiles/pull/21), [#29](https://github.com/modzs/dotfiles/pull/29), [#31](https://github.com/modzs/dotfiles/pull/31).
+Evidence: [#2](https://github.com/jwiniv/dotfiles/pull/2), [#5](https://github.com/jwiniv/dotfiles/pull/5), [#7](https://github.com/jwiniv/dotfiles/pull/7), [#16](https://github.com/jwiniv/dotfiles/pull/16), [#17](https://github.com/jwiniv/dotfiles/pull/17), [#21](https://github.com/jwiniv/dotfiles/pull/21), [#29](https://github.com/jwiniv/dotfiles/pull/29), [#31](https://github.com/jwiniv/dotfiles/pull/31).
 
 ## Public to read, personal to run
 
@@ -37,7 +37,7 @@ Private values live in untracked per-machine files the config pulls in, such as 
 When something private would have to be committed, it moves out to such a file; the repo does not go private, because a fresh Mac has to clone it before it holds any key.
 State that a tool writes into a tracked file is ignored or undone, never committed.
 Anything opinionated or costly that a fork would inherit is called out for forkers in the README.
-Evidence: [#1](https://github.com/modzs/dotfiles/pull/1), [#4](https://github.com/modzs/dotfiles/pull/4), [#8](https://github.com/modzs/dotfiles/pull/8), [#9](https://github.com/modzs/dotfiles/pull/9), [#10](https://github.com/modzs/dotfiles/pull/10), [#20](https://github.com/modzs/dotfiles/pull/20), [#22](https://github.com/modzs/dotfiles/pull/22), [#30](https://github.com/modzs/dotfiles/pull/30), [#45](https://github.com/modzs/dotfiles/pull/45), [#67](https://github.com/modzs/dotfiles/pull/67).
+Evidence: [#1](https://github.com/jwiniv/dotfiles/pull/1), [#4](https://github.com/jwiniv/dotfiles/pull/4), [#8](https://github.com/jwiniv/dotfiles/pull/8), [#9](https://github.com/jwiniv/dotfiles/pull/9), [#10](https://github.com/jwiniv/dotfiles/pull/10), [#20](https://github.com/jwiniv/dotfiles/pull/20), [#22](https://github.com/jwiniv/dotfiles/pull/22), [#30](https://github.com/jwiniv/dotfiles/pull/30), [#45](https://github.com/jwiniv/dotfiles/pull/45), [#67](https://github.com/jwiniv/dotfiles/pull/67).
 
 ## Agents work here unattended
 
@@ -48,7 +48,7 @@ Nothing on an agent's path waits for a person: git pushes over HTTPS through gh'
 Private keys stay in 1Password: commits outside the listed folders, agents' included, are trusted through review, not through a signing key kept in a file.
 High-agency defaults, such as skipping Claude's dangerous-mode prompt, are the owner's deliberate choice; they are flagged for forkers, not hardened away.
 A rebuild never restarts shared agent infrastructure; a tool whose installer would, such as `no-mistakes`, stays a documented manual step.
-Evidence: [#2](https://github.com/modzs/dotfiles/pull/2), [#6](https://github.com/modzs/dotfiles/pull/6), [#19](https://github.com/modzs/dotfiles/pull/19), [#28](https://github.com/modzs/dotfiles/pull/28), [#29](https://github.com/modzs/dotfiles/pull/29), [#30](https://github.com/modzs/dotfiles/pull/30), [#31](https://github.com/modzs/dotfiles/pull/31), [#39](https://github.com/modzs/dotfiles/pull/39), [#42](https://github.com/modzs/dotfiles/pull/42), [#64](https://github.com/modzs/dotfiles/pull/64).
+Evidence: [#2](https://github.com/jwiniv/dotfiles/pull/2), [#6](https://github.com/jwiniv/dotfiles/pull/6), [#19](https://github.com/jwiniv/dotfiles/pull/19), [#28](https://github.com/jwiniv/dotfiles/pull/28), [#29](https://github.com/jwiniv/dotfiles/pull/29), [#30](https://github.com/jwiniv/dotfiles/pull/30), [#31](https://github.com/jwiniv/dotfiles/pull/31), [#39](https://github.com/jwiniv/dotfiles/pull/39), [#42](https://github.com/jwiniv/dotfiles/pull/42), [#64](https://github.com/jwiniv/dotfiles/pull/64).
 
 ## Only what is used stays
 
@@ -59,7 +59,7 @@ Built-in defaults beat custom layers: Ghostty's own theme and font, and a prompt
 A switcher, theme system or other extra layer needs a real use that the defaults cannot cover.
 A tool that causes more trouble than it is worth is dropped, not worked around.
 Familiar beats pure: Homebrew stays first on `PATH` because it is the tool the owner knows best, as long as nothing breaks.
-Evidence: [#35](https://github.com/modzs/dotfiles/pull/35), [#36](https://github.com/modzs/dotfiles/pull/36), [#46](https://github.com/modzs/dotfiles/pull/46), [#51](https://github.com/modzs/dotfiles/pull/51), [#52](https://github.com/modzs/dotfiles/pull/52), [#53](https://github.com/modzs/dotfiles/pull/53), [#55](https://github.com/modzs/dotfiles/pull/55), [#56](https://github.com/modzs/dotfiles/pull/56), [#57](https://github.com/modzs/dotfiles/pull/57), [#58](https://github.com/modzs/dotfiles/pull/58), [#62](https://github.com/modzs/dotfiles/pull/62), [#63](https://github.com/modzs/dotfiles/pull/63).
+Evidence: [#35](https://github.com/jwiniv/dotfiles/pull/35), [#36](https://github.com/jwiniv/dotfiles/pull/36), [#46](https://github.com/jwiniv/dotfiles/pull/46), [#51](https://github.com/jwiniv/dotfiles/pull/51), [#52](https://github.com/jwiniv/dotfiles/pull/52), [#53](https://github.com/jwiniv/dotfiles/pull/53), [#55](https://github.com/jwiniv/dotfiles/pull/55), [#56](https://github.com/jwiniv/dotfiles/pull/56), [#57](https://github.com/jwiniv/dotfiles/pull/57), [#58](https://github.com/jwiniv/dotfiles/pull/58), [#62](https://github.com/jwiniv/dotfiles/pull/62), [#63](https://github.com/jwiniv/dotfiles/pull/63).
 
 ## Failures are loud, tests run the real thing
 
@@ -69,7 +69,7 @@ After a failed switch, the last line printed is the failure, never friendly advi
 Tests drive the real tools, such as `ssh -G`, git, Neovim, an interactive zsh and the evaluated Nix config, and check behavior, not source text.
 A check that could not run reports a skip, never a pass, and CI fails on any skip.
 A doc that misstates the setup is a bug, and each procedure lives in exactly one document.
-Evidence: [#1](https://github.com/modzs/dotfiles/pull/1), [#3](https://github.com/modzs/dotfiles/pull/3), [#6](https://github.com/modzs/dotfiles/pull/6), [#11](https://github.com/modzs/dotfiles/pull/11), [#12](https://github.com/modzs/dotfiles/pull/12), [#13](https://github.com/modzs/dotfiles/pull/13), [#15](https://github.com/modzs/dotfiles/pull/15), [#16](https://github.com/modzs/dotfiles/pull/16), [#18](https://github.com/modzs/dotfiles/pull/18), [#20](https://github.com/modzs/dotfiles/pull/20), [#22](https://github.com/modzs/dotfiles/pull/22), [#30](https://github.com/modzs/dotfiles/pull/30).
+Evidence: [#1](https://github.com/jwiniv/dotfiles/pull/1), [#3](https://github.com/jwiniv/dotfiles/pull/3), [#6](https://github.com/jwiniv/dotfiles/pull/6), [#11](https://github.com/jwiniv/dotfiles/pull/11), [#12](https://github.com/jwiniv/dotfiles/pull/12), [#13](https://github.com/jwiniv/dotfiles/pull/13), [#15](https://github.com/jwiniv/dotfiles/pull/15), [#16](https://github.com/jwiniv/dotfiles/pull/16), [#18](https://github.com/jwiniv/dotfiles/pull/18), [#20](https://github.com/jwiniv/dotfiles/pull/20), [#22](https://github.com/jwiniv/dotfiles/pull/22), [#30](https://github.com/jwiniv/dotfiles/pull/30).
 
 ## Scope
 

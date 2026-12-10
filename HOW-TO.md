@@ -40,7 +40,7 @@ Do not install Homebrew or Nix yourself, and do not launch Claude Code or Ghostt
 
 ```bash
 cd ~
-git clone https://github.com/modzs/dotfiles.git
+git clone https://github.com/jwiniv/dotfiles.git
 cd dotfiles
 ```
 
@@ -1519,7 +1519,7 @@ Rebuild it from inside Neovim:
 
 **First time setup:**
 ```bash
-git clone https://github.com/modzs/dotfiles.git
+git clone https://github.com/jwiniv/dotfiles.git
 cd dotfiles
 ./bootstrap.sh
 ```
