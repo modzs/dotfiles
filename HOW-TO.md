@@ -654,57 +654,6 @@ You should see exactly one line per device (two in total), each starting `256 SH
 `(ECDSA)`. An error or a line you do not recognize means something extra got pasted; find out what
 before editing the file.
 
-#### Set Up Thunderbird
-
-Do these in order. The privacy settings have to be in place before Thunderbird's first start, or it
-sends usage reports and contacts Sentry straight away.
-[Thunderbird](README.md#thunderbird) has what is set and why.
-
-1. Make a [Google Takeout](https://takeout.google.com) export of the mailbox and wait until you have
-   downloaded it.
-2. Run `./rebuild.sh`, unless the switch that installed Thunderbird has already finished. Do not open
-   Thunderbird yet.
-3. Check that the privacy settings are there:
-
-   ```bash
-   defaults read org.mozilla.thunderbird
-   ```
-
-   **Expected output:** `DisableTelemetry = 1;`, `EnterprisePoliciesEnabled = 1;` and a `Preferences`
-   list. If any of them is missing, run `./rebuild.sh` again before you open the app.
-4. Open Thunderbird. macOS asks whether it may access your contacts; choose **Don't Allow**.
-   Thunderbird is frozen until you answer.
-5. Choose **Help > Troubleshooting Information**. Under **Application Basics**, **Enterprise Policies**
-   should say **Active**; click it to see the list.
-6. Add the account: enter your name and address, choose **Continue**, and pick **IMAP**. Sign in on
-   Google's page in the browser. Then open **Account Settings** from the menu button (☰) and check
-   under **Server Settings** that **Authentication method** is **OAuth2**.
-7. Open **Settings** from the same menu. Under **Privacy & Security > Passwords**, turn on
-   **Use a Primary Password** and save that password in 1Password. Without it, any program running
-   under your Mac account could read the stored sign-in.
-8. In **Account Settings > Spam Settings**, under the new account, turn off
-   **Enable adaptive spam controls for this account**. Gmail already filters spam.
-
-Images from the internet stay blocked. To load them, use **Options** in the bar above a message,
-either for that message or for everything from its sender.
-
-#### Before You Remove or Switch Thunderbird
-
-**Copy `~/Library/Thunderbird` first.** It holds the local mail, settings, sign-in and PGP keys, and a
-rebuild without `"thunderbird@esr"` in `casks` moves it to the Trash. That includes a rebuild from an
-older commit or another branch that lacks the line.
-
-1. Quit Thunderbird and copy the folder to an encrypted place:
-
-   ```bash
-   cp -Rp ~/Library/Thunderbird /Volumes/<encrypted-disk>/Thunderbird-backup
-   ```
-
-2. Remove `"thunderbird@esr"` from `casks` in `configuration-darwin.nix` and run `./rebuild.sh`.
-3. To switch to the `thunderbird` cask, add it now and run `./rebuild.sh` a second time. Replacing one
-   with the other in a single rebuild fails, because the two casks conflict.
-4. If you switched, copy the folder back to `~/Library/Thunderbird` before you open the app.
-
 #### Sign In to the Remaining Apps
 
 Sign in to the other apps as you first open them, such as chat and meeting apps. On first launch
@@ -794,9 +743,7 @@ Work through the three parts in order: the last part ends your access to the old
 1. Check that browser sync is on, and that bookmarks and settings arrive on the new Mac. In
    Firefox, the menu button shows your account name and **Syncing**. In Brave,
    **Settings > Sync** lists both Macs. Anything not synced is lost when you erase.
-2. Save Thunderbird's local data, which can include PGP keys that exist nowhere else: do step 1 of
-   [Before You Remove or Switch Thunderbird](#before-you-remove-or-switch-thunderbird).
-3. Run one last Time Machine backup: connect the backup drive, then click the Time Machine icon in
+2. Run one last Time Machine backup: connect the backup drive, then click the Time Machine icon in
    the menu bar and choose **Back Up Now**, or use **System Settings > General > Time Machine**.
    Wait for it to finish. It is the safety net if something turns out to be missing. Keep the
    drive's encryption password in 1Password.
@@ -1199,8 +1146,22 @@ The switch runs `brew bundle` with `--force` (`onActivation.extraFlags` in
 either: Homebrew rejects `--adopt` together with `--force`. Once the cask is installed, the switch
 sees it as already present and leaves the app alone. Adopting never touches the app's data, but
 note that removing a cask from the list later runs its `zap` stanza, which can delete that data.
-For Thunderbird that data is your mail: see
-[Before You Remove or Switch Thunderbird](#before-you-remove-or-switch-thunderbird).
+
+> [!WARNING]
+> **Thunderbird has been removed from the config. Before your next `./rebuild.sh`, copy
+> `~/Library/Thunderbird`.** It holds the local mail, settings, sign-in and PGP keys, and the first
+> rebuild without the `thunderbird@esr` cask moves it to the Trash. Quit Thunderbird, then copy the
+> folder to an encrypted place:
+>
+> ```bash
+> cp -Rp ~/Library/Thunderbird /Volumes/<encrypted-disk>/Thunderbird-backup
+> ```
+>
+> If a rebuild already ran, the folder is in the Trash; do not empty it until you have copied it out.
+>
+> nix-darwin does not delete preferences it stops writing, so the old locked policies stay in the
+> `org.mozilla.thunderbird` defaults domain. They are harmless once the app is gone; remove them
+> with `defaults delete org.mozilla.thunderbird`.
 
 **Keeping Homebrew itself current:** Homebrew is pinned through the `nix-homebrew` input in
 `flake.lock`, while cask definitions come live from the Homebrew API. A pinned Homebrew that falls
@@ -1492,9 +1453,6 @@ nano ~/.dotfiles/configuration-darwin.nix
 ```bash
 ./rebuild.sh
 ```
-
-If Thunderbird was one of them, do not empty the Trash: your local mail is in it. Put that
-`Thunderbird` folder back in `~/Library` before you open the app.
 
 ### Markdown Preview Opens Nothing
 
