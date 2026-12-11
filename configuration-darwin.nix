@@ -112,5 +112,12 @@
       "halloy"  # GUI IRC client
       "rex-app"  # Superlogical's Rex terminal; the formula named `rex` is an unrelated Perl tool
     ];
+    # Mac App Store apps, installed by `mas` (nix-darwin puts nixpkgs' mas on
+    # brew bundle's PATH). mas cannot buy: the signed-in Apple ID must already
+    # own each app, and the zap above never removes one dropped from this list.
+    # Sign-in and first-launch steps: HOW-TO.md, "Set Up BetterSnapTool".
+    masApps = {
+      "BetterSnapTool" = 417375580;  # window snapping; paid, App Store only (no cask)
+    };
   };
 }
