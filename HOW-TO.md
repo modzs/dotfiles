@@ -543,6 +543,21 @@ before a switch that changes them, quit it from its menu bar icon, run `./rebuil
 it again. Change a shortcut in the app and the next switch puts the repo's value back: to keep
 one, change it in `configuration-darwin.nix` too.
 
+#### Set Up Hyperkey
+
+Hyperkey turns Caps Lock into Hyper (Command-Control-Option-Shift) while held and Escape when
+tapped alone. The switch installs it, writes those settings, and adds a login agent that starts it
+at every login, so the only manual step is permission.
+
+Open Hyperkey once (from Applications, or log out and back in). It asks for Accessibility and
+Input Monitoring access: open **System Settings > Privacy & Security**, turn Hyperkey on under
+both **Accessibility** and **Input Monitoring**, then quit and reopen Hyperkey. Caps Lock stays an
+ordinary Caps Lock until you do.
+
+Leave **Launch on login** unchecked in Hyperkey's settings: the login agent already starts it.
+Hyperkey reads its settings only when it starts, so after changing them in
+`configuration-darwin.nix` and switching, quit and reopen it.
+
 #### Set Software Update
 
 The switch already turns off automatic macOS installs: a surprise overnight restart would end
