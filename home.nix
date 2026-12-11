@@ -49,6 +49,8 @@ in
     jq        # json on the command line
     lazygit
     neovim
+    # installs the App Store apps in lib/mas-apps.sh, after the switch
+    mas
     # Node itself, so it is declared and pinned by flake.lock rather than left
     # to Homebrew, where `cleanup = "zap"` would delete it on the next switch.
     nodejs_26
