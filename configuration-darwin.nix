@@ -59,25 +59,44 @@
     CustomUserPreferences."com.apple.finder" = {
       ShowRecentTags = false;  # no Recent Tags section in the sidebar
     };
-    # BetterSnapTool's keyboard shortcuts, all Cmd+Shift (modifiers 768) plus
-    # the key named beside each keyCode. The switch writes each top-level key
-    # with `defaults write`, so the app's other keys (licence, window data)
-    # are left alone, and it works before the app is installed. Quit the app
-    # before a switch that changes these - see HOW-TO.md.
+    # BetterSnapTool's keyboard shortcuts, all Hyper (Cmd+Ctrl+Opt+Shift,
+    # modifiers 6912) plus the key named beside each keyCode:
+    #   H/L/K/J left/right/top/bottom half   Return maximize   C center
+    #   R restore (Backspace is not recordable)   Y/U/B/N quarters
+    #   D/F/G thirds   E/T two-thirds   ] maximize on next display
+    # Every other slot the app knows is written cleared (keyCode -1,
+    # modifiers 0), so a shortcut set earlier in the app cannot survive.
+    # The switch writes each top-level key with `defaults write`, so the
+    # app's other keys (licence, window data) are left alone, and it works
+    # before the app is installed. Quit the app before a switch that changes
+    # these - see HOW-TO.md.
     CustomUserPreferences."com.hegenberg.BetterSnapTool" = {
       launchOnStartup = true;
-      registeredHotkeys = let cmdShift = keyCode: { inherit keyCode; modifiers = 768; }; in {
-        "0"  = cmdShift 36;  # Return
-        "2"  = cmdShift 4;   # H
-        "4"  = cmdShift 37;  # L
-        "11" = cmdShift 33;  # [
-        "12" = cmdShift 30;  # ]
-        "13" = cmdShift 41;  # ;
-        "14" = cmdShift 39;  # '
-        "15" = cmdShift 40;  # K
-        "16" = cmdShift 38;  # J
-        "17" = cmdShift 34;  # I
-      };
+      registeredHotkeys = let
+        hyper = keyCode: { inherit keyCode; modifiers = 6912; };
+        cleared = { keyCode = -1; modifiers = 0; };
+      in {
+        "0"   = hyper 36;  # Return
+        "2"   = hyper 4;   # H
+        "4"   = hyper 37;  # L
+        "8"   = hyper 30;  # ]
+        "10"  = hyper 15;  # R
+        "11"  = hyper 16;  # Y
+        "12"  = hyper 32;  # U
+        "13"  = hyper 11;  # B
+        "14"  = hyper 45;  # N
+        "15"  = hyper 40;  # K
+        "16"  = hyper 38;  # J
+        "17"  = hyper 8;   # C
+        "19"  = hyper 2;   # D
+        "20"  = hyper 3;   # F
+        "21"  = hyper 5;   # G
+        "105" = hyper 14;  # E
+        "106" = hyper 17;  # T
+      } // builtins.listToAttrs (map (slot: { name = slot; value = cleared; }) [
+        "1" "18" "100" "102" "104" "110" "111" "112" "113" "999"
+        "2001" "2002" "2003" "2004" "2005" "2006" "2007" "2008" "5461"
+      ]);
     };
     trackpad.Clicking = true;              # tap to click
     # Full macOS upgrades wait for me. The pinned nix-darwin has no option for

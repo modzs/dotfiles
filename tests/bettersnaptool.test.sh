@@ -7,8 +7,9 @@
 # real domain, and the result is read back with plutil.
 #
 # Coverage:
-# - the ten Cmd+Shift shortcuts land under registeredHotkeys with string keys
-#   and integer keyCode/modifiers, and launchOnStartup lands as a boolean;
+# - the seventeen Hyper shortcuts and the nineteen cleared slots (keyCode -1,
+#   modifiers 0) land under registeredHotkeys with string keys and integer
+#   keyCode/modifiers, and launchOnStartup lands as a boolean;
 # - keys the app wrote itself (here a stand-in BSTKey) survive the writes, so
 #   a switch never wipes the app's licence or window data;
 # - the writes succeed on a domain that does not exist yet, as on a Mac where
@@ -58,43 +59,147 @@ expected='{
   "registeredHotkeys" => {
     "0" => {
       "keyCode" => 36
-      "modifiers" => 768
+      "modifiers" => 6912
+    }
+    "1" => {
+      "keyCode" => -1
+      "modifiers" => 0
     }
     "2" => {
       "keyCode" => 4
-      "modifiers" => 768
+      "modifiers" => 6912
     }
     "4" => {
       "keyCode" => 37
-      "modifiers" => 768
+      "modifiers" => 6912
+    }
+    "8" => {
+      "keyCode" => 30
+      "modifiers" => 6912
+    }
+    "10" => {
+      "keyCode" => 15
+      "modifiers" => 6912
     }
     "11" => {
-      "keyCode" => 33
-      "modifiers" => 768
+      "keyCode" => 16
+      "modifiers" => 6912
     }
     "12" => {
-      "keyCode" => 30
-      "modifiers" => 768
+      "keyCode" => 32
+      "modifiers" => 6912
     }
     "13" => {
-      "keyCode" => 41
-      "modifiers" => 768
+      "keyCode" => 11
+      "modifiers" => 6912
     }
     "14" => {
-      "keyCode" => 39
-      "modifiers" => 768
+      "keyCode" => 45
+      "modifiers" => 6912
     }
     "15" => {
       "keyCode" => 40
-      "modifiers" => 768
+      "modifiers" => 6912
     }
     "16" => {
       "keyCode" => 38
-      "modifiers" => 768
+      "modifiers" => 6912
     }
     "17" => {
-      "keyCode" => 34
-      "modifiers" => 768
+      "keyCode" => 8
+      "modifiers" => 6912
+    }
+    "18" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "19" => {
+      "keyCode" => 2
+      "modifiers" => 6912
+    }
+    "20" => {
+      "keyCode" => 3
+      "modifiers" => 6912
+    }
+    "21" => {
+      "keyCode" => 5
+      "modifiers" => 6912
+    }
+    "100" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "102" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "104" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "105" => {
+      "keyCode" => 14
+      "modifiers" => 6912
+    }
+    "106" => {
+      "keyCode" => 17
+      "modifiers" => 6912
+    }
+    "110" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "111" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "112" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "113" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "999" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "2001" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "2002" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "2003" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "2004" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "2005" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "2006" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "2007" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "2008" => {
+      "keyCode" => -1
+      "modifiers" => 0
+    }
+    "5461" => {
+      "keyCode" => -1
+      "modifiers" => 0
     }
   }
 }'
@@ -110,7 +215,8 @@ test_writes_on_a_fresh_domain() {
   }
   # plutil -p prints integers and booleans alike; the JSON form tells them apart.
   assert_contains "$(sorted "$plist")" '"launchOnStartup": true' "launchOnStartup is a boolean"
-  assert_contains "$(sorted "$plist")" '"0": {"keyCode": 36, "modifiers": 768}' "keyCode/modifiers are integers"
+  assert_contains "$(sorted "$plist")" '"0": {"keyCode": 36, "modifiers": 6912}' "keyCode/modifiers are integers"
+  assert_contains "$(sorted "$plist")" '"1": {"keyCode": -1, "modifiers": 0}' "a cleared slot is keyCode -1 / modifiers 0"
   pass "BetterSnapTool: shortcuts and launchOnStartup written to a fresh domain with plist types"
 }
 
