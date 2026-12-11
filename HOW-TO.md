@@ -533,7 +533,8 @@ signed-in Apple ID already owns; it cannot buy one. So, before the switch that f
 2. If that Apple ID has never bought it, buy it there once, from the App Store page.
 
 If the App Store is not signed in or the app is not owned, the "Homebrew bundle" stage reports
-BetterSnapTool as failed; sign in, then run `./rebuild.sh` again.
+BetterSnapTool as failed; sign in, then run the same command again (`./bootstrap.sh` on a fresh
+Mac, `./rebuild.sh` otherwise).
 
 After the switch, open BetterSnapTool once. It asks for Accessibility access: open
 **System Settings > Privacy & Security > Accessibility** and turn BetterSnapTool on. Snapping
