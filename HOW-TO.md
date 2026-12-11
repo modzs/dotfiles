@@ -534,7 +534,14 @@ print `Not installed from the Mac App Store: BetterSnapTool`. Then:
 
 Open BetterSnapTool once after it is installed. It asks for Accessibility access: open
 **System Settings > Privacy & Security > Accessibility** and turn BetterSnapTool on. Snapping
-does nothing until you do. Its preferences are not managed by this repo; set them in the app.
+does nothing until you do.
+
+The switch sets BetterSnapTool's keyboard shortcuts and its launch-at-login setting
+(`configuration-darwin.nix`); its other preferences are yours to set in the app. A running
+BetterSnapTool keeps its shortcuts in memory and can write them back over the switch's values, so
+before a switch that changes them, quit it from its menu bar icon, run `./rebuild.sh`, then open
+it again. Change a shortcut in the app and the next switch puts the repo's value back: to keep
+one, change it in `configuration-darwin.nix` too.
 
 #### Set Software Update
 
