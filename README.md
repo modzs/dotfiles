@@ -31,6 +31,7 @@ Running the switch builds:
 - Homebrew apps (casks and CLI tools), including:
   - Rex, Superlogical's terminal app with persistent sessions (cask `rex-app`)
   - Halloy, an open-source GUI IRC client (cask `halloy`)
+  - Hyperkey, which makes Caps Lock Hyper (Command-Control-Option-Shift) when held and Escape when tapped (cask `hyperkey`; settings and a login agent declared in `configuration-darwin.nix`, permissions granted by hand: see [HOW-TO.md, "Set Up Hyperkey"](HOW-TO.md#set-up-hyperkey))
 - BetterSnapTool, the paid window-snapping app sold only in the Mac App Store (Homebrew has no cask for it). It is installed by `lib/mas-apps.sh` with `mas` after a successful switch, not through nix-darwin's `homebrew.masApps`: there a failing App Store install aborts the whole switch before Home Manager links any config. A failure here only prints a next step. The switch also sets its keyboard shortcuts and launch at login (`configuration-darwin.nix`); see [HOW-TO.md, "Set Up BetterSnapTool"](HOW-TO.md#set-up-bettersnaptool)
 - The Dock app and folder lists (`dock.persistent-apps` and `dock.persistent-others` in `configuration-darwin.nix`): the switch replaces the whole Dock with them, so a hand-made Dock change is reset on the next rebuild - add or remove apps and folders in those lists instead. On the first rebuild that installs a new Dock app (and on a fresh bootstrap), its Dock tile may show a question mark until the next `./rebuild.sh`
 

@@ -98,6 +98,20 @@
         "2001" "2002" "2003" "2004" "2005" "2006" "2007" "2008" "5461"
       ]);
     };
+    # Hyperkey (cask below): Caps Lock is Hyper (Cmd+Ctrl+Opt+Shift) while held
+    # and Escape when tapped alone. Domain and key names come from the app's own
+    # bundle (CFBundleIdentifier and the keys its Defaults class reads); nothing
+    # here is from the app's UI labels. nix-darwin writes each key with its own
+    # `defaults write`, so keys the app keeps for itself are left alone, and the
+    # write works before Hyperkey is ever installed or launched. A running
+    # Hyperkey reads these only at launch, so quit and reopen it after a change.
+    CustomUserPreferences."com.knollsoft.Hyperkey" = {
+      keyRemap = true;              # remap a physical key to Hyper...
+      physicalKeycode = 57;         # ...namely Caps Lock (HID usage 0x39)
+      hyperFlags = 1966080;         # 0x1E0000: Shift|Ctrl|Opt|Cmd event flags, the app's own default
+      executeQuickHyperKey = true;  # a tap on its own sends a key...
+      quickHyperKeycode = 41;       # ...namely Escape (HID usage 0x29)
+    };
     trackpad.Clicking = true;              # tap to click
     # Full macOS upgrades wait for me. The pinned nix-darwin has no option for
     # Background Security Responses / critical updates, so those keep their
@@ -111,6 +125,13 @@
     enableStealthMode = true;
     allowSigned = true;
     allowSignedApp = true;
+  };
+  # Start Hyperkey at login. Hyperkey's own "Launch on login" checkbox registers
+  # an SMAppService login item, which no preference can create, so a launchd
+  # agent does it instead. If Hyperkey is not installed yet, `open` just fails.
+  launchd.user.agents.hyperkey.serviceConfig = {
+    ProgramArguments = [ "/usr/bin/open" "-g" "/Applications/Hyperkey.app" ];
+    RunAtLoad = true;
   };
   nix-homebrew = {
     enable = true;
@@ -147,6 +168,7 @@
       "thinkorswim"
       "discord"
       "keymapp"
+      "hyperkey"  # Caps Lock as Hyper/Escape; settings in system.defaults above
       "tailscale-app"
       "halloy"  # GUI IRC client
       "rex-app"  # Superlogical's Rex terminal; the formula named `rex` is an unrelated Perl tool
