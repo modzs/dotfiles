@@ -134,6 +134,8 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
   - `system.defaults` for macOS settings (dark mode, key repeat, etc.)
   - If you have existing Homebrew packages not in the list, they will be removed on first switch (see Homebrew cleanup warning below)
 
+- **Mac App Store apps**: `MAS_APPS` in `lib/mas-apps.sh` lists them (BetterSnapTool). Remove the ones your Apple ID does not own, or every switch ends with a "Not installed from the Mac App Store" note.
+
 **Homebrew cleanup warning:** `configuration-darwin.nix` sets `homebrew.onActivation.cleanup = "zap"`.
 This means every switch removes any Homebrew package, cask or tap not listed in the `brews`, `casks` and `taps` arrays.
 Read through these arrays before running `bootstrap.sh` for the first time, and add anything you want to keep.
