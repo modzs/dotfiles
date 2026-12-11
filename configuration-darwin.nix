@@ -59,6 +59,26 @@
     CustomUserPreferences."com.apple.finder" = {
       ShowRecentTags = false;  # no Recent Tags section in the sidebar
     };
+    # BetterSnapTool's keyboard shortcuts, all Cmd+Shift (modifiers 768) plus
+    # the key named beside each keyCode. The switch writes each top-level key
+    # with `defaults write`, so the app's other keys (licence, window data)
+    # are left alone, and it works before the app is installed. Quit the app
+    # before a switch that changes these - see HOW-TO.md.
+    CustomUserPreferences."com.hegenberg.BetterSnapTool" = {
+      launchOnStartup = true;
+      registeredHotkeys = let cmdShift = keyCode: { inherit keyCode; modifiers = 768; }; in {
+        "0"  = cmdShift 36;  # Return
+        "2"  = cmdShift 4;   # H
+        "4"  = cmdShift 37;  # L
+        "11" = cmdShift 33;  # [
+        "12" = cmdShift 30;  # ]
+        "13" = cmdShift 41;  # ;
+        "14" = cmdShift 39;  # '
+        "15" = cmdShift 40;  # K
+        "16" = cmdShift 38;  # J
+        "17" = cmdShift 34;  # I
+      };
+    };
     trackpad.Clicking = true;              # tap to click
     # Full macOS upgrades wait for me. The pinned nix-darwin has no option for
     # Background Security Responses / critical updates, so those keep their
