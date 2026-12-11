@@ -9,8 +9,8 @@
 # Coverage:
 # - the `hyperkey` cask is in the Homebrew casks;
 # - the activation script writes, into Hyperkey's real domain
-#   com.knollsoft.Hyperkey: Caps Lock (HID 57) remapped to Hyper, Hyper =
-#   Shift|Ctrl|Opt|Cmd (0x1E0000), and a lone tap sending Escape (HID 41),
+#   com.knollsoft.Hyperkey: Caps Lock (kVK_CapsLock 57) remapped to Hyper, Hyper =
+#   Shift|Ctrl|Opt|Cmd (0x1E0000), and a lone tap sending Escape (kVK_Escape 53),
 #   with plist types, and nothing else; the writes succeed on a domain that
 #   does not exist yet, as on a Mac where Hyperkey was never launched;
 # - a user launchd agent opens /Applications/Hyperkey.app at load (login).
@@ -59,11 +59,11 @@ for c in cmds:
     print('defaults write "$1" ' + c)
 PY
 
-  # Oracles: HID keyboard usage page (Caps Lock 0x39, Escape 0x29) and the
+  # Oracles: macOS virtual keycodes from Carbon Events.h (kVK_CapsLock 0x39, kVK_Escape 0x35) and the
   # CGEventFlags masks Shift 0x20000, Control 0x40000, Option 0x80000,
   # Command 0x100000. The JSON form tells booleans from integers.
   expected=$(printf '{"executeQuickHyperKey": true, "hyperFlags": %d, "keyRemap": true, "physicalKeycode": %d, "quickHyperKeycode": %d}' \
-    $((0x20000 | 0x40000 | 0x80000 | 0x100000)) $((0x39)) $((0x29)))
+    $((0x20000 | 0x40000 | 0x80000 | 0x100000)) $((0x39)) $((0x35)))
   plist=$TMP_ROOT/fresh.plist
   /bin/bash "$RUNNER" "$plist" >/dev/null 2>&1 \
     || fail "the Hyperkey writes failed on a domain that does not exist yet"

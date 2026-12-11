@@ -107,10 +107,10 @@
     # Hyperkey reads these only at launch, so quit and reopen it after a change.
     CustomUserPreferences."com.knollsoft.Hyperkey" = {
       keyRemap = true;              # remap a physical key to Hyper...
-      physicalKeycode = 57;         # ...namely Caps Lock (HID usage 0x39)
+      physicalKeycode = 57;         # ...namely Caps Lock (macOS virtual keycode kVK_CapsLock 0x39)
       hyperFlags = 1966080;         # 0x1E0000: Shift|Ctrl|Opt|Cmd event flags, the app's own default
       executeQuickHyperKey = true;  # a tap on its own sends a key...
-      quickHyperKeycode = 41;       # ...namely Escape (HID usage 0x29)
+      quickHyperKeycode = 53;       # ...namely Escape (macOS virtual keycode kVK_Escape 0x35)
     };
     trackpad.Clicking = true;              # tap to click
     # Full macOS upgrades wait for me. The pinned nix-darwin has no option for
