@@ -31,6 +31,7 @@ Running the switch builds:
 - Homebrew apps (casks and CLI tools), including:
   - Rex, Superlogical's terminal app with persistent sessions (cask `rex-app`)
   - Halloy, an open-source GUI IRC client (cask `halloy`)
+- BetterSnapTool, the paid window-snapping app sold only in the Mac App Store (Homebrew has no cask for it). It is installed by `lib/mas-apps.sh` with `mas` after a successful switch, not through nix-darwin's `homebrew.masApps`: there a failing App Store install aborts the whole switch before Home Manager links any config. A failure here only prints a next step; see [HOW-TO.md, "Set Up BetterSnapTool"](HOW-TO.md#set-up-bettersnaptool)
 - The Dock app and folder lists (`dock.persistent-apps` and `dock.persistent-others` in `configuration-darwin.nix`): the switch replaces the whole Dock with them, so a hand-made Dock change is reset on the next rebuild - add or remove apps and folders in those lists instead. On the first rebuild that installs a new Dock app (and on a fresh bootstrap), its Dock tile may show a question mark until the next `./rebuild.sh`
 
 ## Prerequisites
@@ -132,6 +133,8 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
   - the `taps`, `brews` and `casks` arrays
   - `system.defaults` for macOS settings (dark mode, key repeat, etc.)
   - If you have existing Homebrew packages not in the list, they will be removed on first switch (see Homebrew cleanup warning below)
+
+- **Mac App Store apps**: `MAS_APPS` in `lib/mas-apps.sh` lists them (BetterSnapTool). Remove the ones your Apple ID does not own, or every switch ends with a "Not installed from the Mac App Store" note.
 
 **Homebrew cleanup warning:** `configuration-darwin.nix` sets `homebrew.onActivation.cleanup = "zap"`.
 This means every switch removes any Homebrew package, cask or tap not listed in the `brews`, `casks` and `taps` arrays.

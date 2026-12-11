@@ -9,6 +9,8 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 . "$DIR/lib/dotfiles-link.sh"
 # shellcheck source=lib/git-identity.sh
 . "$DIR/lib/git-identity.sh"
+# shellcheck source=lib/mas-apps.sh
+. "$DIR/lib/mas-apps.sh"
 
 # Everything below resolves through ~/.dotfiles, so settle that path before
 # anything is installed and before sudo is asked for. Refusing here costs the
@@ -211,5 +213,9 @@ sudo "$NIX_BIN" run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild
 # resolves from somewhere other than ~/.gitconfig.local. rebuild.sh would say
 # that on every switch forever, so it does not.
 git_identity_report full "    "
+
+# After the switch, never inside it: a failed App Store install must not stop
+# the switch or Home Manager. It reports a next step and returns 0.
+mas_apps_install "    " || true
 
 echo "==> Done. Use ./rebuild.sh for future changes."

@@ -520,6 +520,22 @@ devices, and connect 1Password to it.
 After that, click the 1Password icon in a password field, or press Command-backslash, to fill
 it.
 
+#### Set Up BetterSnapTool
+
+BetterSnapTool is a paid app sold only in the Mac App Store. After a successful switch,
+`./bootstrap.sh` and `./rebuild.sh` install it with `mas` (`lib/mas-apps.sh`), which asks for your
+password because `mas install` needs root. `mas` can only download apps the signed-in Apple ID
+already owns; it cannot buy one. If the App Store was not signed in, the scripts still finish and
+print `Not installed from the Mac App Store: BetterSnapTool`. Then:
+
+1. Open **App Store** and sign in with the Apple ID that bought BetterSnapTool. If that Apple ID
+   has never bought it, buy it there once.
+2. Run `./rebuild.sh`.
+
+Open BetterSnapTool once after it is installed. It asks for Accessibility access: open
+**System Settings > Privacy & Security > Accessibility** and turn BetterSnapTool on. Snapping
+does nothing until you do. Its preferences are not managed by this repo; set them in the app.
+
 #### Set Software Update
 
 The switch already turns off automatic macOS installs: a surprise overnight restart would end

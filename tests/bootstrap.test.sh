@@ -33,7 +33,11 @@
 # - rebuild.sh's own guard for a darwin-rebuild missing from PATH: refused with
 #   its remedy before sudo is ever reached, and quiet when the tool is there;
 # - what rebuild.sh says after a failed switch: the failure, last, instead of
-#   the identity report's friendly advice.
+#   the identity report's friendly advice;
+# - the App Store step after the switch (lib/mas-apps.sh): a failing
+#   `mas install` and a missing mas leave both scripts passing with a next
+#   step, an app already installed is skipped, and a failed switch runs no
+#   App Store step at all.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -97,6 +101,12 @@ case "\$*" in
     fi
     ;;
 esac
+case "\$*" in
+  *"mas install "*)
+    if [ -f "$sb/mas-exit" ]; then exit "\$(cat "$sb/mas-exit")"; fi
+    exit 0
+    ;;
+esac
 if [ -f "$sb/sudo-exit" ]; then
   exit "\$(cat "$sb/sudo-exit")"
 fi
@@ -125,7 +135,14 @@ SHIM
 echo "darwin-rebuild \$*" >>"$sb/calls.log"
 exit 0
 SHIM
-  chmod +x "$sb/bin/sudo" "$sb/bin/nix" "$sb/bin/scutil" "$sb/bin/darwin-rebuild"
+  # Never executed for real: the sudo shim intercepts `sudo <mas> install`.
+  cat >"$sb/bin/mas" <<SHIM
+#!/bin/sh
+echo "mas \$*" >>"$sb/calls.log"
+exit 0
+SHIM
+  chmod +x "$sb/bin/sudo" "$sb/bin/nix" "$sb/bin/scutil" "$sb/bin/darwin-rebuild" "$sb/bin/mas"
+  mkdir -p "$sb/Applications"
 
   printf '%s\n' "$sb"
 }
@@ -150,6 +167,7 @@ run_script() {
   printf '%s' "$input" \
     | env HOME="$sb/home" PATH="$path" \
         GIT_CONFIG_NOSYSTEM=1 XDG_CONFIG_HOME="$sb/home/.config" \
+        MAS_APPS_DIR="$sb/Applications" MAS_APPS_PROFILE="$sb/no-profile" \
         /bin/bash "$sb/$repo_rel/$script" \
       >"$sb/out" 2>&1 || status=$?
   printf '%s\n' "$status"
@@ -1002,6 +1020,92 @@ test_switch_guard_stays_quiet_when_nix_is_present() {
   pass "switch: the missing-nix guard stays quiet when nix is on PATH"
 }
 
+# --- the App Store step after the switch -------------------------------------
+
+test_bootstrap_survives_a_failing_app_store_install() {
+  local sb status
+  sb=$(make_sandbox)
+  echo 1 >"$sb/mas-exit"
+  status=$(run_bootstrap "$sb")
+
+  [ "$status" = 0 ] || fail "a failing mas install failed bootstrap: $(sandbox_out "$sb")"
+  assert_contains "$(sandbox_calls "$sb")" "sudo $sb/bin/mas install 417375580" \
+    "bootstrap did not try to install BetterSnapTool with the resolved mas"
+  assert_contains "$(sandbox_out "$sb")" "Not installed from the Mac App Store: BetterSnapTool" \
+    "bootstrap did not name the app that failed to install"
+  assert_contains "$(sandbox_out "$sb")" "==> Done." \
+    "bootstrap did not finish after a failing mas install"
+
+  pass "mas: a failing App Store install leaves bootstrap passing, with a next step"
+}
+
+test_rebuild_survives_a_failing_app_store_install() {
+  local sb status
+  sb=$(make_sandbox)
+  ln -s "$sb/repo" "$sb/home/.dotfiles"
+  echo 1 >"$sb/mas-exit"
+  status=$(run_rebuild "$sb")
+
+  [ "$status" = 0 ] || fail "a failing mas install failed rebuild: $(sandbox_out "$sb")"
+  assert_contains "$(sandbox_out "$sb")" "Not installed from the Mac App Store: BetterSnapTool" \
+    "rebuild did not name the app that failed to install"
+  assert_contains "$(sandbox_out "$sb")" "Sign in to the App Store" \
+    "rebuild did not print the next step"
+
+  pass "mas: a failing App Store install leaves rebuild passing, with a next step"
+}
+
+test_rebuild_survives_a_missing_mas() {
+  local sb status
+  sb=$(make_sandbox)
+  ln -s "$sb/repo" "$sb/home/.dotfiles"
+  rm -f "$sb/bin/mas"
+  # A PATH with the shims and the system tools but no mas from anywhere else.
+  status=$(run_rebuild "$sb" repo "$sb/bin:/usr/bin:/bin:/usr/sbin:/sbin")
+
+  [ "$status" = 0 ] || fail "a missing mas failed rebuild: $(sandbox_out "$sb")"
+  assert_contains "$(sandbox_out "$sb")" "mas was not found" \
+    "rebuild did not say mas was missing"
+  case "$(sandbox_calls "$sb")" in
+    *"mas install"*) fail "rebuild ran an install with no mas" ;;
+  esac
+
+  pass "mas: a missing mas leaves rebuild passing, with a next step"
+}
+
+test_rebuild_skips_an_installed_app() {
+  local sb status
+  sb=$(make_sandbox)
+  ln -s "$sb/repo" "$sb/home/.dotfiles"
+  mkdir -p "$sb/Applications/BetterSnapTool.app"
+  status=$(run_rebuild "$sb")
+
+  [ "$status" = 0 ] || fail "rebuild failed: $(sandbox_out "$sb")"
+  case "$(sandbox_calls "$sb")" in
+    *"mas install"*) fail "rebuild reinstalled an app already in /Applications" ;;
+  esac
+  case "$(sandbox_out "$sb")" in
+    *"Mac App Store"*) fail "rebuild spoke about an app already installed" ;;
+  esac
+
+  pass "mas: an app already installed is neither reinstalled nor mentioned"
+}
+
+test_rebuild_failed_switch_skips_the_app_store() {
+  local sb status
+  sb=$(make_sandbox)
+  ln -s "$sb/repo" "$sb/home/.dotfiles"
+  echo 3 >"$sb/sudo-exit"
+  status=$(run_rebuild "$sb")
+
+  [ "$status" = 3 ] || fail "rebuild did not keep the switch's exit status: $status"
+  case "$(sandbox_calls "$sb")" in
+    *"mas install"*) fail "rebuild ran the App Store step after a failed switch" ;;
+  esac
+
+  pass "mas: a failed switch runs no App Store step"
+}
+
 test_link_created_when_absent
 test_link_rerun_is_idempotent
 test_link_replaces_stale_symlink
@@ -1040,5 +1144,10 @@ test_rebuild_refuses_a_missing_darwin_rebuild_before_sudo
 test_rebuild_guard_stays_quiet_when_darwin_rebuild_is_present
 test_switch_reports_a_missing_nix
 test_switch_guard_stays_quiet_when_nix_is_present
+test_bootstrap_survives_a_failing_app_store_install
+test_rebuild_survives_a_failing_app_store_install
+test_rebuild_survives_a_missing_mas
+test_rebuild_skips_an_installed_app
+test_rebuild_failed_switch_skips_the_app_store
 
 test_summary
