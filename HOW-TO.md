@@ -914,6 +914,15 @@ mv ~/.ssh/config ~/.ssh/config.bak
 there. Copy anything you want to keep from the `.bak` copies into the tracked files under `home/`
 (or into `ignores` in `home.nix`), then delete them.
 
+**One-time cleanup after the rebuild that removes Herdr**
+
+That switch removes the `~/.config/herdr` link, but Herdr's logs, sockets and session state stay
+behind in the working copy. Once you no longer use Herdr on this Mac, delete the leftover folder:
+
+```bash
+rm -rf ~/.dotfiles/home/.config/herdr
+```
+
 **Which pulled changes need `./rebuild.sh`**
 
 Files under `home/` are symlinked into place, so a pull updates your live config the moment it

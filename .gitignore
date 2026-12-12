@@ -1,3 +1,6 @@
+# Herdr's leftover runtime files (logs, sockets, sessions) from the old out-of-store symlink - never commit.
+home/.config/herdr/
+
 # macOS + nix build noise
 .DS_Store
 result
