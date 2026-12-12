@@ -58,22 +58,6 @@ Deliberate decisions in this repo - do NOT silently revert them:
   not commit that value: the bracketed form encodes an account entitlement, not a repo choice.
 - `skipDangerousModePermissionPrompt: true` in the same file is intentional: this machine runs
   agents unattended, and the startup prompt would block them. Do not remove it as a "hardening" fix.
-- herdr writes a `SessionStart` hook into `home/.claude/settings.json` (absolute
-  `/Users/<name>/.claude/hooks/herdr-agent-state.sh`) when `herdr integration install claude` runs.
-  That hook reports only Claude's session identity, used solely for herdr's native session restore
-  (`claude --resume <id>`) after a herdr server restart. herdr detects a Claude pane's working/idle
-  state from the screen, not from the hook, and firstmate does not depend on it. Claude session
-  restore is deliberately off on these machines, so if the entry appears, undo it with
-  `git checkout -- home/.claude/settings.json` (or `herdr integration uninstall claude`). It must
-  never be committed regardless - the path is one machine's home and the script is not in this
-  repo - and `tests/repo-hygiene.test.sh` fails on any absolute `/Users/` path in that file. There
-  is no cleaner place for it: Claude Code has exactly one user-scope settings file (no
-  `~/.claude/settings.local.json`), and herdr only ever writes there.
-- `onboarding = false` in `home/.config/herdr/config.toml` is a real preference, not stray runtime
-  state: herdr appends that key the first time onboarding is dismissed, and `~/.config/herdr` is an
-  out-of-store symlink, so an undeclared key lands as an unexplained diff. Declaring it leaves herdr
-  nothing to write. `tests/repo-hygiene.test.sh` guards it with a real TOML parser, which is why the
-  CI test job pins python3.
 - A procedure must not be stated in two documents: one owns it, and the other keeps the context
   and the warnings and cross-references the owner instead of repeating the steps - a duplicated
   recipe is how a bug once got fixed in one copy and missed in the other. Where a procedure could
