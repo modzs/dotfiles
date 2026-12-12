@@ -576,9 +576,9 @@ Click **Done**.
 #### Turn On Remote Login
 
 Remote Login is the Mac's SSH server. Turning it on lets SSHHIP on your iPhone and iPad open a
-terminal on this Mac over Tailscale, the same way you reach
-`winserv`. Three things happen: the Mac starts accepting SSH connections, each device gets its own
-key, and the Mac is told to trust those keys. Allow about 10 minutes per device.
+terminal on this Mac over Tailscale, the same way you reach `winserv`. Three things happen: the
+Mac starts accepting SSH connections, each device gets its own key, and the Mac is told to trust
+those keys. Allow about 10 minutes per device.
 
 **What is copied where.** Each iPhone or iPad has its own SSH key, made inside SSHHIP. Like this
 Mac's key in Step 6, it has two halves:
@@ -856,10 +856,10 @@ git diff
 
 The point of looking is to tell two cases apart, because they have opposite remedies.
 
-**A tool on your machine wrote it - safe to throw away.** `home/.claude/settings.json` is tracked *and*
-linked into your home directory, so tools write to it where you actually use them. Apart from the axi and Rex hooks, which are already
-committed, every such write is expected on your machine and wrong for everyone else, so none of
-them is ever committed.
+**A tool on your machine wrote it - safe to throw away.** `home/.claude/settings.json` is tracked
+*and* linked into your home directory, so tools write to it where you actually use them. Apart
+from the axi and Rex hooks, which are already committed, every such write is expected on your
+machine and wrong for everyone else, so none of them is ever committed.
 [`git status` Shows Changes You Never Made](#git-status-shows-changes-you-never-made) lists the
 writes you are likely to see and has the command that restores the file. Restore it, then run
 `git pull` again.
@@ -1432,12 +1432,11 @@ up the current session variables.
 
 ### `git status` Shows Changes You Never Made
 
-`home.nix` links, under `~/.claude`, two tracked
-files: `settings.json` and `CLAUDE.md` (which points at `home/AGENTS.md`). It also links
-`~/.claude/skills/gnhf` into the installed gnhf npm package, which is outside this repo.
-Everything else in `~/.claude` - `hooks/`, `projects/`, `history.jsonl` - is ordinary local
-state that never reaches this repo. The
-linked files are tracked, so a tool editing one of them shows up as a change you never made.
+`home.nix` links two tracked files under `~/.claude`: `settings.json` and `CLAUDE.md` (which
+points at `home/AGENTS.md`). It also links `~/.claude/skills/gnhf` into the installed gnhf npm
+package, which is outside this repo. Everything else in `~/.claude` - `hooks/`, `projects/`,
+`history.jsonl` - is ordinary local state that never reaches this repo. The linked files are
+tracked, so a tool editing one of them shows up as a change you never made.
 
 The one you are most likely to hit: Claude itself writes to `home/.claude/settings.json` once on a
 1M-context account, rewriting `"model": "opus"` to `"opus[1m]"`. Restore the file and carry on:
