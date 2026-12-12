@@ -149,7 +149,6 @@
     # agent CLIs outside the tree the zap above manages. See README.
     taps = [ ];
     brews = [
-      "herdr"
       "gh"
       "treehouse"  # git worktree pools the agent supervisor checks task worktrees out of
     ];

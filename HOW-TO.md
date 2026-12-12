@@ -576,9 +576,9 @@ Click **Done**.
 #### Turn On Remote Login
 
 Remote Login is the Mac's SSH server. Turning it on lets SSHHIP on your iPhone and iPad open a
-terminal on this Mac over Tailscale and attach to the herdr session there, the same way you reach
-`winserv`. Three things happen: the Mac starts accepting SSH connections, each device gets its own
-key, and the Mac is told to trust those keys. Allow about 10 minutes per device.
+terminal on this Mac over Tailscale, the same way you reach `winserv`. Three things happen: the
+Mac starts accepting SSH connections, each device gets its own key, and the Mac is told to trust
+those keys. Allow about 10 minutes per device.
 
 **What is copied where.** Each iPhone or iPad has its own SSH key, made inside SSHHIP. Like this
 Mac's key in Step 6, it has two halves:
@@ -677,7 +677,7 @@ permissions.
 1. Edit the host: switch authentication back to the **Secure Enclave** key from part 2 and remove
    any saved password.
 2. Startup: the options are **Plain Shell**, **Tmux**, **Herdr TUI** and **Herdr App**. Keep
-   **Plain Shell** until herdr runs on this Mac, then switch to one of the herdr options.
+   **Plain Shell**.
 3. Connect. You should land at the Mac's prompt **without** a password question. If it asks
    for a password, the key is not on the list yet: repeat part 3.
 
@@ -856,11 +856,10 @@ git diff
 
 The point of looking is to tell two cases apart, because they have opposite remedies.
 
-**A tool on your machine wrote it - safe to throw away.** `home/.claude/settings.json` and
-`home/.config/herdr/config.toml` are tracked *and* linked into your home directory, so tools write
-to them where you actually use them. Apart from the axi and Rex hooks, which are already
-committed, every such write is expected on your machine and wrong for everyone else, so none of
-them is ever committed.
+**A tool on your machine wrote it - safe to throw away.** `home/.claude/settings.json` is tracked
+*and* linked into your home directory, so tools write to it where you actually use them. Apart
+from the axi and Rex hooks, which are already committed, every such write is expected on your
+machine and wrong for everyone else, so none of them is ever committed.
 [`git status` Shows Changes You Never Made](#git-status-shows-changes-you-never-made) lists the
 writes you are likely to see and has the command that restores the file. Restore it, then run
 `git pull` again.
@@ -914,6 +913,15 @@ mv ~/.ssh/config ~/.ssh/config.bak
 `mv` reports `No such file or directory` for a path the machine never had - nothing to move
 there. Copy anything you want to keep from the `.bak` copies into the tracked files under `home/`
 (or into `ignores` in `home.nix`), then delete them.
+
+**One-time cleanup after the rebuild that removes Herdr**
+
+That switch removes the `~/.config/herdr` link, but Herdr's logs, sockets and session state stay
+behind in the working copy. Once you no longer use Herdr on this Mac, delete the leftover folder:
+
+```bash
+rm -rf ~/.dotfiles/home/.config/herdr
+```
 
 **Which pulled changes need `./rebuild.sh`**
 
@@ -1139,7 +1147,6 @@ Find the `brews` section (CLI tools):
 
 ```nix
 brews = [
-  "herdr"
   "gh"
   # ...the rest of the existing brews...
   "my-tool"  # <- add new brew here
@@ -1425,37 +1432,21 @@ up the current session variables.
 
 ### `git status` Shows Changes You Never Made
 
-`home.nix` links `~/.config/herdr` as a whole directory and, under `~/.claude`, two tracked
-files: `settings.json` and `CLAUDE.md` (which points at `home/AGENTS.md`). It also links
-`~/.claude/skills/gnhf` into the installed gnhf npm package, which is outside this repo.
-Everything else in `~/.claude` - `hooks/`, `projects/`, `history.jsonl` - is ordinary local
-state that never reaches this repo. The herdr directory's runtime noise is gitignored, but the
-linked files are tracked, so a tool editing one of them shows up as a change you never made.
+`home.nix` links two tracked files under `~/.claude`: `settings.json` and `CLAUDE.md` (which
+points at `home/AGENTS.md`). It also links `~/.claude/skills/gnhf` into the installed gnhf npm
+package, which is outside this repo. Everything else in `~/.claude` - `hooks/`, `projects/`,
+`history.jsonl` - is ordinary local state that never reaches this repo. The linked files are
+tracked, so a tool editing one of them shows up as a change you never made.
 
-The one you are most likely to hit: `herdr integration install claude` adds a `SessionStart`
-hook to `home/.claude/settings.json` with your home directory spelled out in full. That hook is
-never committed: its path is correct on your machine and wrong everywhere else. Restore the file
-and carry on:
+The one you are most likely to hit: Claude itself writes to `home/.claude/settings.json` once on a
+1M-context account, rewriting `"model": "opus"` to `"opus[1m]"`. Restore the file and carry on:
 
 ```bash
 git checkout -- home/.claude/settings.json
 ```
 
-The hook only reports Claude's session identity, which herdr uses to resume Claude sessions
-(`claude --resume <id>`) after a herdr server restart. herdr detects whether a Claude pane is
-working or idle from the screen, not from this hook. That restore is intentionally off on these
-machines, so `herdr integration uninstall claude` is also fine. `./tests/run.sh` fails with the
-same `git checkout` instruction if the file still carries an absolute `/Users/` path, and CI runs
-the same suite on every pull request.
-
-Claude itself writes to the same file once on a 1M-context account, rewriting `"model": "opus"`
-to `"opus[1m]"`. Different diff, same remedy, and `./tests/run.sh` fails on that value too - see
-the AGENTS.md note on the `model` key.
-
-herdr also appends settings of its own to `home/.config/herdr/config.toml` when you change one
-from inside herdr. The tracked file already declares `onboarding = false`, which is the write you
-would otherwise see there. Anything else that turns up in that file gets the same treatment:
-restore it as above, or declare the key in the tracked file if it is a preference you mean to keep.
+`./tests/run.sh` fails on that value, and on any absolute `/Users/` path a tool writes into the
+file, and CI runs the same suite on every pull request - see the AGENTS.md note on the `model` key.
 
 ### `op` Says "No Accounts Configured"
 

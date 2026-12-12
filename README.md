@@ -141,7 +141,7 @@ This repo is mine. If you clone it, review these before you run `bootstrap.sh`:
 This means every switch removes any Homebrew package, cask or tap not listed in the `brews`, `casks` and `taps` arrays.
 Read through these arrays before running `bootstrap.sh` for the first time, and add anything you want to keep.
 Removing a cask can also move its data to the Trash, so copy anything you need out of it first.
-`configuration-darwin.nix` also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./rebuild.sh` updates Homebrew and upgrades the Homebrew packages already installed (for example `treehouse`, `herdr`, `gh`) to their latest versions, rather than leaving them at the version first installed.
+`configuration-darwin.nix` also sets `onActivation.autoUpdate` and `onActivation.upgrade`, so every `./rebuild.sh` updates Homebrew and upgrades the Homebrew packages already installed (for example `treehouse`, `gh`) to their latest versions, rather than leaving them at the version first installed.
 
 **Heads-up:**
 

@@ -1,7 +1,5 @@
-# ~/.config/herdr links here, so herdr's logs, sockets and session state land
-# in this directory. config.toml is the only file in it that is ours.
-home/.config/herdr/*
-!home/.config/herdr/config.toml
+# Herdr's leftover runtime files (logs, sockets, sessions) from the old out-of-store symlink - never commit.
+home/.config/herdr/
 
 # macOS + nix build noise
 .DS_Store
